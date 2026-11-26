@@ -5,12 +5,11 @@
     string Initials(string name) => string.Join("", name.Split(' ').Take(2).Select(w => w.Length > 0 ? w[0].ToString().ToUpper() : ""));
 }
 
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-xl font-bold text-gray-900">Pending Approvals</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Review and approve new user registration requests</p>
+<div class="page-hd">
+    <div class="page-hd-left">
+        <p>Review and approve new user registration requests</p>
     </div>
-    <a href="/Master" class="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-600 transition-colors">
+    <a href="/Master" class="btn btn-sm btn-ghost">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -20,7 +19,7 @@
 
 @if (!Model.Any())
 {
-    <div class="bg-white rounded-2xl border border-gray-200 py-20 text-center">
+    <div class="app-card py-20 text-center">
         <div class="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
             <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -32,7 +31,7 @@
 }
 else
 {
-    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+    <div class="app-card overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 bg-amber-50 flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
             <span class="text-sm font-semibold text-amber-800">@Model.Count pending request@(Model.Count == 1 ? "" : "s")</span>
@@ -87,11 +86,7 @@ else
                               onsubmit="return confirm('Approve @u.DisplayName and add them to @(teamName ?? "no team")?')">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@u.Id"/>
-                            <button type="submit"
-                                    class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors"
-                                    style="background:#094f70"
-                                    onmouseover="this.style.background='#063d57'"
-                                    onmouseout="this.style.background='#094f70'">
+                            <button type="submit" class="btn-primary flex items-center gap-1.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
@@ -102,8 +97,7 @@ else
                               onsubmit="return confirm('Reject @u.DisplayName\'s registration request?')">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@u.Id"/>
-                            <button type="submit"
-                                    class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
+                            <button type="submit" class="btn btn-sm btn-outline-danger flex items-center gap-1.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>

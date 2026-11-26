@@ -15,21 +15,20 @@
     };
 }
 
-<div class="max-w-5xl mx-auto mt-10 px-4 pb-16">
-    <div class="mb-6">
-        <h1 class="text-xl font-bold text-gray-900">Webhooks</h1>
-        <p class="text-sm text-gray-500 mt-1">
-            Receive signed HTTP callbacks on task events@(isSysAdmin ? " (all teams)" : $" for {ViewBag.ActiveTeam}").
-        </p>
+<div class="w-full space-y-5 pb-6">
+    <div class="page-hd">
+        <div class="page-hd-left">
+            <p>Receive signed HTTP callbacks on task events@(isSysAdmin ? " (all teams)" : $" for {ViewBag.ActiveTeam}").</p>
+        </div>
     </div>
 
     @if (TempData["Error"] != null)
     {
-        <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">@TempData["Error"]</div>
+        <div class="alert alert-error mb-4">@TempData["Error"]</div>
     }
     @if (TempData["Success"] != null)
     {
-        <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-xl text-sm text-green-700">@TempData["Success"]</div>
+        <div class="alert alert-success mb-4">@TempData["Success"]</div>
     }
 
     @if (!string.IsNullOrEmpty(newSecret))
@@ -39,29 +38,29 @@
             <p class="text-xs text-amber-700 mb-3">Shown once. Store it in your receiver to verify the <code class="font-mono">X-TaskTracker-Signature</code> header.</p>
             <div class="flex items-center gap-2">
                 <code id="secretValue" class="flex-1 bg-white border border-amber-200 rounded-lg px-3 py-2 text-sm font-mono text-gray-800 break-all">@newSecret</code>
-                <button type="button" onclick="copySecret()" class="px-4 py-2 text-sm btn-primary rounded-lg font-semibold whitespace-nowrap">Copy</button>
+                <button type="button" onclick="copySecret()" class="btn-primary whitespace-nowrap">Copy</button>
             </div>
         </div>
     }
 
     <!-- Create -->
-    <form method="post" action="/Webhooks/Create" class="bg-white border border-gray-200 rounded-2xl p-6 mb-8 space-y-5">
+    <form method="post" action="/Webhooks/Create" class="app-card p-6 mb-8 space-y-5">
         @Html.AntiForgeryToken()
         <p class="text-sm font-semibold text-gray-800">Add an endpoint</p>
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <label class="form-label">Name</label>
                 <input type="text" name="name" required maxlength="200" placeholder="e.g. Slack notifier"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input" />
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Payload URL</label>
+                <label class="form-label">Payload URL</label>
                 <input type="url" name="url" required maxlength="2048" placeholder="https://example.com/hooks/tasks"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input font-mono" />
             </div>
         </div>
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Events</label>
+            <label class="form-label">Events</label>
             <div class="grid sm:grid-cols-2 gap-2">
                 @foreach (var ev in events)
                 {
@@ -73,12 +72,12 @@
             </div>
         </div>
         <div class="flex justify-end">
-            <button type="submit" class="px-5 py-2 text-sm btn-primary rounded-lg font-semibold">Add webhook</button>
+            <button type="submit" class="btn-primary">Add webhook</button>
         </div>
     </form>
 
     <!-- Subscriptions -->
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden mb-8">
+    <div class="app-card overflow-hidden mb-8">
         <div class="px-6 py-3 border-b border-gray-100 bg-gray-50"><p class="text-sm font-semibold text-gray-800">Endpoints</p></div>
         @if (Model.Count == 0)
         {
@@ -137,7 +136,7 @@
                                           onsubmit="return confirm('Delete this webhook? Pending deliveries will stop.');">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@s.Id" />
-                                        <button type="submit" class="text-xs text-red-600 hover:underline font-medium">Delete</button>
+                                        <button type="submit" class="btn btn-xs btn-outline-danger">Delete</button>
                                     </form>
                                 </td>
                             </tr>
@@ -149,7 +148,7 @@
     </div>
 
     <!-- Recent deliveries -->
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+    <div class="app-card overflow-hidden">
         <div class="px-6 py-3 border-b border-gray-100 bg-gray-50"><p class="text-sm font-semibold text-gray-800">Recent deliveries</p></div>
         @if (deliveries.Count == 0)
         {

@@ -225,7 +225,9 @@ public class SprintService(AppDbContext db, IChatService chat) : ISprintService
                     Estimate = t.Weight ?? 0,
                     Actual   = t.ActualHours ?? 0,
                     // Auto-fill remaining: use the stored re-estimate, else estimate − actual (never negative).
-                    Remaining = t.RemainingWorkHours ?? Math.Max(0m, (t.Weight ?? 0) - (t.ActualHours ?? 0))
+                    Remaining = t.RemainingWorkHours ?? Math.Max(0m, (t.Weight ?? 0) - (t.ActualHours ?? 0)),
+                    ModuleId = t.ModuleId,
+                    ClientId = t.ClientId
                 }).ToList()
         };
     }
@@ -515,13 +517,13 @@ public class SprintService(AppDbContext db, IChatService chat) : ISprintService
         var ownerNames = await _db.OwnerNamesByTaskAsync(
             sprintTasksRaw.Select(t => t.Id).Concat(hoursLogRaw.Select(l => l.TaskId)));
 
-        // Split work evenly between co-owners. Task count remains per assigned owner, but estimates
-        // and actual hours must not be double-counted.
+        // Each co-owner gets the full estimate and full actual hours — all assignees worked
+        // the same real hours together, so each person owns the full amount.
         var sprintTasks = sprintTasksRaw
             .SelectMany(t => {
                 var owners = ownerNames.GetValueOrDefault(t.Id, []);
                 return owners.Select(name => new {
-                    DisplayName = name, t.Id, Estimate = (t.Weight ?? 0) / owners.Count,
+                    DisplayName = name, t.Id, Estimate = (t.Weight ?? 0),
                     t.ItemType, t.Status
                 });
             })
@@ -530,7 +532,7 @@ public class SprintService(AppDbContext db, IChatService chat) : ISprintService
         var hoursLog = hoursLogRaw
             .SelectMany(l => {
                 var owners = ownerNames.GetValueOrDefault(l.TaskId, []);
-                return owners.Select(name => new { DisplayName = name, Hours = l.Hours / owners.Count });
+                return owners.Select(name => new { DisplayName = name, Hours = l.Hours });
             })
             .ToList();
 
@@ -644,5 +646,88 @@ public class SprintService(AppDbContext db, IChatService chat) : ISprintService
             existing.CapacityHours = req.CapacityHours;
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<(bool Success, string? Error)> CarryTaskAsync(
+        int taskId, string moveTo, string mode, decimal hoursSpent, decimal? remaining, int? teamId, string carriedBy)
+    {
+        var task = await _db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && !t.IsDeleted);
+        if (task == null) return (false, "Task not found.");
+        if (teamId.HasValue && task.TeamId != teamId) return (false, "Task not found.");
+        if (task.SprintId == null) return (false, "Task is not in a sprint.");
+
+        var sprint = await _db.Sprints.FindAsync(task.SprintId);
+        if (sprint == null || sprint.CompletedAt.HasValue) return (false, "Sprint not found or already completed.");
+
+        // Resolve destination sprint id (null = backlog).
+        int? targetSprintId = null;
+        moveTo = string.IsNullOrWhiteSpace(moveTo) ? "backlog" : moveTo.Trim();
+        if (moveTo != "backlog")
+        {
+            if (!int.TryParse(moveTo, out var tid)) return (false, "Invalid destination.");
+            var target = await _db.Sprints.FindAsync(tid);
+            if (target == null || (teamId.HasValue && target.TeamId != teamId)) return (false, "Target sprint not found.");
+            if (target.Id == task.SprintId) return (false, "Cannot carry task to the same sprint.");
+            if (target.CompletedAt.HasValue) return (false, "Target sprint is already completed.");
+            targetSprintId = tid;
+        }
+
+        var origSprintId   = task.SprintId.Value;
+        var origWeight     = task.Weight ?? 0m;
+        var totalActual    = (task.ActualHours ?? 0m) + Math.Max(0m, hoursSpent);
+        var rem            = Math.Max(0m, remaining ?? Math.Max(0m, origWeight - (task.ActualHours ?? 0m)));
+        var wantSplit      = string.Equals(mode, "split", StringComparison.OrdinalIgnoreCase) && rem > 0 && totalActual > 0;
+
+        static string DoneStatusFor(string? t) => t == "Task" ? "Done" : "Closed";
+
+        if (wantSplit)
+        {
+            var deliveredWeight = Math.Max(0m, origWeight - rem);
+            var slice = new TaskItem {
+                Goal = task.Goal, Project = task.Project, ProjectId = task.ProjectId, Property = task.Property,
+                Priority = task.Priority, Status = DoneStatusFor(task.ItemType), Owner = task.Owner,
+                ItemType = task.ItemType, ParentId = task.ParentId, SprintId = origSprintId,
+                ModuleId = task.ModuleId, ClientId = task.ClientId, Labels = task.Labels,
+                EstimateUnit = "Hours", Weight = deliveredWeight, ActualHours = totalActual, RemainingWorkHours = 0m,
+                Reporter = task.Reporter, CreatedBy = carriedBy, CreatedAt = DateTime.Now, TeamId = task.TeamId,
+                Swimlane = task.Swimlane, StartDate = task.StartDate, EndDate = task.EndDate,
+                ActualStartDate = task.ActualStartDate, ActualEndDate = DateTime.UtcNow
+            };
+            _db.Tasks.Add(slice);
+            await _db.SaveChangesAsync();
+
+            await _db.TimeEntries.Where(e => e.TaskId == task.Id && e.SprintId == origSprintId)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.TaskId, slice.Id));
+            await _db.SprintHoursLogs.Where(l => l.TaskId == task.Id && l.SprintId == origSprintId)
+                .ExecuteUpdateAsync(s => s.SetProperty(l => l.TaskId, slice.Id));
+
+            var sliceHasEntries = await _db.TimeEntries.AnyAsync(e => e.TaskId == slice.Id);
+            if (!sliceHasEntries && (task.ActualHours ?? 0) > 0)
+                _db.TimeEntries.Add(new TimeEntry {
+                    TaskId = slice.Id, SprintId = origSprintId, UserId = null, Hours = task.ActualHours ?? 0,
+                    WorkDate = task.CreatedAt.Date, EntryType = "LegacyOpeningBalance",
+                    Note = $"Split from #{task.Id} during sprint carry."
+                });
+
+            task.SprintId           = targetSprintId;
+            task.Weight             = rem;
+            task.ActualHours        = 0m;
+            task.RemainingWorkHours = rem;
+        }
+        else
+        {
+            if (hoursSpent > 0) task.ActualHours = (task.ActualHours ?? 0m) + hoursSpent;
+            task.SprintId = targetSprintId;
+        }
+
+        _db.SprintWorkItemEvents.Add(new SprintWorkItemEvent {
+            TaskId = task.Id, FromSprintId = origSprintId, ToSprintId = targetSprintId,
+            EventType = wantSplit ? "Split" : "Carried",
+            Status = task.Status, Estimate = task.Weight,
+            OccurredAt = DateTime.UtcNow, OccurredBy = carriedBy
+        });
+
+        await _db.SaveChangesAsync();
+        return (true, null);
     }
 }

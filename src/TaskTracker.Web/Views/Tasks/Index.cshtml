@@ -1,4 +1,4 @@
-@model TaskTracker.Models.ViewModels.TaskListViewModel
+﻿@model TaskTracker.Models.ViewModels.TaskListViewModel
 @using System.Text.Json
 @using TaskTracker.Models
 @{
@@ -143,90 +143,35 @@
         owner=Model.Owner, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint,
         dateFrom=Model.DateFrom, dateTo=Model.DateTo
     }) ?? "#";
+    var advFilterCount = new[] {
+        !string.IsNullOrEmpty(Model.Project),
+        !string.IsNullOrEmpty(Model.Property),
+        !string.IsNullOrEmpty(Model.Status),
+        !string.IsNullOrEmpty(Model.Priority),
+        !string.IsNullOrEmpty(Model.Sprint),
+        !string.IsNullOrEmpty(Model.DateFrom),
+        !string.IsNullOrEmpty(Model.DateTo),
+    }.Count(x => x);
+    bool isMine = Model.Owner == myDisplayName;
 }
 
 <div class="space-y-4">
 
-    <!-- ── Header ── -->
-    <div class="page-hd">
-        <div class="page-hd-left">
-            <h1>Tasks</h1>
-            <p>@Model.TotalCount task@(Model.TotalCount != 1 ? "s" : "") total</p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-            <div class="flex rounded-lg border border-gray-200 bg-white overflow-hidden text-sm">
-                <a href="@ViewUrl("table")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 transition-colors @(Model.ViewMode=="table"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M3 14h18M3 18h18"/></svg>
-                    Table
-                </a>
-                <a href="@ViewUrl("kanban")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 border-x border-gray-200 transition-colors @(Model.ViewMode=="kanban"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                    Kanban
-                </a>
-                <a href="@ViewUrl("calendar")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 transition-colors @(Model.ViewMode=="calendar"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8h7M3 12h11M3 16h8M12 8h9M16 12h5M13 16h8"/></svg>
-                    Timeline
-                </a>
-                <a href="@ViewUrl("team")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 border-l border-gray-200 transition-colors @(Model.ViewMode=="team"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    Team
-                </a>
-                <a href="@ViewUrl("backlog")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 border-l border-gray-200 transition-colors @(Model.ViewMode=="backlog"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h10M4 18h6"/></svg>
-                    Backlog
-                </a>
-                <a href="@ViewUrl("board")"
-                   class="flex items-center gap-1.5 px-3 py-1.5 border-l border-gray-200 transition-colors @(Model.ViewMode=="board"?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-50")">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                    Sprint Board
-                </a>
-            </div>
-            @if (User.IsInRole("Admin") || User.FindFirst("TeamRole")?.Value is "TeamAdmin" or "TeamLead")
-            {
-                <button type="button" onclick="impOpen()" title="Import tasks from CSV / Excel"
-                        class="inline-flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    Import
-                </button>
-            }
-            <a href="@exportUrl"
-               class="inline-flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                CSV
-            </a>
-            <a href="/Tasks/RecycleBin"
-               class="inline-flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors"
-               title="Recycle Bin">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                Bin
-            </a>
-            <button onclick="openCanvas(null)"
-                    class="inline-flex items-center gap-2 btn-accent text-sm px-4 py-1.5 rounded-lg transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                New Task
-            </button>
-        </div>
-    </div>
 
     @* ── Bulk task import (offcanvas) ── *@
     @Html.AntiForgeryToken()
     <datalist id="imp-members"></datalist>
-    <div id="imp-overlay" class="hidden fixed inset-0 bg-black/30 z-40" onclick="impClose()"></div>
+    <div id="imp-overlay" class="hidden fixed inset-0 bg-black/30 z-40"></div>
     <aside id="imp-drawer" class="fixed top-0 right-0 h-full w-full max-w-4xl bg-white shadow-2xl z-50 translate-x-full transition-transform duration-200 flex flex-col">
-        <div class="flex items-center gap-3 px-5 py-3.5 border-b border-gray-100 shrink-0">
+        <div class="app-canvas-hd">
             <span class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             </span>
             <div class="min-w-0">
-                <h2 class="text-base font-semibold text-gray-900 leading-tight">Import tasks</h2>
+                <h3>Import tasks</h3>
                 <p class="text-[11px] text-gray-400 leading-tight">Upload a CSV / Excel file with <b>Task</b> and <b>Assignee</b> (username) columns</p>
             </div>
-            <button onclick="impClose()" class="ml-auto p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+            <button onclick="impClose()" class="app-modal-close ml-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -274,9 +219,9 @@
             </div>
         </div>
 
-        <div id="imp-footer" class="hidden border-t border-gray-100 px-5 py-3 flex items-center gap-3 shrink-0 bg-gray-50">
+        <div id="imp-footer" class="hidden app-canvas-ft">
             <div id="imp-progress" class="text-sm text-gray-500"></div>
-            <button id="imp-create-btn" onclick="impCreateAll()" class="ml-auto btn-accent inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg">
+            <button id="imp-create-btn" onclick="impCreateAll()" class="ml-auto btn-accent">
                 <span id="imp-create-label">Create tasks</span>
             </button>
         </div>
@@ -409,124 +354,251 @@
     }
     </script>
 
-    <!-- ── Filter Toggle ── -->
-    <div class="flex items-center">
-        <button id="filter-toggle-btn" onclick="toggleFilterBar()"
-                class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-600 transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
-            <span id="filter-toggle-label">Show filters</span>
+    <!-- ── Smart toolbar: search + scope toggle + filter chips ── -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+
+        <!-- Search -->
+        <div style="flex:1;min-width:200px;max-width:400px;position:relative;">
+            <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#94a3b8;pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            <input id="tb-search" type="text" value="@Model.Search" placeholder="Search tasks…"
+                   style="width:100%;padding:6px 32px 6px 32px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;color:#0f172a;background:#fafcff;outline:none;transition:border-color .15s,box-shadow .15s;"
+                   onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,.1)'"
+                   onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow=''"
+                   onkeydown="if(event.key==='Enter')tbSearch()" />
+            @if (!string.IsNullOrEmpty(Model.Search))
+            {
+                <button type="button" onclick="tbClearFilter('search')"
+                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:#94a3b8;color:#fff;border:none;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;"
+                        title="Clear search">×</button>
+            }
+        </div>
+
+        <!-- My / All scope toggle -->
+        <div style="display:flex;border:1.5px solid #e2e8f0;border-radius:8px;overflow:hidden;flex-shrink:0;background:#f8fafc;">
+            <a href="@Url.Action("Index", new { owner=myDisplayName, search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode })"
+               style="display:block;padding:6px 14px;font-size:12px;font-weight:600;text-decoration:none;@(isMine?"background:#094f70;color:#fff;":"color:#64748b;")">My Tasks</a>
+            <a href="@Url.Action("Index", new { owner="__all__", search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode })"
+               style="display:block;padding:6px 14px;font-size:12px;font-weight:600;text-decoration:none;@(!isMine?"background:#094f70;color:#fff;":"color:#64748b;")">All</a>
+        </div>
+
+        <!-- Advanced filters toggle -->
+        <button onclick="toggleFilterBar()" id="tb-adv-btn"
+                style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid @(advFilterCount>0?"#3b82f6":"#e2e8f0");border-radius:8px;font-size:12px;font-weight:600;color:@(advFilterCount>0?"#1d4ed8":"#374151");background:@(advFilterCount>0?"#eff6ff":"#fff");cursor:pointer;flex-shrink:0;">
+            <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
+            Filters
+            @if (advFilterCount > 0)
+            {
+                <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#3b82f6;color:#fff;font-size:10px;font-weight:700;">@advFilterCount</span>
+            }
         </button>
+
+        <!-- Est / Actual summary pills (table view only) -->
+        @if (Model.ViewMode == "table")
+        {
+            @if (Model.TotalEstimateHours > 0)
+            {
+                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold tabular-nums flex-shrink-0">
+                    Est: @($"{Model.TotalEstimateHours:0.##}h")
+                </span>
+            }
+            @if (Model.TotalActualHours > 0)
+            {
+                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold tabular-nums flex-shrink-0">
+                    Actual: @($"{Model.TotalActualHours:0.##}h")
+                </span>
+            }
+        }
+
+        <!-- Action buttons -->
+        <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;">
+            @if (User.IsInRole("Admin") || User.FindFirst("TeamRole")?.Value is "TeamAdmin" or "TeamLead")
+            {
+                <button type="button" onclick="impOpen()" title="Import tasks from CSV / Excel"
+                        class="btn btn-sm btn-ghost">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Import
+                </button>
+            }
+            <a href="@exportUrl" class="btn btn-sm btn-ghost">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                CSV
+            </a>
+            <a href="/Tasks/RecycleBin" class="btn btn-sm btn-ghost" title="Recycle Bin">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                Bin
+            </a>
+            <button onclick="openCanvas(null)" class="btn btn-sm btn-accent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                New Task
+            </button>
+            @if (Model.ViewMode == "table")
+            {
+                <details class="relative" style="flex-shrink:0;">
+                    <summary class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 cursor-pointer list-none">
+                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        Columns <span class="text-gray-400">▾</span>
+                    </summary>
+                    <div class="absolute right-0 z-30 mt-2 w-56 p-2 bg-white border border-gray-200 rounded-xl shadow-xl">
+                        <p class="px-2 py-1 text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Show or hide columns</p>
+                        @foreach (var col in new[] {
+                            ("type","Type"),("status","Status"),("sprint","Sprint"),
+                            ("module","Module"),("client","Client"),("priority","Priority"),
+                            ("estimate","Est. / Actual"),("assignee","Assignee"),
+                            ("created","Created"),("due","Due Date"),("comments","Comments")
+                        })
+                        {
+                            <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" checked data-table-column-toggle="@col.Item1" class="w-4 h-4 rounded accent-blue-600">
+                                @col.Item2
+                            </label>
+                        }
+                        <button type="button" data-table-columns-reset class="w-full mt-1 px-2 py-1.5 text-left text-xs text-blue-600 hover:bg-blue-50 rounded-lg">Reset to defaults</button>
+                    </div>
+                </details>
+            }
+        </div>
+
+        <!-- Active filter chips -->
+        @if (!string.IsNullOrEmpty(Model.Search))
+        {
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;color:#334155;font-weight:500;">
+                "<b style="font-weight:700;">@Model.Search</b>"
+                <button type="button" onclick="tbClearFilter('search')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#94a3b8;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Project))
+        {
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11px;color:#1d4ed8;font-weight:500;">
+                Module: <b style="font-weight:700;">@Model.Project</b>
+                <button type="button" onclick="tbClearFilter('project')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#93c5fd;color:#1e40af;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Property))
+        {
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#faf5ff;border:1px solid #d8b4fe;font-size:11px;color:#6d28d9;font-weight:500;">
+                Client: <b style="font-weight:700;">@Model.Property</b>
+                <button type="button" onclick="tbClearFilter('property')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#c4b5fd;color:#4c1d95;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Status))
+        {
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#f0fdf4;border:1px solid #86efac;font-size:11px;color:#166534;font-weight:500;">
+                Status: <b style="font-weight:700;">@Model.Status</b>
+                <button type="button" onclick="tbClearFilter('status')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#86efac;color:#14532d;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Priority))
+        {
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#fff7ed;border:1px solid #fed7aa;font-size:11px;color:#9a3412;font-weight:500;">
+                Priority: <b style="font-weight:700;">@Model.Priority</b>
+                <button type="button" onclick="tbClearFilter('priority')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#fed7aa;color:#7c2d12;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Sprint))
+        {
+            var sprintLabel = Model.Sprint == "__none__" ? "Backlog"
+                : ((ViewBag.AllSprints as List<Sprint>)?.FirstOrDefault(s => s.Id.ToString() == Model.Sprint)?.Name ?? Model.Sprint);
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#fef3c7;border:1px solid #fcd34d;font-size:11px;color:#92400e;font-weight:500;">
+                Sprint: <b style="font-weight:700;">@sprintLabel</b>
+                <button type="button" onclick="tbClearFilter('sprint')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#fcd34d;color:#78350f;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Model.DateFrom) || !string.IsNullOrEmpty(Model.DateTo))
+        {
+            var dLabel = !string.IsNullOrEmpty(Model.DateFrom) && !string.IsNullOrEmpty(Model.DateTo)
+                ? $"{Model.DateFrom} → {Model.DateTo}"
+                : !string.IsNullOrEmpty(Model.DateFrom) ? $"From {Model.DateFrom}" : $"To {Model.DateTo}";
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#f0f9ff;border:1px solid #7dd3fc;font-size:11px;color:#0369a1;font-weight:500;">
+                Due: <b style="font-weight:700;">@dLabel</b>
+                <button type="button" onclick="tbClearFilter('date')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#7dd3fc;color:#0c4a6e;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
+            </span>
+        }
+        @if (advFilterCount > 0 || !string.IsNullOrEmpty(Model.Search))
+        {
+            <a href="@resetUrl" style="font-size:11px;color:#ef4444;text-decoration:none;padding:4px 6px;flex-shrink:0;white-space:nowrap;font-weight:500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" title="Clear all filters">Clear all ×</a>
+        }
     </div>
 
-    <!-- ── Filter Bar ── -->
-    <div id="filter-bar-wrap" class="hidden">
-    <form method="get" action="/Tasks" class="bg-white border border-gray-200 rounded-xl p-3 flex flex-wrap gap-2 items-end">
-        <input type="hidden" name="view"     value="@Model.ViewMode" />
-        <input type="hidden" name="sort"     value="@Model.Sort" />
-        <input type="hidden" name="sortDir"  value="@Model.SortDir" />
-        <input type="hidden" name="calYear"  value="@Model.CalYear" />
-        <input type="hidden" name="calMonth" value="@Model.CalMonth" />
-        <div class="min-w-52">
-            <label for="filter-search" class="block text-xs font-medium text-gray-500 mb-1">Search</label>
-            <div class="relative">
-                <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-                <input id="filter-search" type="text" name="search" value="@Model.Search" placeholder="Title, client, module, label…"
-                       class="w-full border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    <!-- ── Collapsible advanced filters ── -->
+    <div id="filter-bar-wrap" style="display:none;margin-top:4px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
+        <form method="get" action="/Tasks" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <input type="hidden" name="view"      value="@Model.ViewMode" />
+            <input type="hidden" name="sort"      value="@Model.Sort" />
+            <input type="hidden" name="sortDir"   value="@Model.SortDir" />
+            <input type="hidden" name="pageSize"  value="@Model.PageSize" />
+            <input type="hidden" name="ownerFilterSet" value="1" />
+            <input type="hidden" id="adv-search-carry" name="search" value="@Model.Search" />
+            <div style="min-width:140px;flex:1;max-width:190px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Module</label>
+                <select id="filter-project" name="project" data-searchable onchange="onFilterModuleChange(this)" class="form-input" style="font-size:12px;">
+                    <option value="">All Modules</option>
+                </select>
             </div>
+            <div style="min-width:140px;flex:1;max-width:190px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Client</label>
+                <select id="filter-property" name="property" data-searchable class="form-input" style="font-size:12px;">
+                    <option value="">All Clients</option>
+                </select>
+            </div>
+            <div style="min-width:140px;flex:1;max-width:190px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Assignee</label>
+                <select id="filter-owner" name="owner" multiple data-searchable data-placeholder="All assignees" class="form-input" style="font-size:12px;">
+                    @foreach (var o in Model.Owners)
+                    {
+                        <option value="@o.Name" selected="@(ownerSel.Contains(o.Name) ? "selected" : null)">@o.Name</option>
+                    }
+                </select>
+            </div>
+            <div style="min-width:130px;flex:1;max-width:170px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Status</label>
+                <select name="status" multiple data-searchable data-placeholder="All Status" class="form-input" style="font-size:12px;">
+                    @foreach (var ws in Model.WorkStates)
+                    {
+                        <option value="@ws.Name" selected="@(statusSel.Contains(ws.Name) ? "selected" : null)">@ws.Name</option>
+                    }
+                </select>
+            </div>
+            <div style="min-width:120px;flex:1;max-width:160px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Priority</label>
+                <select name="priority" multiple data-searchable data-placeholder="All Priority" class="form-input" style="font-size:12px;">
+                    @foreach (var p in TaskTracker.Models.ViewModels.TaskListViewModel.AllPriorities)
+                    {
+                        <option value="@p" selected="@(prioSel.Contains(p) ? "selected" : null)">@p</option>
+                    }
+                </select>
+            </div>
+            <div style="min-width:140px;flex:1;max-width:190px;">
+                <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Sprint</label>
+                <select id="filter-sprint" name="sprint" data-searchable class="form-input" style="font-size:12px;">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Sprint) ? "selected" : null)">All sprints</option>
+                    <option value="__none__" selected="@(Model.Sprint == "__none__" ? "selected" : null)">Backlog (no sprint)</option>
+                    @foreach (var sp in (ViewBag.AllSprints as List<Sprint> ?? new List<Sprint>()))
+                    {
+                        <option value="@sp.Id" selected="@(Model.Sprint == sp.Id.ToString() ? "selected" : null)">@sp.Name@(sp.IsActive ? " ⚡" : "")</option>
+                    }
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+                <div style="min-width:130px;">
+                    <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Due From</label>
+                    <input type="date" name="dateFrom" value="@Model.DateFrom" class="form-input" style="font-size:12px;" />
+                </div>
+                <div style="min-width:130px;">
+                    <label style="display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Due To</label>
+                    <input type="date" name="dateTo" value="@Model.DateTo" class="form-input" style="font-size:12px;" />
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:flex-end;padding-bottom:1px;">
+                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                <a href="@resetUrl" class="btn btn-sm btn-ghost">Reset</a>
+                <button type="button" onclick="saveCurrentQuery()" class="btn btn-sm btn-ghost" title="Save current filters">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    Save Query
+                </button>
+            </div>
+        </form>
         </div>
-        <div class="min-w-36">
-            <label for="filter-project" class="block text-xs font-medium text-gray-500 mb-1">Module</label>
-            <select id="filter-project" name="project" data-searchable
-                    onchange="onFilterModuleChange(this)"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">— Loading… —</option>
-            </select>
-        </div>
-        <div class="min-w-36">
-            <label for="filter-property" class="block text-xs font-medium text-gray-500 mb-1">Client</label>
-            <select id="filter-property" name="property" data-searchable
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">— Loading… —</option>
-            </select>
-        </div>
-        @* Marker so the controller can tell "form submitted with no assignee (everyone)" from a fresh view (my tasks). *@
-        <input type="hidden" name="ownerFilterSet" value="1" />
-        <div class="min-w-36">
-            <label for="filter-owner" class="block text-xs font-medium text-gray-500 mb-1">Assignee</label>
-            <select id="filter-owner" name="owner" multiple data-searchable data-placeholder="All assignees"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                @foreach (var o in Model.Owners)
-                {
-                    <option value="@o.Name" selected="@(ownerSel.Contains(o.Name) ? "selected" : null)">@o.Name</option>
-                }
-            </select>
-        </div>
-        <div class="min-w-32">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
-            <select name="status" multiple data-searchable data-placeholder="All Status"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                @foreach (var ws in Model.WorkStates)
-                {
-                    <option value="@ws.Name" selected="@(statusSel.Contains(ws.Name) ? "selected" : null)">@ws.Name</option>
-                }
-            </select>
-        </div>
-        <div class="min-w-28">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Priority</label>
-            <select name="priority" multiple data-searchable data-placeholder="All Priority"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                @foreach (var p in TaskTracker.Models.ViewModels.TaskListViewModel.AllPriorities)
-                {
-                    <option value="@p" selected="@(prioSel.Contains(p) ? "selected" : null)">@p</option>
-                }
-            </select>
-        </div>
-        <div class="min-w-40">
-            <label for="filter-sprint" class="block text-xs font-medium text-gray-500 mb-1">Sprint</label>
-            <select id="filter-sprint" name="sprint" data-searchable
-                    class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                <option value="" selected="@(string.IsNullOrEmpty(Model.Sprint) ? "selected" : null)">All sprints</option>
-                <option value="__none__" selected="@(Model.Sprint == "__none__" ? "selected" : null)">Backlog (no sprint)</option>
-                @foreach (var sp in (ViewBag.AllSprints as List<Sprint> ?? new List<Sprint>()))
-                {
-                    <option value="@sp.Id" selected="@(Model.Sprint == sp.Id.ToString() ? "selected" : null)">@sp.Name@(sp.IsActive ? " (active)" : "")</option>
-                }
-            </select>
-        </div>
-        <div class="min-w-36">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Due Date From</label>
-            <input type="date" name="dateFrom" value="@Model.DateFrom"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="min-w-36">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Due Date To</label>
-            <input type="date" name="dateTo" value="@Model.DateTo"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <input type="hidden" name="pageSize" value="@Model.PageSize" />
-        <div class="flex gap-2">
-            <button type="submit" class="btn-primary text-sm font-medium px-4 py-1.5 rounded-lg">Filter</button>
-            <a href="@resetUrl"
-               class="inline-flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors"
-               title="Clear all filters">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                Reset
-            </a>
-            <a href="@Url.Action("Index", new { owner=myDisplayName, search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode, calYear=Model.CalYear, calMonth=Model.CalMonth })"
-               class="@(Model.Owner == myDisplayName ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-gray-100 hover:bg-gray-200 text-gray-700") text-sm font-medium px-4 py-1.5 rounded-lg transition-colors">My Tasks</a>
-            <a href="@Url.Action("Index", new { owner="__all__", search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode, calYear=Model.CalYear, calMonth=Model.CalMonth })"
-               class="@(string.IsNullOrEmpty(Model.Owner) ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-gray-100 hover:bg-gray-200 text-gray-700") text-sm font-medium px-4 py-1.5 rounded-lg transition-colors">All Tasks</a>
-            <button type="button" onclick="saveCurrentQuery()"
-                    class="inline-flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors"
-                    title="Save current filters as a named query">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
-                </svg>
-                Save as Query
-            </button>
-        </div>
-    </form>
     </div>
 
     <script>
@@ -604,17 +676,28 @@
     _filterLoadModules();
 
     function toggleFilterBar() {
-        const wrap  = document.getElementById('filter-bar-wrap');
-        const label = document.getElementById('filter-toggle-label');
-        const hidden = wrap.classList.toggle('hidden');
-        label.textContent = hidden ? 'Show filters' : 'Hide filters';
+        const wrap = document.getElementById('filter-bar-wrap');
+        wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
     }
-    // Auto-open if any filter is active in the URL
+    function tbSearch() {
+        const q = (document.getElementById('tb-search').value || '').trim();
+        const p = new URLSearchParams(location.search);
+        if (q) p.set('search', q); else p.delete('search');
+        p.set('page', '1');
+        location.href = '/Tasks?' + p.toString();
+    }
+    function tbClearFilter(key) {
+        const p = new URLSearchParams(location.search);
+        if (key === 'date') { p.delete('dateFrom'); p.delete('dateTo'); }
+        else p.delete(key);
+        p.set('page', '1');
+        location.href = '/Tasks?' + p.toString();
+    }
+    // Auto-open filter panel if any advanced filter is active
     (function() {
         const p = new URLSearchParams(location.search);
-        if (['search','project','property','owner','status','priority','dateFrom','dateTo'].some(k => p.get(k))) {
-            document.getElementById('filter-bar-wrap').classList.remove('hidden');
-            document.getElementById('filter-toggle-label').textContent = 'Hide filters';
+        if (['project','property','owner','status','priority','sprint','dateFrom','dateTo'].some(k => p.get(k))) {
+            document.getElementById('filter-bar-wrap').style.display = 'block';
         }
     })();
 
@@ -629,6 +712,7 @@
             showCancelButton: true,
             confirmButtonText: 'Save',
             focusConfirm: false,
+            allowOutsideClick: false,
             preConfirm: () => {
                 const n = (document.getElementById('sq-name').value || '').trim();
                 if (!n) { Swal.showValidationMessage('Query name is required'); return false; }
@@ -667,417 +751,17 @@
                 title: 'Query saved!',
                 html: `<a href="/Queries" style="color:#3b82f6;font-weight:500;">View all saved queries →</a>`,
                 timer: 3000,
-                showConfirmButton: false
+                showConfirmButton: false,
+                allowOutsideClick: false
             });
         } else {
-            Swal.fire({ icon: 'error', text: d.error || 'Could not save query.' });
+            Swal.fire({ icon: 'error', text: d.error || 'Could not save query.', allowOutsideClick: false });
         }
     }
     </script>
 
     @* ════════════════════ TABLE VIEW ════════════════════ *@
-    @if (Model.ViewMode == "table")
-    {
-        string curDisplay = User.FindFirst("DisplayName")?.Value ?? "";
-        string PageUrl(int p) => Url.Action("Index", new {
-            search=Model.Search, project=Model.Project, property=Model.Property,
-            owner=ownerParam, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint,
-            dateFrom=Model.DateFrom, dateTo=Model.DateTo,
-            page=p, pageSize=Model.PageSize, sort=Model.Sort, sortDir=Model.SortDir
-        }) ?? "#";
-        int sp2 = Math.Max(1, Model.Page - 2);
-        int ep2 = Math.Min(Model.TotalPages, Model.Page + 2);
-
-        <div class="relative bg-white border border-gray-200 rounded-xl overflow-visible">
-            <!-- Table title bar: filtered-set totals (all pages, updates with filters) -->
-                <div class="flex items-center justify-between gap-3 flex-wrap px-4 py-2.5 border-b border-gray-100 bg-gray-50/70 rounded-t-xl">
-                <h2 class="text-sm font-semibold text-gray-700">
-                    Tasks <span class="text-gray-400 font-normal">· @Model.TotalCount</span>
-                </h2>
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 font-medium"
-                          title="Total estimate hours across all filtered tasks">
-                        Est: @Model.TotalEstimateHours.ToString("0.##")h
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium"
-                          title="Total actual hours logged across all filtered tasks">
-                        Actual: @Model.TotalActualHours.ToString("0.##")h
-                    </span>
-                    <details class="relative text-left">
-                        <summary class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 cursor-pointer list-none">
-                            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                            Columns <span class="text-gray-400">▾</span>
-                        </summary>
-                        <div class="absolute right-0 z-50 mt-2 w-52 p-2 bg-white border border-gray-200 rounded-xl shadow-xl">
-                            <p class="px-2 py-1 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Show or hide columns</p>
-                            @foreach (var column in new[] {
-                                (Key: "type", Label: "Type"), (Key: "status", Label: "Status"),
-                                (Key: "client", Label: "Client"), (Key: "project", Label: "Project"),
-                                (Key: "sprint", Label: "Sprint"), (Key: "title", Label: "Title"),
-                                (Key: "priority", Label: "Priority"), (Key: "estimate", Label: "Estimate"),
-                                (Key: "actual", Label: "Actual"), (Key: "assignee", Label: "Assignee"),
-                                (Key: "due", Label: "Due Date"), (Key: "created", Label: "Created")
-                            })
-                            {
-                                <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-gray-700 hover:bg-gray-50 cursor-pointer">
-                                    <input type="checkbox" checked data-table-column-toggle="@column.Key" class="w-4 h-4 rounded accent-blue-600">
-                                    @column.Label
-                                </label>
-                            }
-                            <button type="button" data-table-columns-reset class="w-full mt-1 px-2 py-1.5 text-left text-xs text-blue-600 hover:bg-blue-50 rounded-lg">Reset to defaults</button>
-                        </div>
-                    </details>
-                </div>
-            </div>
-            <div class="overflow-x-auto rounded-b-xl">
-                <table data-task-table class="w-full min-w-[1200px] table-fixed text-sm border-collapse">
-                    <thead>
-                        <tr class="bg-[#0f2a3f] text-white text-xs">
-                            <th class="px-3 py-2.5 w-8" title="Select tasks for bulk actions">
-                                <input type="checkbox" id="bl-select-all" class="w-4 h-4 rounded cursor-pointer" title="Select all tasks on this page" onchange="bulkSelectAll(this)">
-                            </th>
-                            <th data-table-column="type" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap w-20" title="Task or work item type">
-                                <a href="@SortUrl("type")" class="flex items-center gap-1 hover:text-blue-300 group">Type <span class="text-xs opacity-60">@SortIcon("type")</span></a>
-                            </th>
-                            <th data-table-column="status" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap w-28" title="Current workflow status">
-                                <a href="@SortUrl("status")" class="flex items-center gap-1 hover:text-blue-300 group">Status <span class="text-xs opacity-60">@SortIcon("status")</span></a>
-                            </th>
-                            <th data-table-column="client" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Client associated with this task">
-                                <a href="@SortUrl("property")" class="flex items-center gap-1 hover:text-blue-300 group">Client <span class="text-xs opacity-60">@SortIcon("property")</span></a>
-                            </th>
-                            <th data-table-column="project" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Project or module associated with this task">
-                                <a href="@SortUrl("project")" class="flex items-center gap-1 hover:text-blue-300 group">Project <span class="text-xs opacity-60">@SortIcon("project")</span></a>
-                            </th>
-                            <th data-table-column="sprint" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap w-36" title="Sprint assigned to the task; tasks without a sprint are in the backlog">
-                                <a href="@SortUrl("sprint")" class="flex items-center gap-1 hover:text-blue-300 group">Sprint <span class="text-xs opacity-60">@SortIcon("sprint")</span></a>
-                            </th>
-                            <th data-table-column="title" class="text-left px-3 py-2.5 font-semibold tracking-wide w-[32rem]" title="Task title; click the row to open details">
-                                <a href="@SortUrl("goal")" class="flex items-center gap-1 hover:text-blue-300 group">Title <span class="text-xs opacity-60">@SortIcon("goal")</span></a>
-                            </th>
-                            <th data-table-column="priority" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Task priority">
-                                <a href="@SortUrl("priority")" class="flex items-center gap-1 hover:text-blue-300 group">Priority <span class="text-xs opacity-60">@SortIcon("priority")</span></a>
-                            </th>
-                            <th data-table-column="estimate" class="text-right px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap w-16" title="Estimated work in hours">
-                                <a href="@SortUrl("weight")" class="flex items-center justify-end gap-1 hover:text-blue-300 group">Est. <span class="text-xs opacity-60">@SortIcon("weight")</span></a>
-                            </th>
-                            <th data-table-column="actual" class="text-right px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap w-16" title="Actual hours logged">
-                                <a href="@SortUrl("actual")" class="flex items-center justify-end gap-1 hover:text-blue-300 group">Actual <span class="text-xs opacity-60">@SortIcon("actual")</span></a>
-                            </th>
-                            <th data-table-column="assignee" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Assigned team member or members">
-                                <a href="@SortUrl("owner")" class="flex items-center gap-1 hover:text-blue-300 group">Assignee <span class="text-xs opacity-60">@SortIcon("owner")</span></a>
-                            </th>
-                            <th data-table-column="due" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Task due date">
-                                <a href="@SortUrl("dueDate")" class="flex items-center gap-1 hover:text-blue-300 group">Due Date <span class="text-xs opacity-60">@SortIcon("dueDate")</span></a>
-                            </th>
-                            <th data-table-column="created" class="text-left px-3 py-2.5 font-semibold tracking-wide whitespace-nowrap" title="Date the task was created">
-                                <a href="@SortUrl("created")" class="flex items-center gap-1 hover:text-blue-300 group">Created <span class="text-xs opacity-60">@SortIcon("created")</span></a>
-                            </th>
-                            <th class="px-3 py-2.5 w-24 text-center font-semibold tracking-wide whitespace-nowrap" title="Open, edit, or delete the task">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Tasks.Any())
-                        {
-                            <tr>
-                                    <td data-table-adjust-colspan colspan="14" class="text-center py-20 text-gray-400">
-                                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                    </svg>
-                                    <p class="font-medium">No tasks found</p>
-                                    <button onclick="openCanvas(null)" class="text-xs text-blue-600 hover:underline mt-1">Create a task</button>
-                                </td>
-                            </tr>
-                        }
-                        @foreach (var task in Model.Tasks)
-                        {
-                            var taskJson     = TaskDataJson(task);
-                            var overdue      = IsOverdue(task.EndDate, task.Status);
-                            var taskOwners   = SplitOwners(task.Owner ?? "").ToList();
-                            var tCanEdit     = User.IsInRole("Admin") || taskOwners.Count == 0 || taskOwners.Contains(curDisplay)
-                                               || task.Reporter == curDisplay || task.CreatedBy == curDisplay;
-                            string typeCls   = task.ItemType switch {
-                                "Epic"    => "bg-purple-100 text-purple-700",
-                                "Feature" => "bg-indigo-100 text-indigo-700",
-                                "Story"   => "bg-sky-100 text-sky-700",
-                                "Bug"     => "bg-red-100 text-red-700",
-                                _         => "bg-emerald-100 text-emerald-700"
-                            };
-                            <tr class="tbl-row border-b border-gray-100 hover:bg-blue-50/40 cursor-pointer transition-colors @(overdue ? "bg-red-50/30" : "")"
-                                data-task="@taskJson" data-task-id="@task.Id"
-                                onclick="openCanvas(JSON.parse(this.dataset.task))">
-
-                                <td class="px-3 py-2" onclick="event.stopPropagation()">
-                                    <input type="checkbox" class="bl-row-check w-4 h-4 rounded accent-blue-600 cursor-pointer"
-                                           data-id="@task.Id" data-item-type="@(task.ItemType ?? "Task")" data-status="@task.Status"
-                                           onchange="bulkCheckChange(event)">
-                                </td>
-
-                                <td data-table-column="type" class="px-3 py-2 whitespace-nowrap">
-                                    <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded w-fit @typeCls" title="Type: @(task.ItemType ?? "Task")">@(task.ItemType ?? "Task")</span>
-                                </td>
-                                <td data-table-column="status" class="px-3 py-2 whitespace-nowrap" title="Status: @task.Status" onclick="event.stopPropagation()">
-                                    <button type="button"
-                                            data-task-id="@task.Id" data-cur-status="@task.Status" data-item-type="@task.ItemType"
-                                            data-owner="@task.Owner" data-reporter="@task.Reporter" data-created-by="@task.CreatedBy"
-                                            onclick="toggleStatusMenu(this)"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:opacity-80 transition-opacity @StatusBadge(task.Status)">
-                                        @task.Status
-                                        <svg class="w-2 h-2 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    </button>
-                                </td>
-
-                                <td data-table-column="client" class="px-3 py-2 text-xs text-gray-600 whitespace-nowrap max-w-[130px] truncate" title="Client: @(task.Property ?? "—")">@task.Property</td>
-                                <td data-table-column="project" class="px-3 py-2 text-xs text-gray-600 whitespace-nowrap max-w-[130px] truncate" title="Project: @(task.Project ?? "—")">@task.Project</td>
-                                <td data-table-column="sprint" class="px-3 py-2 whitespace-nowrap">
-                                    @{ var tSprint = SprintNameFor(task.SprintId); }
-                                    @if (!string.IsNullOrEmpty(tSprint))
-                                    {
-                                        var sprintHue = SprintHue(task.SprintId!.Value);
-                                        <span class="inline-flex max-w-full items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border truncate"
-                                              style="background-color:hsl(@sprintHue 75% 93%);color:hsl(@sprintHue 55% 30%);border-color:hsl(@sprintHue 55% 82%)"
-                                              title="Sprint: @tSprint">@tSprint</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="inline-flex items-center text-[10px] font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200" title="Backlog; this task is not assigned to a sprint">Backlog</span>
-                                    }
-                                </td>
-
-                                <td data-table-column="title" class="px-3 py-2 w-[32rem]" title="@task.Goal">
-                                    <span class="block text-sm font-normal text-gray-900 leading-5 line-clamp-3">@task.Goal</span>
-                                    @if (!string.IsNullOrEmpty(task.Labels))
-                                    {
-                                        <div class="flex gap-1 mt-0.5 flex-wrap">
-                                            @foreach (var lbl in task.Labels.Split(',').Select(l=>l.Trim()).Where(l=>l.Length>0).Take(3))
-                                            { <span class="text-[9px] px-1 py-px rounded bg-violet-50 text-violet-600 font-medium border border-violet-100">@lbl</span> }
-                                        </div>
-                                    }
-                                </td>
-
-                                <td data-table-column="priority" class="px-3 py-2 whitespace-nowrap">
-                                    @if (!string.IsNullOrEmpty(task.Priority))
-                                    { <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold @PriorityBadge(task.Priority)">@task.Priority</span> }
-                                </td>
-
-                                <td data-table-column="estimate" class="px-3 py-2 text-right whitespace-nowrap">
-                                    @if (task.Weight is > 0)
-                                    { <span class="text-xs font-medium text-cyan-600">@WeightLabel(task.Weight)</span> }
-                                    else { <span class="text-gray-200 text-xs">—</span> }
-                                </td>
-
-                                <td data-table-column="actual" class="px-3 py-2 text-right whitespace-nowrap">
-                                    @if (task.ActualHours is > 0)
-                                    {
-                                        var over = task.Weight is > 0 && task.ActualHours > task.Weight;
-                                        <span class="text-xs font-medium @(over ? "text-red-500" : "text-emerald-600")">@($"{task.ActualHours:0.##}")h</span>
-                                    }
-                                    else { <span class="text-gray-200 text-xs">—</span> }
-                                </td>
-
-                                <td data-table-column="assignee" class="px-3 py-2 whitespace-nowrap">
-                                    @if (taskOwners.Count == 0)
-                                    { <span class="text-gray-300 text-xs">—</span> }
-                                    else
-                                    {
-                                        <div class="flex items-center gap-1.5">
-                                            <div class="flex -space-x-1">
-                                                @foreach (var ow in taskOwners.Take(3))
-                                                {
-                                                    var owClr = ownerColorMap.GetValueOrDefault(ow, "#64748b");
-                                                    <span class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-white"
-                                                          style="background:@owClr" title="@ow">@(ow.Length > 0 ? ow[0].ToString().ToUpper() : "?")</span>
-                                                }
-                                            </div>
-                                            @if (taskOwners.Count == 1)
-                                            { <span class="text-xs text-gray-600 truncate max-w-[80px]">@taskOwners[0]</span> }
-                                            else if (taskOwners.Count > 3)
-                                            { <span class="text-xs text-gray-400">+@(taskOwners.Count-3)</span> }
-                                        </div>
-                                    }
-                                </td>
-
-                                <td data-table-column="due" class="px-3 py-2 text-xs whitespace-nowrap text-gray-400">
-                                    @if (task.EndDate.HasValue)
-                                    {
-                                        var dueToday = task.EndDate.Value.Date == DateTime.Today && !TaskStatusRules.IsDone(task);
-                                        <span class="@(dueToday ? "text-orange-600 font-medium" : "text-gray-600")" title="Due date: @task.EndDate.Value.ToString("yyyy-MM-dd")">
-                                            @task.EndDate.Value.ToString("dd MMM yy")@(dueToday ? " · Today" : "")
-                                        </span>
-                                    }
-                                    else { <span class="text-gray-300" title="No due date">—</span> }
-                                </td>
-                                <td data-table-column="created" class="px-3 py-2 text-xs whitespace-nowrap text-gray-400">
-                                    @task.CreatedAt.ToString("dd MMM yy")
-                                </td>
-
-                                <td class="px-3 py-2" onclick="event.stopPropagation()">
-                                    <div class="flex items-center justify-center gap-1">
-                                        <button data-task="@taskJson" onclick="openCanvas(JSON.parse(this.dataset.task))"
-                                                class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                                                title="@(tCanEdit ? "Edit" : "View")">
-                                            @if (tCanEdit)
-                                            {
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                            }
-                                            else
-                                            {
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                            }
-                                        </button>
-                                        @if (tCanEdit)
-                                        {
-                                            <form method="post" action="/Tasks/Delete/@task.Id" id="del-@task.Id">
-                                                @Html.AntiForgeryToken()
-                                                <button type="button" onclick="swalDelete(document.getElementById('del-@task.Id'), null)"
-                                                        class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Delete">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                                </button>
-                                            </form>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        @* Pagination *@
-        @if (Model.TotalPages > 1 || Model.Tasks.Any())
-        {
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 text-sm text-gray-500">
-                    <span>Rows per page:</span>
-                    <form method="get" action="/Tasks">
-                        <input type="hidden" name="search"   value="@Model.Search"/>
-                        <input type="hidden" name="project"  value="@Model.Project"/>
-                        <input type="hidden" name="property" value="@Model.Property"/>
-                        <input type="hidden" name="owner"    value="@Model.Owner"/>
-                        <input type="hidden" name="status"   value="@Model.Status"/>
-                        <input type="hidden" name="priority" value="@Model.Priority"/>
-                        <input type="hidden" name="dateFrom" value="@Model.DateFrom"/>
-                        <input type="hidden" name="dateTo"   value="@Model.DateTo"/>
-                        <input type="hidden" name="sort"     value="@Model.Sort"/>
-                        <input type="hidden" name="sortDir"  value="@Model.SortDir"/>
-                        <input type="hidden" name="page"     value="1"/>
-                        <select name="pageSize" onchange="this.form.submit()"
-                                asp-items="@(new SelectList(new[]{10,20,50,100}.Select(n=>new SelectListItem(n.ToString(),n.ToString())),"Value","Text",Model.PageSize.ToString()))"
-                                class="border border-gray-200 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </select>
-                    </form>
-                    <span>Showing @((Model.Page-1)*Model.PageSize+1)–@(Math.Min(Model.Page*Model.PageSize,Model.TotalCount)) of @Model.TotalCount</span>
-                </div>
-                <div class="flex items-center gap-1">
-                    <a href="@PageUrl(1)"               class="px-2 py-1.5 rounded-lg text-sm @(Model.Page<=1?"text-gray-300 pointer-events-none":"text-gray-600 hover:bg-gray-100")">«</a>
-                    <a href="@PageUrl(Model.Page-1)"    class="px-2 py-1.5 rounded-lg text-sm @(Model.Page<=1?"text-gray-300 pointer-events-none":"text-gray-600 hover:bg-gray-100")">‹</a>
-                    @for (int pg = sp2; pg <= ep2; pg++)
-                    { <a href="@PageUrl(pg)" class="px-3 py-1.5 rounded-lg text-sm font-medium @(pg==Model.Page?"bg-blue-600 text-white":"text-gray-600 hover:bg-gray-100")">@pg</a> }
-                    <a href="@PageUrl(Model.Page+1)"    class="px-2 py-1.5 rounded-lg text-sm @(Model.Page>=Model.TotalPages?"text-gray-300 pointer-events-none":"text-gray-600 hover:bg-gray-100")">›</a>
-                    <a href="@PageUrl(Model.TotalPages)" class="px-2 py-1.5 rounded-lg text-sm @(Model.Page>=Model.TotalPages?"text-gray-300 pointer-events-none":"text-gray-600 hover:bg-gray-100")">»</a>
-                </div>
-            </div>
-        }
-    }
-
-    <script>
-    (() => {
-        const table = document.querySelector('[data-task-table]');
-        if (!table) return;
-
-        const storageKey = 'task-table-hidden-columns-v1';
-        const controls = [...document.querySelectorAll('[data-table-column-toggle]')];
-        let hidden = [];
-        try {
-            const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            if (Array.isArray(saved)) hidden = saved.filter(value => typeof value === 'string');
-        } catch { }
-
-        const apply = () => {
-            for (const cell of table.querySelectorAll('[data-table-column]')) {
-                cell.hidden = hidden.includes(cell.dataset.tableColumn);
-            }
-            const visibleCount = table.querySelectorAll('thead th:not([data-table-column]), thead th[data-table-column]:not([hidden])').length;
-            for (const cell of table.querySelectorAll('[data-table-adjust-colspan]')) {
-                cell.colSpan = visibleCount;
-            }
-        };
-
-        for (const control of controls) {
-            control.checked = !hidden.includes(control.dataset.tableColumnToggle);
-            control.addEventListener('change', () => {
-                const key = control.dataset.tableColumnToggle;
-                hidden = control.checked ? hidden.filter(value => value !== key) : [...new Set([...hidden, key])];
-                try { localStorage.setItem(storageKey, JSON.stringify(hidden)); } catch { }
-                apply();
-            });
-        }
-
-        document.querySelector('[data-table-columns-reset]')?.addEventListener('click', () => {
-            hidden = [];
-            try { localStorage.removeItem(storageKey); } catch { }
-            for (const control of controls) control.checked = true;
-            apply();
-        });
-
-        apply();
-    })();
-    </script>
-
-    @* Bulk action bar (fixed bottom, table view only) *@
-    @{
-        var allSprints = ViewBag.AllSprints as List<Sprint> ?? new List<Sprint>();
-    }
-    <form id="tbl-aft" style="display:none">@Html.AntiForgeryToken()</form>
-    <div id="bulk-bar" class="hidden fixed bottom-0 left-0 right-0 z-50 flex items-center gap-3 bg-[#0f2a3f] text-white px-6 py-3 shadow-2xl border-t border-white/10">
-        <span id="bulk-count" class="text-sm font-semibold shrink-0">0 selected</span>
-        <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="bulkDelete()"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-medium transition-colors shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                Move to Bin
-            </button>
-            <select id="bulk-status-sel" onchange="bulkChangeStatus(this.value)"
-                    class="px-2 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <option value="" disabled selected>Set Status…</option>
-                @foreach (var ws in Model.WorkStates)
-                {
-                    <option value="@ws.Name">@ws.Name</option>
-                }
-            </select>
-            <select id="bulk-owner-sel" onchange="bulkChangeOwner(this.value)"
-                    class="px-2 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <option value="" disabled selected>Set Assignee…</option>
-                @foreach (var ow in Model.Owners)
-                {
-                    <option value="@ow.Name">@ow.Name</option>
-                }
-            </select>
-            @if (allSprints.Any())
-            {
-                <select id="bulk-sprint-sel" onchange="bulkAssignSprint(this.value === '' ? null : parseInt(this.value))"
-                        class="px-2 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
-                    <option value="" disabled selected>Set Sprint…</option>
-                    <option value="">Backlog</option>
-                    @foreach (var sp in allSprints)
-                    {
-                        <option value="@sp.Id">@sp.Name</option>
-                    }
-                </select>
-            }
-            <select id="bulk-priority-sel" onchange="bulkChangePriority(this.value)"
-                    class="px-2 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <option value="" disabled selected>Set Priority…</option>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-            </select>
-        </div>
-        <button onclick="bulkClearSelection()" class="ml-auto p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors shrink-0" title="Clear selection">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-    </div>
+    @await Html.PartialAsync("_TableView", Model)
 
     @* ════════════════════ KANBAN VIEW ════════════════════ *@
     @if (Model.ViewMode == "kanban")
@@ -1300,7 +984,7 @@
             }
         }
 
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-card overflow-hidden">
 
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
                 <a href="@TlNav(prevM)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -1421,7 +1105,7 @@
 
         @if (noDateItems.Any())
         {
-            <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <div class="app-card p-4">
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">@noDateItems.Count task@(noDateItems.Count != 1 ? "s" : "") without dates</p>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var nd in noDateItems)
@@ -1477,7 +1161,7 @@
         .tl2-btn-today{background:#f1f5f9;border-color:#e2e8f0;color:#374151}.tl2-btn-today:hover{background:#e2e8f0}
         </style>
 
-        <div class="bg-white border border-gray-200 rounded-xl px-4 py-3">
+        <div class="app-card px-4 py-3">
             <div class="tl2-filter flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-semibold text-gray-700 flex items-center gap-2 mr-1">
                     <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -1507,7 +1191,7 @@
             </div>
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-card overflow-hidden">
             <div class="flex items-center gap-4 flex-wrap px-4 py-2 border-b border-gray-100">
                 @foreach (var (lbl2, clr2) in new[]{("New","#8b5cf6"),("To Do","#64748b"),("Active","#0ea5e9"),("In Progress","#094f70"),("Resolved","#f59e0b"),("Done","#22c55e"),("Closed","#94a3b8")})
                 {
@@ -1698,7 +1382,7 @@
             <div class="flex gap-3 items-start">
                 <!-- Backlog tree (left, flex) -->
                 <div class="flex-1 min-w-0">
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                    <div class="app-card overflow-hidden">
                         <div id="backlog-tree" class="divide-y divide-gray-50 min-h-[200px]"
                              ondragover="event.preventDefault()" ondrop="_blTreeDrop(event)">
                             <div class="flex items-center justify-center py-16 text-gray-400 text-sm gap-2">
@@ -1726,6 +1410,9 @@
         </style>
 
         <script>
+        // Local helper — defined here so it's available immediately when _blLoad resolves
+        function _esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
         // ── State ────────────────────────────────────────────────────────────
         let _blAllTasks    = [];   // all tasks (sprintFilter=all)
         let _blTasks       = [];   // filtered by current sprint tab
@@ -1962,7 +1649,7 @@
                     ${hasKids ? (expanded ? '▼' : '▶') : ''}
                 </span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${tc.cls}">${tc.lbl}</span>
-                <button class="flex-1 text-sm text-left text-gray-800 hover:text-blue-600 truncate" onclick='openCanvas(JSON.parse(this.dataset.task))' data-task="${taskJson}">${_esc(node.goal||'—')}</button>
+                <span class="flex-1 text-sm text-gray-800 hover:text-blue-600 truncate cursor-pointer" onclick='openCanvas(JSON.parse(this.dataset.task))' data-task="${taskJson}">${_esc(node.goal||'—')}</span>
                 ${node.project  ? `<span class="hidden lg:inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0 max-w-[110px] truncate cursor-pointer hover:bg-blue-100" title="Module: ${_esc(node.project)}" data-val="${_esc(node.project)}" onclick="event.stopPropagation();quickFilterModule(this.dataset.val,event)">${_esc(node.project)}</span>` : ''}
                 ${node.property ? `<span class="hidden lg:inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 shrink-0 max-w-[110px] truncate cursor-pointer hover:bg-purple-100" title="Client: ${_esc(node.property)}" data-val="${_esc(node.property)}" onclick="event.stopPropagation();quickFilterClient(this.dataset.val,event)">${_esc(node.property)}</span>` : ''}
                 ${node.status?`<span class="hidden md:inline text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 shrink-0">${_esc(node.status)}</span>`:''}
@@ -2052,7 +1739,7 @@
                 : `<div class="text-center py-8 text-xs text-gray-300 px-4">No items in this sprint<br>Drag rows here to assign</div>`;
 
             panel.innerHTML = `
-            <div class="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px)">
+            <div class="app-card overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px)">
                 <div class="p-3 border-b border-gray-100 bg-gray-50 flex-shrink-0">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Sprint Plan</span>
@@ -2168,7 +1855,7 @@
         // Quick-assign button: assign to selected plan sprint, or remove if already in a sprint
         async function _blQuickAssign(taskId) {
             if (!_blPlanSprintId) {
-                Swal.fire({ icon:'info', text:'Select a sprint in the Plan Sprint panel first.', timer:2000, showConfirmButton:false });
+                Swal.fire({ icon:'info', text:'Select a sprint in the Plan Sprint panel first.', timer:2000, showConfirmButton:false, allowOutsideClick: false });
                 return;
             }
             await _blCheckOwnerThenAssign(taskId, _blPlanSprintId);
@@ -2193,6 +1880,7 @@
                     cancelButtonText: 'Cancel',
                     confirmButtonColor: '#2563eb',
                     cancelButtonColor: '#94a3b8',
+                    allowOutsideClick: false,
                     preConfirm: () => {
                         const v = document.getElementById('swal-owner-sel').value;
                         if (!v) { Swal.showValidationMessage('Please select an owner.'); return false; }
@@ -2234,9 +1922,9 @@
                     if (_blPlanOpen) _blRenderPlanPanel();
                     // Req 6: capacity warning
                     if (d.capacityWarning)
-                        Swal.fire({ icon:'warning', title:'Over capacity', text: d.capacityWarning, timer:4000, showConfirmButton:false });
+                        Swal.fire({ icon:'warning', title:'Over capacity', text: d.capacityWarning, timer:4000, showConfirmButton:false, allowOutsideClick: false });
                 } else {
-                    Swal.fire({ icon:'warning', text: d.error || 'Could not assign to sprint.', timer:2500, showConfirmButton:false });
+                    Swal.fire({ icon:'warning', text: d.error || 'Could not assign to sprint.', timer:2500, showConfirmButton:false, allowOutsideClick: false });
                 }
             } catch(err) { console.warn('AssignSprint failed', err); }
         }
@@ -2280,7 +1968,7 @@
             </div>
 
             <!-- Burndown chart panel (hidden by default) -->
-            <div id="bd-burndown-panel" class="hidden bg-white border border-gray-200 rounded-xl p-4">
+            <div id="bd-burndown-panel" class="hidden app-card p-4">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-gray-700">Sprint Burndown</h3>
                     <div class="flex items-center gap-3">
@@ -2787,16 +2475,15 @@ function _allowedNext(itemType, from) {
 
 <!-- ═══ OFF-CANVAS BACKDROP ═══ -->
 <div id="canvas-backdrop"
-     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"
-     onclick="closeCanvas()"></div>
+     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
 <style>@@keyframes slideInToast{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}</style>
 <!-- ═══ OFF-CANVAS PANEL ═══ -->
 <div id="task-canvas"
      class="fixed inset-y-0 right-0 w-full max-w-2xl lg:max-w-3xl bg-white shadow-2xl z-50 translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+    <div class="app-canvas-hd">
         <div>
-            <h2 id="canvas-title" class="text-lg font-semibold text-gray-900">New Task</h2>
+            <h3 id="canvas-title">New Task</h3>
             <div class="flex items-center gap-2 mt-0.5">
                 <p id="canvas-subtitle" class="text-xs text-gray-400 hidden"></p>
                 <span id="canvas-view-badge" class="hidden text-[10px] font-semibold uppercase tracking-wide text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">View Only</span>
@@ -2821,7 +2508,7 @@ function _allowedNext(itemType, from) {
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 3v12m0 0a3 3 0 103 3M6 15a3 3 0 013-3h6a3 3 0 003-3V3"/></svg>
                 Split
             </button>
-            <button onclick="closeCanvas()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+            <button onclick="closeCanvas()" class="app-modal-close">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -2841,14 +2528,14 @@ function _allowedNext(itemType, from) {
         <p id="canvas-view-goal" class="text-base font-semibold text-gray-800 text-center leading-snug max-w-xs"></p>
         <div class="flex flex-col gap-3 w-full max-w-[240px]">
             <button type="button" id="canvas-edit-btn" onclick="_switchToEditMode()"
-                    class="hidden w-full px-5 py-2.5 text-sm btn-primary rounded-lg flex items-center justify-center gap-2">
+                    class="hidden btn-primary w-full justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
                 Edit Task
             </button>
             <button type="button" onclick="_switchToCommentMode()"
-                    class="w-full px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                    class="w-full btn btn-sm btn-ghost flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                 </svg>
@@ -2856,34 +2543,29 @@ function _allowedNext(itemType, from) {
             </button>
         </div>
     </div>
-    <form id="canvas-form" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+    <form id="canvas-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         @Html.AntiForgeryToken()
         <input type="hidden" id="cf-id" name="Id" value="0" />
         <input type="hidden" id="cf-rowversion" name="RowVersion" value="" />
         <div id="cf-template-row">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Start from Template</label>
-            <select id="cf-template" data-searchable onchange="applyTaskTemplate(this.value)" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <label class="form-label">Start from Template</label>
+            <select id="cf-template" data-searchable onchange="applyTaskTemplate(this.value)" class="form-input">
                 <option value="">— Blank task —</option>
                 @foreach (var template in taskTemplates) { <option value="@template.Id">@template.Name</option> }
             </select>
             <p id="cf-template-hint" class="hidden text-xs text-blue-600 mt-1"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-            <textarea id="cf-goal" name="Goal" rows="3" required placeholder="Enter task title…"
-                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+            <label class="form-label">Title <span class="text-red-500">*</span></label>
+            <textarea id="cf-goal" name="Goal" rows="2" required placeholder="Enter task title…"
+                      class="form-input resize-none"></textarea>
         </div>
         <div id="cf-quick-fields" class="space-y-4">
-            <section class="rounded-xl border border-gray-200 bg-white p-4">
-                <div class="mb-3 flex items-center justify-between gap-3">
-                    <h3 class="text-sm font-semibold text-gray-800">Organization</h3>
-                    <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">Optional</span>
-                </div>
-                <div id="cf-organization-fields" class="space-y-4"></div>
-            </section>
+            <div id="cf-organization-fields" class="space-y-3"></div>
+            <hr class="border-gray-100"/>
             <div id="cf-core-fields" class="space-y-4"></div>
         </div>
-        <details id="cf-more-options" class="group rounded-xl border border-gray-200 bg-white p-4">
+        <details id="cf-more-options" class="group app-card p-4">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-gray-800">
                 <span>More task details <span class="ml-1 text-xs font-normal text-gray-500">(optional)</span></span>
                 <svg class="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg>
@@ -2899,9 +2581,9 @@ function _allowedNext(itemType, from) {
         <!-- Item Type + Parent -->
         <div id="cf-classification-row" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Item Type <span id="cf-item-type-required" class="text-red-500">*</span></label>
+                <label class="form-label">Item Type <span id="cf-item-type-required" class="text-red-500">*</span></label>
                 <select id="cf-item-type-sel" onchange="onItemTypeChange(this.value)" data-searchable
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        class="form-input">
                     <option value="">— None —</option>
                     <option value="Epic">🟦 Epic</option>
                     <option value="Feature">🟩 Feature</option>
@@ -2911,9 +2593,9 @@ function _allowedNext(itemType, from) {
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Parent</label>
+                <label class="form-label">Parent</label>
                 <select id="cf-parent-sel" onchange="_onParentChange(this)" data-searchable
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        class="form-input">
                     <option value="">— None —</option>
                 </select>
                 <p id="cf-parent-inherit-hint" class="hidden mt-1 text-xs text-blue-500">
@@ -2923,25 +2605,25 @@ function _allowedNext(itemType, from) {
         </div>
         <div id="cf-workspace-row" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Module</label>
+                <label class="form-label">Module</label>
                 <select id="cf-project" name="Project" data-searchable
                         onchange="onModuleChange(this)"
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        class="form-input">
                     <option value="">— Loading… —</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Client</label>
+                <label class="form-label">Client</label>
                 <select id="cf-property" name="Property" data-searchable
                         onchange="document.getElementById('cf-client-id').value = this.options[this.selectedIndex]?.dataset.cid ?? ''"
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        class="form-input">
                     <option value="">— Loading… —</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Delivery Project</label>
+                <label class="form-label">Delivery Project</label>
                 <select id="cf-governed-project" name="ProjectId" data-searchable
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        class="form-input">
                     <option value="">— None —</option>
                     @foreach (var project in governedProjects)
                     {
@@ -2952,15 +2634,15 @@ function _allowedNext(itemType, from) {
         </div>
         <!-- Sprint — hidden for Epic / Feature (they span sprints) -->
         <div id="cf-sprint-row">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Sprint</label>
+            <label class="form-label">Sprint</label>
             <select id="cf-sprint-sel" data-searchable onchange="document.getElementById('cf-sprint-id').value = this.value"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    class="form-input">
                 <option value="">— Backlog —</option>
             </select>
         </div>
         <div id="cf-assignment-row" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Assignee</label>
+                <label class="form-label">Assignee</label>
                 <input type="hidden" id="cf-owner" name="Owner" />
                 @if (User.IsInRole("Admin") || User.FindFirst("TeamRole")?.Value is "TeamAdmin" or "TeamLead")
                 {
@@ -2968,7 +2650,7 @@ function _allowedNext(itemType, from) {
                     <div id="cf-owner-picker" class="relative">
                         <div id="cf-owner-trigger"
                              onclick="toggleOwnerPicker()"
-                             class="min-h-[38px] w-full border border-gray-200 rounded-lg px-2 py-1.5 flex flex-wrap gap-1 items-center cursor-pointer hover:border-blue-400 bg-white transition-colors">
+                             class="h-[38px] w-full border border-gray-200 rounded-lg px-2 flex gap-1 items-center cursor-pointer hover:border-blue-400 bg-white transition-colors overflow-hidden">
                             <span id="cf-owner-placeholder" class="text-gray-400 text-sm px-1">Select owner(s)…</span>
                             <svg class="w-3.5 h-3.5 text-gray-400 ml-auto flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -2995,9 +2677,9 @@ function _allowedNext(itemType, from) {
                 {
                     @* Non-admin: always themselves, read-only *@
                     <div id="cf-owner-display"
-                         class="w-full border border-gray-100 bg-gray-50 rounded-lg px-3 py-2 text-sm text-gray-700 flex items-center gap-2">
-                        @Html.Raw(AvatarEl(myDisplayName, ownerColorMap, ownerImageMap, "w-[22px] h-[22px]", "text-xs"))
-                        <span id="cf-owner-label">@myDisplayName</span>
+                         class="h-[38px] w-full border border-gray-100 bg-gray-50 rounded-lg px-3 text-sm text-gray-700 flex items-center gap-2 overflow-hidden">
+                        @Html.Raw(AvatarEl(myDisplayName, ownerColorMap, ownerImageMap, "w-6 h-6 flex-shrink-0", "text-xs"))
+                        <span id="cf-owner-label" class="truncate">@myDisplayName</span>
                     </div>
                     <select id="cf-owner-sel" class="hidden">
                         <option value="@myDisplayName" selected>@myDisplayName</option>
@@ -3005,31 +2687,30 @@ function _allowedNext(itemType, from) {
                 }
             </div>
             <div id="cf-status-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Status</label>
-                <select id="cf-status" name="Status" data-searchable class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <label class="form-label">Status</label>
+                <select id="cf-status" name="Status" data-searchable class="form-input">
                     <option value="">— None —</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Priority <span id="cf-priority-required" class="text-red-500">*</span></label>
-                <select id="cf-priority" name="Priority" data-searchable class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <label class="form-label">Priority <span id="cf-priority-required" class="text-red-500">*</span></label>
+                <select id="cf-priority" name="Priority" data-searchable class="form-input">
                     <option value="">— None —</option>
                     @foreach (var pr in TaskTracker.Models.ViewModels.TaskListViewModel.AllPriorities) { <option value="@pr">@pr</option> }
                 </select>
             </div>
         </div>
         <div id="cf-swimlane-row">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Swimlane</label>
-            <select id="cf-swimlane" name="Swimlane" data-searchable class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <label class="form-label">Swimlane</label>
+            <select id="cf-swimlane" name="Swimlane" data-searchable class="form-input">
                 <option value="">Default</option>
                 <option value="Expedite">⚡ Expedite</option>
             </select>
         </div>
-        <div id="cf-time-row" class="space-y-4">
+        <div id="cf-time-row" class="space-y-3">
             <div id="cf-reporter-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Reporter</label>
-                <select id="cf-reporter-sel" name="Reporter" data-searchable
-                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <label class="form-label">Reporter</label>
+                <select id="cf-reporter-sel" name="Reporter" data-searchable class="form-input">
                     @foreach (var o in Model.Owners)
                     {
                         if (o.Name == myDisplayName) { <option value="@o.Name" selected="selected">@o.Name</option> }
@@ -3037,80 +2718,80 @@ function _allowedNext(itemType, from) {
                     }
                 </select>
             </div>
-            <div id="cf-estimate-cell">
-                <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-semibold text-gray-800">Estimate <span id="cf-estimate-required" class="text-red-500">*</span></span>
-                        <span id="cf-estimate-summary" aria-live="polite" class="text-xs font-medium text-blue-700">Required · min 10m</span>
+            <div id="cf-hours-row" class="grid grid-cols-2 gap-3">
+                <div id="cf-estimate-cell">
+                    <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-semibold text-gray-800">Estimate <span id="cf-estimate-required" class="text-red-500">*</span></span>
+                            <span id="cf-estimate-summary" aria-live="polite" class="text-xs font-medium text-blue-700">Required · min 10m</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <label class="text-xs font-medium text-gray-500">Hours
+                                <input id="cf-estimate-hour-part" type="number" min="0" max="999" step="1" value="0" aria-label="Estimate hours" class="form-input mt-1" />
+                            </label>
+                            <label class="text-xs font-medium text-gray-500">Minutes
+                                <input id="cf-estimate-minute-part" type="number" min="0" max="60" step="10" value="0" aria-label="Estimate minutes, in 10-minute steps" class="form-input mt-1" />
+                            </label>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 mt-2" aria-label="Quick estimate choices">
-                        <button type="button" onclick="_setEstimatePreset(10)" class="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">10m</button>
-                        <button type="button" onclick="_setEstimatePreset(20)" class="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">20m</button>
-                        <button type="button" onclick="_setEstimatePreset(30)" class="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">30m</button>
-                        <button type="button" onclick="_setEstimatePreset(60)" class="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">1h</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 mt-2">
-                        <label class="text-xs font-medium text-gray-500">Hours
-                            <input id="cf-estimate-hour-part" type="number" min="0" max="999" step="1" value="0" aria-label="Estimate hours"
-                                   class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
-                        </label>
-                        <label class="text-xs font-medium text-gray-500">Minutes
-                            <input id="cf-estimate-minute-part" type="number" min="0" max="60" step="10" value="0" aria-label="Estimate minutes, in 10-minute steps"
-                                   class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
-                        </label>
-                    </div>
-                    <p class="mt-2 text-[11px] leading-4 text-gray-500">Minutes move by 10. At 60, an hour is added automatically.</p>
+                    <input id="cf-weight-hours" name="Weight" type="hidden" />
+                    <input id="cf-estimate-unit" name="EstimateUnit" type="hidden" value="Hours" />
                 </div>
-                <input id="cf-weight-hours" name="Weight" type="hidden" />
-                <input id="cf-estimate-unit" name="EstimateUnit" type="hidden" value="Hours" />
-            </div>
-            <div id="cf-actual-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Actual (h)
-                </label>
-                <input id="cf-actual-hours" name="ActualHours" type="number" min="0" max="9999" step="0.5" placeholder="e.g. 6.5"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
-            </div>
-            <div id="cf-remaining-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Remaining (h)</label>
-                <input id="cf-remaining-work-hours" name="RemainingWorkHours" type="number" min="0" max="9999" step="0.5" placeholder="e.g. 2"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+                <div id="cf-actual-cell" class="hidden">
+                    <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-semibold text-gray-800 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Actual
+                            </span>
+                            <span id="cf-actual-summary" class="text-xs font-medium text-emerald-700">—</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <label class="text-xs font-medium text-gray-500">Hours
+                                <input id="cf-actual-hour-part" type="number" min="0" max="999" step="1" value="0" class="form-input mt-1" />
+                            </label>
+                            <label class="text-xs font-medium text-gray-500">Minutes
+                                <input id="cf-actual-minute-part" type="number" min="0" max="60" step="10" value="0" class="form-input mt-1" />
+                            </label>
+                        </div>
+                    </div>
+                    <input id="cf-actual-hours" name="ActualHours" type="hidden" />
+                </div>
             </div>
         </div>
         <div id="cf-due-label-row" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div id="cf-due-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Due Date</label>
+                <label class="form-label">Due Date</label>
                 <input id="cf-endDate-vis" name="EndDate" type="date"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input" />
             </div>
             <div id="cf-labels-cell">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Labels</label>
+                <label class="form-label">Labels</label>
                 <input id="cf-labels" name="Labels" type="text" placeholder="e.g. auth, frontend, critical"
                        list="cf-labels-list"
                        autocomplete="off"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input" />
                 <datalist id="cf-labels-list"></datalist>
                 <p class="text-[11px] text-gray-400 mt-1">Comma-separated. Type to see existing labels.</p>
             </div>
         </div>
         <div id="cf-description-row">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
+            <label class="form-label">Description</label>
             <textarea id="cf-notes" name="Notes" rows="3" placeholder="Additional context…"
-                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                      class="form-input resize-none"></textarea>
             <div id="cf-notes-preview" class="hidden w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 min-h-[4.5rem] text-sm text-gray-700 prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:bg-gray-100 [&_pre]:rounded [&_pre]:p-2 [&_code]:bg-gray-100 [&_code]:rounded [&_code]:px-1 [&_a]:text-blue-600 [&_a]:underline"></div>
         </div>
         <div id="cf-ac-section" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Acceptance Criteria</label>
+            <label class="form-label">Acceptance Criteria</label>
             <textarea id="cf-ac" name="AcceptanceCriteria" rows="4" placeholder="Given… When… Then…"
-                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                      class="form-input resize-none"></textarea>
             <div id="cf-ac-preview" class="hidden w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 min-h-[4.5rem] text-sm text-gray-700 prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:bg-gray-100 [&_pre]:rounded [&_pre]:p-2 [&_code]:bg-gray-100 [&_code]:rounded [&_code]:px-1"></div>
         </div>
         <!-- Checklist — shown for existing tasks -->
         <div id="cf-checklist-section" class="hidden border-t border-gray-100 pt-4">
             <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-semibold text-gray-700">Checklist</h3><span id="cf-checklist-progress" class="text-[10px] text-gray-400"></span></div>
             <div id="cf-checklist-list" class="space-y-2 mb-3"></div>
-            <div id="cf-checklist-add" class="flex gap-2"><input id="cf-checklist-text" maxlength="500" placeholder="Add a checklist item…" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}" /><button type="button" onclick="addChecklistItem()" class="btn-primary text-sm px-3 rounded-lg">Add</button></div>
+            <div id="cf-checklist-add" class="flex gap-2"><input id="cf-checklist-text" maxlength="500" placeholder="Add a checklist item…" class="form-input flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}" /><button type="button" onclick="addChecklistItem()" class="btn btn-sm btn-primary">Add</button></div>
         </div>
         <!-- Comments — shown for existing tasks, always enabled -->
         <div id="cf-comments-section" class="hidden border-t border-gray-100 pt-4">
@@ -3210,7 +2891,7 @@ function _allowedNext(itemType, from) {
                 <div class="relative">
                     <input id="cf-link-search" type="text" placeholder="Search task by ID or title…"
                            oninput="_linkSearch(this.value)" autocomplete="off"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+                           class="form-input" />
                     <div id="cf-link-results" class="hidden absolute z-50 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden max-h-48 overflow-y-auto"></div>
                 </div>
                 <div id="cf-link-selected" class="hidden items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-lg border border-blue-100">
@@ -3226,16 +2907,15 @@ function _allowedNext(itemType, from) {
                         <option value="Predecessor">Predecessor</option>
                         <option value="Successor">Successor</option>
                     </select>
-                    <button type="button" onclick="_addLink()" class="px-4 py-2 text-sm btn-primary rounded-lg whitespace-nowrap">Add Link</button>
+                    <button type="button" onclick="_addLink()" class="btn btn-sm btn-primary whitespace-nowrap">Add Link</button>
                 </div>
             </div>
         </div>
     </form>
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
-        <button type="button" onclick="closeCanvas()"
-                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+    <div class="app-canvas-ft">
+        <button type="button" onclick="closeCanvas()" class="btn btn-sm btn-ghost">Cancel</button>
         <button type="button" id="canvas-save-btn" onclick="submitCanvas()"
-                class="px-5 py-2 text-sm btn-primary rounded-lg flex items-center gap-2">
+                class="btn-primary">
             <span id="canvas-save-label">Save Task</span>
             <svg id="canvas-spinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -3247,7 +2927,7 @@ function _allowedNext(itemType, from) {
 
 <!-- ═══ SHARED STATUS DROPDOWN (fixed-position, escapes overflow:hidden) ═══ -->
 <div id="status-dropdown"
-     class="fixed z-[9999] hidden bg-white border border-gray-200 rounded-xl shadow-lg py-1 min-w-40"></div>
+     class="fixed z-[9999] hidden bg-white border border-gray-200 rounded-xl shadow-lg py-1" style="width:190px;"></div>
 
 @section Scripts {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css"
@@ -3413,6 +3093,8 @@ let _ownerSelected = new Set();
 let _ownerPickerOpen = false;
 
 function _ownerAvatar(name) {
+    const img = CV_IMAGES && CV_IMAGES[name];
+    if (img) return `<img src="${img}" alt="${name}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.5)">`;
     const clr = (CV_COLORS && CV_COLORS[name]) ? CV_COLORS[name] : '#64748b';
     return `<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${clr};color:#fff;font-size:10px;font-weight:700;flex-shrink:0">${(name||'?')[0].toUpperCase()}</span>`;
 }
@@ -3421,22 +3103,29 @@ function _renderOwnerChips() {
     const trigger = document.getElementById('cf-owner-trigger');
     if (!trigger) return;
     const ph = document.getElementById('cf-owner-placeholder');
-    // Remove old chips (keep placeholder + chevron)
     trigger.querySelectorAll('.owner-chip').forEach(c => c.remove());
     if (_ownerSelected.size === 0) {
         ph.classList.remove('hidden');
     } else {
         ph.classList.add('hidden');
         const chevron = trigger.querySelector('svg');
-        [..._ownerSelected].forEach(name => {
-            const chip = document.createElement('span');
-            chip.className = 'owner-chip inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-xs font-medium text-white';
-            chip.style.background = (CV_COLORS && CV_COLORS[name]) ? CV_COLORS[name] : '#64748b';
-            chip.innerHTML = `${_ownerAvatar(name)}<span>${name}</span>`
-                + `<button type="button" onclick="event.stopPropagation();_toggleOwner('${name.replace(/'/g,"\\'")}')"
-                           style="margin-left:2px;opacity:.7;line-height:1" class="hover:opacity-100">✕</button>`;
-            trigger.insertBefore(chip, chevron);
-        });
+        const names = [..._ownerSelected];
+        // Show first selected owner as a chip
+        const first = names[0];
+        const chip = document.createElement('span');
+        chip.className = 'owner-chip inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-xs font-medium text-white flex-shrink-0 max-w-[160px]';
+        chip.style.background = (CV_COLORS && CV_COLORS[first]) ? CV_COLORS[first] : '#64748b';
+        chip.innerHTML = `${_ownerAvatar(first)}<span class="truncate">${first}</span>`
+            + `<button type="button" onclick="event.stopPropagation();_toggleOwner('${first.replace(/'/g,"\\'")}')"
+                       style="margin-left:2px;opacity:.7;line-height:1;flex-shrink:0" class="hover:opacity-100">✕</button>`;
+        trigger.insertBefore(chip, chevron);
+        // If more than one, show "+N" count badge
+        if (names.length > 1) {
+            const more = document.createElement('span');
+            more.className = 'owner-chip inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 flex-shrink-0';
+            more.textContent = `+${names.length - 1}`;
+            trigger.insertBefore(more, chevron);
+        }
     }
     document.getElementById('cf-owner').value = [..._ownerSelected].join(', ');
 }
@@ -3533,13 +3222,13 @@ async function openSplitDialog() {
         html: `<div class="text-left text-sm text-gray-600 space-y-3">
             <p>Leave the completed hours here as a <b>done, linked</b> task, and carry the <b>remaining</b> work forward — as this same task (keeps its history).</p>
             <div class="grid grid-cols-2 gap-3">
-              <div><label class="block text-xs font-medium text-gray-500 mb-1">Hours worked now</label>
-                <input id="sp-hours" type="number" min="0" step="0.5" value="0" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" oninput="_spRecalc()"></div>
-              <div><label class="block text-xs font-medium text-gray-500 mb-1">Remaining (carry)</label>
-                <input id="sp-remaining" type="number" min="0" step="0.5" value="${remDefault}" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" oninput="this.dataset.touched='1'"></div>
+              <div><label class="form-label">Hours worked now</label>
+                <input id="sp-hours" type="number" min="0" step="0.5" value="0" class="form-input" oninput="_spRecalc()"></div>
+              <div><label class="form-label">Remaining (carry)</label>
+                <input id="sp-remaining" type="number" min="0" step="0.5" value="${remDefault}" class="form-input" oninput="this.dataset.touched='1'"></div>
             </div>
-            <div><label class="block text-xs font-medium text-gray-500 mb-1">Carry remainder to</label>
-              <select id="sp-dest" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white">${destOptions}</select></div>
+            <div><label class="form-label">Carry remainder to</label>
+              <select id="sp-dest" class="form-input">${destOptions}</select></div>
             <p class="text-[11px] text-gray-400">Est ${_formatEstimateHours(_spEst)} · actual ${_spAct}h. The estimate splits into <b>done</b> (${_formatEstimateHours(Math.max(0, _spEst - remDefault))}) + <b>remaining</b> (${_formatEstimateHours(remDefault)}) — nothing is lost.</p>
         </div>`,
         showCancelButton: true,
@@ -3575,7 +3264,8 @@ async function openSplitDialog() {
                 showCancelButton: true,
                 confirmButtonText: 'Open completed task',
                 cancelButtonText: 'Back to board',
-                confirmButtonColor: '#0d9488'
+                confirmButtonColor: '#0d9488',
+                allowOutsideClick: false
             });
             if (result.isConfirmed && d.sliceId) {
                 await _openTaskById(d.sliceId);
@@ -3584,9 +3274,9 @@ async function openSplitDialog() {
                 location.reload();
             }
         } else {
-            Swal.fire({ icon: 'error', text: d.error || 'Could not split the task.' });
+            Swal.fire({ icon: 'error', text: d.error || 'Could not split the task.', allowOutsideClick: false });
         }
-    } catch { Swal.fire({ icon: 'error', text: 'Network error while splitting.' }); }
+    } catch { Swal.fire({ icon: 'error', text: 'Network error while splitting.', allowOutsideClick: false }); }
 }
 
 // ── Sprint loader ─────────────────────────────────────────────────────────────
@@ -3600,8 +3290,9 @@ async function _loadSprints(currentSprintId) {
             const r = await fetch('/Tasks/GetSprints');
             _sprintsCache = await r.json();
         }
+        const open = _sprintsCache.filter(s => !s.completed);
         sel.innerHTML = '<option value="">— Backlog —</option>' +
-            _sprintsCache.map(s =>
+            open.map(s =>
                 `<option value="${s.id}"${s.id == currentSprintId ? ' selected' : ''}>${s.isActive ? '⚡ ' : ''}${s.name}</option>`
             ).join('');
         if (currentSprintId) sel.value = currentSprintId;
@@ -3690,6 +3381,8 @@ function onItemTypeChange(val) {
     const sprintRow = document.getElementById('cf-sprint-row');
     const noSprint  = val === 'Epic' || val === 'Feature';
     sprintRow.classList.toggle('hidden', noSprint);
+    const ssWrap = document.getElementById('cf-sprint-swimlane-row');
+    if (ssWrap) ssWrap.style.gridTemplateColumns = noSprint ? '1fr' : '';
     if (noSprint) {
         document.getElementById('cf-sprint-sel').value = '';
         document.getElementById('cf-sprint-id').value  = '';
@@ -3747,14 +3440,24 @@ function _arrangeCanvasFields(task) {
             if (field) target.appendChild(field);
         });
         moveTo(organization, ['cf-classification-row', 'cf-workspace-row']);
-        moveTo(quick, ['cf-assignment-row', 'cf-estimate-cell', 'cf-due-cell']);
+        moveTo(quick, ['cf-assignment-row', 'cf-sprint-row', 'cf-swimlane-row', 'cf-hours-row', 'cf-due-cell']);
         moveTo(more, [
-            'cf-sprint-row', 'cf-swimlane-row',
-            'cf-reporter-cell', 'cf-actual-cell', 'cf-remaining-cell', 'cf-labels-cell',
+            'cf-reporter-cell', 'cf-labels-cell',
             'cf-description-row', 'cf-ac-section', 'cf-attachments-section', 'cf-pending-att-section'
         ]);
         document.getElementById('cf-time-row')?.remove();
         document.getElementById('cf-due-label-row')?.remove();
+        // Wrap sprint + swimlane into one row
+        const _spr = document.getElementById('cf-sprint-row');
+        const _swl = document.getElementById('cf-swimlane-row');
+        if (_spr && _swl && !document.getElementById('cf-sprint-swimlane-row')) {
+            const _wrap = document.createElement('div');
+            _wrap.id = 'cf-sprint-swimlane-row';
+            _wrap.className = 'grid grid-cols-2 gap-3 items-start';
+            _spr.parentNode.insertBefore(_wrap, _spr);
+            _wrap.appendChild(_spr);
+            _wrap.appendChild(_swl);
+        }
         _canvasFieldsArranged = true;
     }
     const assignment = document.getElementById('cf-assignment-row');
@@ -3765,6 +3468,34 @@ function _arrangeCanvasFields(task) {
 
 document.getElementById('cf-estimate-hour-part')?.addEventListener('input', _syncEstimateHours);
 document.getElementById('cf-estimate-minute-part')?.addEventListener('input', _syncEstimateHours);
+
+function _syncActualHours() {
+    const hoursInput = document.getElementById('cf-actual-hour-part');
+    const minutesInput = document.getElementById('cf-actual-minute-part');
+    const hidden = document.getElementById('cf-actual-hours');
+    if (!hoursInput || !minutesInput || !hidden) return;
+    let hours = Number(hoursInput.value) || 0;
+    let minutes = Number(minutesInput.value) || 0;
+    if (minutes >= 60) { hours += Math.floor(minutes / 60); minutes = minutes % 60; hoursInput.value = hours; minutesInput.value = minutes; }
+    const totalMinutes = hours * 60 + minutes;
+    hidden.value = totalMinutes > 0 ? (totalMinutes / 60).toFixed(6) : '';
+    const summary = document.getElementById('cf-actual-summary');
+    if (summary) {
+        if (totalMinutes >= 60) summary.textContent = `${Math.floor(totalMinutes / 60)}h${totalMinutes % 60 ? ` ${totalMinutes % 60}m` : ''}`;
+        else if (totalMinutes > 0) summary.textContent = `${totalMinutes}m`;
+        else summary.textContent = '—';
+    }
+}
+
+function _setActualPreset(totalMinutes) {
+    document.getElementById('cf-actual-hour-part').value = String(Math.floor(totalMinutes / 60));
+    document.getElementById('cf-actual-minute-part').value = String(totalMinutes % 60);
+    document.getElementById('cf-actual-minute-part').step = '10';
+    _syncActualHours();
+}
+
+document.getElementById('cf-actual-hour-part')?.addEventListener('input', _syncActualHours);
+document.getElementById('cf-actual-minute-part')?.addEventListener('input', _syncActualHours);
 
 function openCanvas(task) {
     const isNewTask = !task;
@@ -3788,18 +3519,23 @@ function openCanvas(task) {
 
     // Streamlined create: hide post-work fields (status is auto-set to the initial
     // status; actual/remaining hours are only meaningful once work is under way).
-    ['cf-status-cell','cf-actual-cell','cf-remaining-cell'].forEach(id =>
+    ['cf-status-cell','cf-actual-cell'].forEach(id =>
         document.getElementById(id)?.classList.toggle('hidden', isNew));
 
     // Clear form fields
     ['cf-id','cf-goal','cf-owner',
-     'cf-status','cf-priority','cf-estimate-hour-part','cf-estimate-minute-part','cf-actual-hours',
+     'cf-status','cf-priority','cf-estimate-hour-part','cf-estimate-minute-part',
+     'cf-actual-hour-part','cf-actual-minute-part',
      'cf-endDate-vis','cf-labels','cf-notes','cf-ac',
      'cf-item-type','cf-parent-id','cf-sprint-id','cf-swimlane']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     document.getElementById('cf-estimate-hour-part').value = '0';
     document.getElementById('cf-estimate-minute-part').value = '0';
     document.getElementById('cf-estimate-minute-part').step = '10';
+    document.getElementById('cf-actual-hour-part').value = '0';
+    document.getElementById('cf-actual-minute-part').value = '0';
+    document.getElementById('cf-actual-minute-part').step = '10';
+    document.getElementById('cf-actual-hours').value = '';
     document.getElementById('cf-weight-hours').value = '';
     document.getElementById('cf-comment-text').value = '';
     document.getElementById('cf-module-id').value = '';
@@ -3835,8 +3571,11 @@ function openCanvas(task) {
         document.getElementById('cf-estimate-minute-part').value = String(estimateMinutes % 60);
         if (estimateMinutes % 10 !== 0) document.getElementById('cf-estimate-minute-part').step = '5';
         document.getElementById('cf-estimate-unit').value    = 'Hours';
-        document.getElementById('cf-remaining-work-hours').value = task.remainingWorkHours ?? '';
-        document.getElementById('cf-actual-hours').value    = task.actualHours  ?? '';
+        const actualMinutes = Math.round(Number(task.actualHours || 0) * 60);
+        document.getElementById('cf-actual-hour-part').value = String(Math.floor(actualMinutes / 60));
+        document.getElementById('cf-actual-minute-part').value = String(actualMinutes % 60);
+        document.getElementById('cf-actual-minute-part').step = actualMinutes % 10 === 0 ? '10' : '5';
+        _syncActualHours();
         document.getElementById('cf-labels').value           = task.labels  ?? '';
         document.getElementById('cf-notes').value            = task.notes   ?? '';
         document.getElementById('cf-ac').value               = task.acceptanceCriteria ?? '';
@@ -3849,6 +3588,8 @@ function openCanvas(task) {
         document.getElementById('cf-ac-section').classList.toggle('hidden', itemType !== 'Story');
         const noSprint = itemType === 'Epic' || itemType === 'Feature';
         document.getElementById('cf-sprint-row').classList.toggle('hidden', noSprint);
+        const _ssWrap = document.getElementById('cf-sprint-swimlane-row');
+        if (_ssWrap) _ssWrap.style.gridTemplateColumns = noSprint ? '1fr' : '';
         _updateStatusOptions(itemType, task.status ?? '');
         _loadParentPicker(itemType, task.parentId ?? null);
         _loadSprints(noSprint ? null : (task.sprintId ?? null));
@@ -3859,8 +3600,7 @@ function openCanvas(task) {
         const reporterSelNew = document.getElementById('cf-reporter-sel');
         if (reporterSelNew) reporterSelNew.value = '@myDisplayName';
         document.getElementById('cf-ac-section').classList.add('hidden');
-        // Member: default owner to themselves; admin / team admin / lead: clear selection to choose
-        _restoreOwner((CV_ADMIN || CV_LEAD) ? '' : CV_ME);
+        _restoreOwner(CV_ME);
         _updateStatusOptions('', '');
         _loadSprints(null);
     }
@@ -3930,6 +3670,7 @@ function openCanvas(task) {
 
     // Open canvas immediately — dropdowns load in background
     _syncEstimateHours();
+    _syncActualHours();
     backdrop.classList.remove('opacity-0','pointer-events-none');
     backdrop.classList.add('opacity-100');
     panel.classList.remove('translate-x-full');
@@ -4737,6 +4478,7 @@ async function deleteAttachment(id, name) {
         confirmButtonText: 'Delete',
         reverseButtons: true,
         focusCancel: true,
+        allowOutsideClick: false,
     });
     if (!ok.isConfirmed) return;
     const token = document.querySelector('[name=__RequestVerificationToken]')?.value ?? '';
@@ -4772,6 +4514,7 @@ async function submitCanvas() {
 
     const form = document.getElementById('canvas-form');
     _syncEstimateHours();
+    _syncActualHours();
     if (!form.checkValidity()) { form.reportValidity(); return; }
     if (!document.getElementById('cf-id').value) {
         const itemTypeSelect = document.getElementById('cf-item-type-sel');
@@ -4850,7 +4593,7 @@ async function submitCanvas() {
                 title: 'Sub-tasks still open',
                 text: `${j.openChildren} child item(s) are not yet complete. Close this item anyway?`,
                 showCancelButton: true, confirmButtonText: 'Close anyway', cancelButtonText: 'Cancel',
-                confirmButtonColor: '#d33'
+                confirmButtonColor: '#d33', allowOutsideClick: false
             });
             if (res.isConfirmed) {
                 const fd2 = new FormData(form);
@@ -5141,23 +4884,23 @@ function toggleStatusMenu(btn) {
         const isCur = ws.name === curStatus;
         const item  = document.createElement('button');
         item.type   = 'button';
-        item.className = 'w-full text-left px-3 py-1.5 text-xs hover:bg-gray-50 flex items-center gap-2 '
-                       + (isCur ? 'font-semibold text-blue-600' : 'text-gray-700');
-        item.innerHTML  = `<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${ws.color}"></span>${ws.name}`
-                        + (isCur ? '<span class="ml-auto text-blue-600">✓</span>' : '');
+        item.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;padding:6px 12px;border:none;cursor:pointer;font-size:11px;background:none;'
+                           + (isCur ? 'font-weight:600;color:#2563eb;' : 'font-weight:400;color:#374151;');
+        item.onmouseover = e => e.currentTarget.style.background = '#f9fafb';
+        item.onmouseout  = e => e.currentTarget.style.background = 'none';
+        item.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${ws.color};display:inline-block;"></span><span style="flex:1;">${ws.name}</span>`
+                       + (isCur ? '<span style="color:#2563eb;font-size:12px;margin-left:auto;">✓</span>' : '');
         item.addEventListener('click', () => setTaskStatus(taskId, ws.name, itemType, curStatus));
         _statusDd.appendChild(item);
     });
 
     const rect = btn.getBoundingClientRect();
     _statusDd.style.top  = (rect.bottom + 4) + 'px';
-    _statusDd.style.left = rect.left + 'px';
-    _statusDd.classList.remove('hidden');
+    _statusDd.style.left = '-9999px';
+    _statusDd.classList.remove('hidden');   // show first so offsetWidth is real
 
-    // Flip left if overflowing right edge
-    const ddRect = _statusDd.getBoundingClientRect();
-    if (ddRect.right > window.innerWidth - 8)
-        _statusDd.style.left = (rect.right - _statusDd.offsetWidth) + 'px';
+    const ddW = _statusDd.offsetWidth;
+    _statusDd.style.left = Math.max(8, rect.right - ddW) + 'px';
 
     _statusDdBtn = btn;
 }
@@ -5177,6 +4920,7 @@ async function _promptAssignOwner(taskId, goal, statusLabel) {
         cancelButtonText: 'Cancel',
         confirmButtonColor: '#2563eb',
         cancelButtonColor: '#94a3b8',
+        allowOutsideClick: false,
         preConfirm: () => {
             const v = document.getElementById('swal-owner-sel').value;
             if (!v) { Swal.showValidationMessage('Please select an owner.'); return false; }
@@ -5208,21 +4952,41 @@ function _isDoneStatus(itemType, status) {
 
 // Returns: false = cancelled (abort), number = actual hours (required)
 async function _promptActualHours() {
-    const res = await Swal.fire({
+    const minOpts = [0,10,20,30,40,50].map(m => `<option value="${m}">${m}</option>`).join('');
+    const { value, isConfirmed } = await Swal.fire({
         title: 'How long did this take?',
-        html: '<p class="text-sm text-gray-500 mt-1 mb-2">Actual hours are required to mark this as done.</p>',
-        input: 'number',
-        inputPlaceholder: 'e.g. 6.5',
-        inputAttributes: { min: '0.5', max: '9999', step: '0.5' },
+        html: `<p style="font-size:13px;color:#6b7280;margin:4px 0 16px;">Log the actual time spent to mark this as done.</p>
+               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;">
+                 <label style="font-size:12px;font-weight:600;color:#374151;">Hours
+                   <input id="swal-ah" type="number" min="0" max="999" step="1" value="0"
+                          style="display:block;width:100%;margin-top:5px;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;outline:none;" />
+                 </label>
+                 <label style="font-size:12px;font-weight:600;color:#374151;">Minutes
+                   <select id="swal-am"
+                           style="display:block;width:100%;margin-top:5px;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;outline:none;background:#fff;">
+                     ${minOpts}
+                   </select>
+                 </label>
+               </div>`,
         showCancelButton: true,
         confirmButtonText: 'Mark Done',
         cancelButtonText: 'Cancel',
         confirmButtonColor: '#16a34a',
         cancelButtonColor: '#6b7280',
-        inputValidator: v => !v ? 'Actual hours are required.' : (parseFloat(v) <= 0 ? 'Hours must be greater than 0.' : null),
+        allowOutsideClick: false,
+        focusConfirm: false,
+        preConfirm: () => {
+            const h = parseInt(document.getElementById('swal-ah').value) || 0;
+            const m = parseInt(document.getElementById('swal-am').value) || 0;
+            if (h === 0 && m === 0) {
+                Swal.showValidationMessage('Please enter at least 10 minutes.');
+                return false;
+            }
+            return h + m / 60;
+        },
     });
-    if (res.isDismissed) return false;
-    return parseFloat(res.value);
+    if (!isConfirmed) return false;
+    return value;
 }
 
 async function setTaskStatus(taskId, status, itemType = '', curStatus = '') {
@@ -5294,7 +5058,7 @@ async function _confirmForceClose(count) {
         title: 'Sub-tasks still open',
         text: `${count} child item(s) are not yet complete. Close this item anyway?`,
         showCancelButton: true, confirmButtonText: 'Close anyway', cancelButtonText: 'Cancel',
-        confirmButtonColor: '#d33'
+        confirmButtonColor: '#d33', allowOutsideClick: false
     });
     return res.isConfirmed;
 }
@@ -5387,7 +5151,8 @@ async function handleKanbanDrop(e, dropZone, newStatus, newSwimlane) {
         const nxt = _allowedNext(_cardType, oldStatus);
         Swal.fire({ icon: 'warning', title: 'Move not allowed',
             html: `A <b>${_cardType || 'work item'}</b> can't move from <b>${oldStatus || '—'}</b> to <b>${newStatus}</b>.`
-                + (nxt.length ? `<br><span style="font-size:.8rem;color:#64748b">Allowed next: ${nxt.join(', ')}</span>` : '') });
+                + (nxt.length ? `<br><span style="font-size:.8rem;color:#64748b">Allowed next: ${nxt.join(', ')}</span>` : ''),
+            allowOutsideClick: false });
         return;
     }
 
@@ -5419,6 +5184,7 @@ async function handleKanbanDrop(e, dropZone, newStatus, newSwimlane) {
         cancelButtonText: 'Cancel',
         reverseButtons: true,
         focusCancel: true,
+        allowOutsideClick: false,
     });
     _kDropLocked = false;
     if (!confirmed.isConfirmed) return;
@@ -5632,7 +5398,8 @@ async function bulkDelete() {
         title: 'Move to Recycle Bin?',
         html: _bulkSelected.size + ' task(s) will be moved to the Recycle Bin.',
         icon: 'warning', showCancelButton: true,
-        confirmButtonText: 'Move to Bin', confirmButtonColor: '#ef4444'
+        confirmButtonText: 'Move to Bin', confirmButtonColor: '#ef4444',
+        allowOutsideClick: false
     });
     if (!isConfirmed) return;
     try {

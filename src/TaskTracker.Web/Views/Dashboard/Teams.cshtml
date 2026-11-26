@@ -4,32 +4,29 @@
     var stats = ViewBag.TeamStats as List<TeamStat> ?? [];
 }
 
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-xl font-bold text-gray-900">All Teams</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Performance overview across all active teams</p>
+<div class="page-hd mb-6">
+    <div class="page-hd-left">
+        <h1>All Teams</h1>
+        <p>Performance overview across all active teams</p>
     </div>
-    <a href="/Teams" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-       style="background:#094f70;">
-        Manage Teams
-    </a>
+    <a href="/Teams" class="btn-primary">Manage Teams</a>
 </div>
 
 <!-- Summary cards -->
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-    <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+    <div class="app-card p-4 text-center">
         <p class="text-2xl font-bold text-gray-900">@stats.Count</p>
         <p class="text-xs text-gray-500 mt-0.5">Active Teams</p>
     </div>
-    <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+    <div class="app-card p-4 text-center">
         <p class="text-2xl font-bold text-gray-900">@stats.Sum(s => s.MemberCount)</p>
         <p class="text-xs text-gray-500 mt-0.5">Total Members</p>
     </div>
-    <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+    <div class="app-card p-4 text-center">
         <p class="text-2xl font-bold text-gray-900">@stats.Sum(s => s.Total)</p>
         <p class="text-xs text-gray-500 mt-0.5">Total Tasks</p>
     </div>
-    <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+    <div class="app-card p-4 text-center">
         <p class="text-2xl font-bold text-[#094f70]">@(stats.Sum(s => s.Total) > 0 ? (int)Math.Round((double)stats.Sum(s => s.Done) / stats.Sum(s => s.Total) * 100) : 0)%</p>
         <p class="text-xs text-gray-500 mt-0.5">Overall Done</p>
     </div>
@@ -45,7 +42,7 @@ else
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach (var s in stats)
         {
-            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+            <div class="app-card overflow-hidden hover:shadow-md transition-shadow">
                 <div class="h-1.5" style="background:@s.Team.Color;"></div>
                 <div class="p-5">
                     <div class="flex items-start justify-between mb-4">
@@ -103,16 +100,9 @@ else
                         <form method="post" action="/Teams/Switch" class="flex-1">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="teamId" value="@s.Team.Id"/>
-                            <button type="submit"
-                                    class="w-full py-2 rounded-lg text-xs font-semibold text-white transition-colors"
-                                    style="background:@s.Team.Color;">
-                                Switch To
-                            </button>
+                            <button type="submit" class="btn btn-sm btn-primary w-full justify-center">Switch To</button>
                         </form>
-                        <a href="/Teams/Manage/@s.Team.Id"
-                           class="flex-1 text-center py-2 rounded-lg text-xs font-semibold border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50 transition-colors">
-                            Manage
-                        </a>
+                        <a href="/Teams/Manage/@s.Team.Id" class="btn btn-sm btn-ghost flex-1 justify-center">Manage</a>
                     </div>
                 </div>
             </div>

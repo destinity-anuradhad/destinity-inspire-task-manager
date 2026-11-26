@@ -30,7 +30,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
 
     <!-- Team Info -->
-    <div class="bg-white rounded-2xl border border-gray-200 p-6">
+    <div class="app-card p-6">
         <div class="h-16 rounded-xl mb-4" style="background:@Model.Color;"></div>
         <h2 class="font-bold text-gray-900 text-lg mb-1">@Model.Name</h2>
         @if (!string.IsNullOrEmpty(Model.Description))
@@ -42,26 +42,20 @@
         <form method="post" action="/Teams/Edit" class="space-y-3">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Id"/>
-            <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Name</label>
-                <input name="name" value="@Model.Name" required
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+            <div class="form-group">
+                <label class="form-label">Name</label>
+                <input name="name" value="@Model.Name" required class="form-input"/>
             </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
-                <input name="description" value="@Model.Description"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <input name="description" value="@Model.Description" class="form-input"/>
             </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Color</label>
+            <div class="form-group">
+                <label class="form-label">Color</label>
                 <input type="color" name="color" value="@Model.Color"
                        class="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5"/>
             </div>
-            <button type="submit"
-                    class="w-full py-2.5 rounded-lg text-sm font-semibold text-white mt-2"
-                    style="background:#094f70;">
-                Save Changes
-            </button>
+            <button type="submit" class="btn-primary w-full mt-2 justify-center">Save Changes</button>
         </form>
 
         @if (isSysAdmin)
@@ -71,8 +65,7 @@
                       onsubmit="return confirm('@(Model.IsActive ? "Deactivate" : "Activate") this team?')">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.Id"/>
-                    <button type="submit"
-                            class="w-full py-2 rounded-lg text-xs font-semibold border transition-colors @(Model.IsActive ? "border-red-200 text-red-600 hover:bg-red-50" : "border-green-200 text-green-600 hover:bg-green-50")">
+                    <button type="submit" class="btn btn-sm @(Model.IsActive ? "btn-outline-danger" : "btn-outline-success") w-full justify-center">
                         @(Model.IsActive ? "Deactivate Team" : "Activate Team")
                     </button>
                 </form>
@@ -86,27 +79,23 @@
         <!-- Add member -->
         @if (nonMembers.Any())
         {
-            <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <div class="app-card p-5">
                 <h3 class="font-semibold text-gray-900 mb-4 text-sm">Add Member</h3>
                 <form method="post" action="/Teams/AddMember" class="flex gap-3 flex-wrap">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="teamId" value="@Model.Id"/>
-                    <select name="userId" class="flex-1 min-w-[160px] border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]">
+                    <select name="userId" class="form-input flex-1 min-w-[160px]">
                         @foreach (var u in nonMembers)
                         {
                             <option value="@u.Id">@u.DisplayName (@u.Username)</option>
                         }
                     </select>
-                    <select name="teamRole" class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]">
+                    <select name="teamRole" class="form-input">
                         <option value="Member">Member</option>
                         <option value="TeamLead">Team Lead</option>
                         <option value="TeamAdmin">Team Admin</option>
                     </select>
-                    <button type="submit"
-                            class="px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                            style="background:#094f70;">
-                        Add
-                    </button>
+                    <button type="submit" class="btn-primary">Add</button>
                 </form>
             </div>
         }
@@ -114,7 +103,7 @@
         <!-- Create new user -->
         @if (canCreateUsers)
         {
-            <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <div class="app-card p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="font-semibold text-gray-900 text-sm">Create New User</h3>
                     <button type="button" onclick="document.getElementById('cuForm').classList.toggle('hidden')"
@@ -126,33 +115,33 @@
                         <input type="hidden" name="teamId" value="@Model.Id"/>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs text-gray-500 mb-1">Full Name <span class="text-red-400">*</span></label>
+                                <label class="form-label">Full Name <span class="text-red-400">*</span></label>
                                 <input type="text" name="displayName" required placeholder="e.g. Kaviya S."
-                                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                                       class="form-input"/>
                             </div>
                             <div>
-                                <label class="block text-xs text-gray-500 mb-1">Username <span class="text-red-400">*</span></label>
+                                <label class="form-label">Username <span class="text-red-400">*</span></label>
                                 <input type="text" name="username" required placeholder="e.g. kaviyas"
-                                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                                       class="form-input"/>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs text-gray-500 mb-1">Email <span class="text-gray-300">(optional)</span></label>
+                                <label class="form-label">Email <span class="text-gray-300">(optional)</span></label>
                                 <input type="email" name="userEmail" placeholder="user@example.com"
-                                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                                       class="form-input"/>
                             </div>
                             <div>
-                                <label class="block text-xs text-gray-500 mb-1">Password <span class="text-red-400">*</span></label>
+                                <label class="form-label">Password <span class="text-red-400">*</span></label>
                                 <input type="password" name="password" required placeholder="Min. 8 chars"
-                                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                                       class="form-input"/>
                             </div>
                         </div>
                         <div class="flex items-end gap-3">
                             <div class="flex-1">
-                                <label class="block text-xs text-gray-500 mb-1">Team Role</label>
+                                <label class="form-label">Team Role</label>
                                 <select name="teamRole"
-                                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70] bg-white">
+                                        class="form-input">
                                     @if (isSysAdmin || callerTeamRole == "TeamAdmin")
                                     {
                                         <option value="Member">Member</option>
@@ -169,8 +158,7 @@
                                 </select>
                             </div>
                             <button type="submit"
-                                    class="px-5 py-2 rounded-lg text-sm font-semibold text-white flex-shrink-0"
-                                    style="background:#094f70;">
+                                    class="btn-primary flex-shrink-0">
                                 Create &amp; Add
                             </button>
                         </div>
@@ -180,7 +168,7 @@
         }
 
         <!-- Member list -->
-        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div class="app-card overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h3 class="font-semibold text-gray-900 text-sm">Members (@members.Count)</h3>
             </div>

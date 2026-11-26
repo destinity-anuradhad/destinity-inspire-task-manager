@@ -19,8 +19,9 @@ public static class TaskStatusRules
 
     public static bool IsDone(TaskItem t)       => IsDone(t.ItemType, t.Status);
     public static bool IsExcludedFromSprintCompletion(TaskItem t) =>
-        string.Equals(t.Status, "On hold", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(t.Status, "Rejected", StringComparison.OrdinalIgnoreCase);
+        string.Equals(t.Status, "On hold",  StringComparison.OrdinalIgnoreCase)
+        || string.Equals(t.Status, "Rejected", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(t.Status, "Blocked",  StringComparison.OrdinalIgnoreCase);
     public static bool IsActive(string? status) => status is "In Progress" or "Active";
     public static bool IsActive(TaskItem t)     => IsActive(t.Status);
 

@@ -10,6 +10,7 @@ public interface ISprintService
     Task DeactivateAsync(int? teamId);
     Task<SprintIncompleteResult?> GetIncompleteAsync(int sprintId, int? teamId);
     Task<(bool Found, bool Success, int Moved, string MovedTo, string? Error)> CompleteAsync(int id, string moveTo, List<SprintCarryItem>? carryItems, int? teamId, string completedBy);
+    Task<(bool Success, string? Error)> CarryTaskAsync(int taskId, string moveTo, string mode, decimal hoursSpent, decimal? remaining, int? teamId, string carriedBy);
     Task<(bool Success, string? Error)> DeleteAsync(int id, int? teamId);
     Task<SprintCapacityData?> GetCapacityAsync(int sprintId, int? teamId);
     Task<bool> SaveCapacityAsync(SprintCapacityRequest req, int? teamId);
@@ -58,6 +59,8 @@ public class SprintIncompleteTask
     public decimal Estimate  { get; set; }   // Weight (original estimate hours) — never mutated
     public decimal Actual    { get; set; }   // ActualHours logged so far
     public decimal Remaining { get; set; }   // RemainingWorkHours, or estimate − actual if unset
+    public int?    ModuleId  { get; set; }
+    public int?    ClientId  { get; set; }
 }
 
 /// <summary>Per-task carry-forward instruction submitted when a sprint is completed.</summary>

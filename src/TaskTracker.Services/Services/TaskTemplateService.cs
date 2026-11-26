@@ -20,7 +20,6 @@ public class TaskTemplateService(AppDbContext db) : ITaskTemplateService
 
     public async Task<(bool Success, string? Error)> SaveAsync(TaskTemplate template, IEnumerable<string>? checklistItems, UserCtx ctx)
     {
-        if (!ctx.IsTeamAdmin) return (false, "You do not have permission to manage templates.");
         if (!ctx.TeamId.HasValue) return (false, "Select a team before managing templates.");
         var name = template.Name?.Trim();
         if (string.IsNullOrWhiteSpace(name)) return (false, "Template name is required.");
@@ -43,7 +42,6 @@ public class TaskTemplateService(AppDbContext db) : ITaskTemplateService
 
     public async Task<(bool Success, string? Error)> DeleteAsync(int id, UserCtx ctx)
     {
-        if (!ctx.IsTeamAdmin) return (false, "You do not have permission to manage templates.");
         var template = await db.TaskTemplates.FirstOrDefaultAsync(t => t.Id == id && t.TeamId == ctx.TeamId);
         if (template == null) return (false, "Template not found.");
         db.TaskTemplates.Remove(template);

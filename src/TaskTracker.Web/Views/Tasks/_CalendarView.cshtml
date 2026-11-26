@@ -50,7 +50,7 @@
             }
         }
 
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-card overflow-hidden">
 
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
                 <a href="@TlNav(prevM)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -160,7 +160,7 @@
 
         @if (noDateItems.Any())
         {
-            <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <div class="app-card p-4">
                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">@noDateItems.Count task@(noDateItems.Count != 1 ? "s" : "") without dates</p>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var nd in noDateItems)

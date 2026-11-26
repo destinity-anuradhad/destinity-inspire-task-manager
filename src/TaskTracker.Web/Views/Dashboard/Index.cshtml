@@ -64,9 +64,7 @@
         </div>
         @if (User.IsInRole("Admin"))
         {
-        <a href="/Dashboard/Team"
-           class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex-shrink-0 hover:opacity-90"
-           style="background:#094f70;color:#fff">
+        <a href="/Dashboard/Team" class="btn-primary">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
@@ -79,7 +77,7 @@
     <!-- Stat cards row 1 -->
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
 
-        <div class="stat-card">
+        <div class="stat-card stat-card-brand">
             <div class="flex items-start justify-between mb-3">
                 <p class="stat-card-label">My Tasks</p>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--brand-pale)">
@@ -92,7 +90,7 @@
             <p class="stat-card-note">@myPct% completion rate</p>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-card-success">
             <div class="flex items-start justify-between mb-3">
                 <p class="stat-card-label">Completed</p>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#f0fdf4">
@@ -105,7 +103,7 @@
             <p class="stat-card-note">Done · Closed · Resolved</p>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-card-info">
             <div class="flex items-start justify-between mb-3">
                 <p class="stat-card-label">In Progress</p>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--brand-pale)">
@@ -118,7 +116,7 @@
             <p class="stat-card-note">Active · In Progress</p>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-card-danger">
             <div class="flex items-start justify-between mb-3">
                 <p class="stat-card-label" style="@(myOverdue > 0 ? "color:#ef4444" : "")">Overdue</p>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -132,7 +130,7 @@
             <p class="stat-card-note">Past target date</p>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-card-warning">
             <div class="flex items-start justify-between mb-3">
                 <p class="stat-card-label" style="@(myDueToday > 0 ? "color:#f47920" : "")">Due Today</p>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#fff7ed">

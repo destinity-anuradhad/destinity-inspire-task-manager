@@ -5,12 +5,11 @@
 <div class="space-y-6">
 
     <!-- Header -->
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900">Charts</h1>
-            <p class="text-sm text-gray-500">Visual overview — @ViewBag.TotalTasks tasks total</p>
+    <div class="page-hd">
+        <div class="page-hd-left">
+            <p>Visual overview — @ViewBag.TotalTasks tasks total</p>
         </div>
-        <a href="/Tasks" class="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium">
+        <a href="/Tasks" class="btn-ghost">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
@@ -22,7 +21,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <!-- By Status -->
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <div class="app-card p-5">
             <h2 class="text-sm font-semibold text-gray-700 mb-4">Tasks by Status</h2>
             <div class="relative h-64 flex items-center justify-center">
                 <canvas id="statusChart"></canvas>
@@ -30,7 +29,7 @@
         </div>
 
         <!-- By Priority -->
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <div class="app-card p-5">
             <h2 class="text-sm font-semibold text-gray-700 mb-4">Tasks by Priority</h2>
             <div class="relative h-64 flex items-center justify-center">
                 <canvas id="priorityChart"></canvas>
@@ -43,7 +42,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <!-- By Owner -->
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <div class="app-card p-5">
             <h2 class="text-sm font-semibold text-gray-700 mb-4">Tasks by Owner <span class="text-xs text-gray-400 font-normal">(top 15)</span></h2>
             <div class="relative" style="height: 300px;">
                 <canvas id="ownerChart"></canvas>
@@ -51,7 +50,7 @@
         </div>
 
         <!-- By Property -->
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <div class="app-card p-5">
             <h2 class="text-sm font-semibold text-gray-700 mb-4">Tasks by Property</h2>
             <div class="relative" style="height: 300px;">
                 <canvas id="propertyChart"></canvas>
@@ -61,7 +60,7 @@
     </div>
 
     <!-- Full-width: By Project -->
-    <div class="bg-white border border-gray-200 rounded-xl p-5">
+    <div class="app-card p-5">
         <h2 class="text-sm font-semibold text-gray-700 mb-4">Tasks by Project</h2>
         <div class="relative" style="height: 280px;">
             <canvas id="projectChart"></canvas>
@@ -69,7 +68,7 @@
     </div>
 
     <!-- Full-width: Velocity -->
-    <div class="bg-white border border-gray-200 rounded-xl p-5">
+    <div class="app-card p-5">
         <h2 class="text-sm font-semibold text-gray-700 mb-1">Velocity <span class="text-xs text-gray-400 font-normal">(estimated hours per sprint)</span></h2>
         <p class="text-xs text-gray-400 mb-4">Committed = all estimated hours in sprint · Completed = hours in Done/Resolved/Closed</p>
         <div class="relative" style="height: 280px;">

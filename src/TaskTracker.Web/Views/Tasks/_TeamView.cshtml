@@ -38,7 +38,7 @@
         .tl2-btn-today{background:#f1f5f9;border-color:#e2e8f0;color:#374151}.tl2-btn-today:hover{background:#e2e8f0}
         </style>
 
-        <div class="bg-white border border-gray-200 rounded-xl px-4 py-3">
+        <div class="app-card px-4 py-3">
             <div class="tl2-filter flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-semibold text-gray-700 flex items-center gap-2 mr-1">
                     <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -68,7 +68,7 @@
             </div>
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-card overflow-hidden">
             <div class="flex items-center gap-4 flex-wrap px-4 py-2 border-b border-gray-100">
                 @foreach (var (lbl2, clr2) in new[]{("New","#8b5cf6"),("To Do","#64748b"),("Active","#0ea5e9"),("In Progress","#094f70"),("Resolved","#f59e0b"),("Done","#22c55e"),("Closed","#94a3b8")})
                 {

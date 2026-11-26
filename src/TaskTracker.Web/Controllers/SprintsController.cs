@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using TaskTracker.Models;
 using TaskTracker.Services;
 using TaskTracker.Web.Auth;
@@ -82,13 +83,44 @@ public class SprintsController(ISprintService sprints, IConfiguration config) : 
         if (NoTeam(out _)) return BadRequest();
         var result = await sprints.GetIncompleteAsync(sprintId, TeamId());
         if (result == null) return NotFound();
+
+        var moduleIds = result.Tasks.Where(t => t.ModuleId.HasValue).Select(t => t.ModuleId!.Value).Distinct().ToList();
+        var clientIds = result.Tasks.Where(t => t.ClientId.HasValue).Select(t => t.ClientId!.Value).Distinct().ToList();
+        var moduleNames = await HimNamesAsync("SELECT Id, Name FROM Projects WHERE Id IN ({0})", moduleIds);
+        var clientNames = await HimNamesAsync(
+            "SELECT c.Id, COALESCE(NULLIF(NULLIF(cd.Name,''),'N/A'), c.Name) FROM Clients c LEFT JOIN CompanyDetails cd ON cd.Id=c.CompanyId WHERE c.Id IN ({0})",
+            clientIds);
+
         return Json(new {
             total = result.Total, incomplete = result.Incomplete, done = result.Done, excluded = result.Excluded,
             tasks = result.Tasks.Select(t => new {
                 id = t.Id, goal = t.Goal, itemType = t.ItemType, priority = t.Priority, owner = t.Owner,
-                estimate = t.Estimate, actual = t.Actual, remaining = t.Remaining
+                estimate = t.Estimate, actual = t.Actual, remaining = t.Remaining,
+                module = t.ModuleId.HasValue && moduleNames.TryGetValue(t.ModuleId.Value, out var mn) ? mn : null,
+                client = t.ClientId.HasValue && clientNames.TryGetValue(t.ClientId.Value, out var cn) ? cn : null
             })
         });
+    }
+
+    private async Task<Dictionary<int, string>> HimNamesAsync(string sqlTemplate, List<int> ids)
+    {
+        var result = new Dictionary<int, string>();
+        if (ids.Count == 0) return result;
+        var himCs = config.GetConnectionString("HimConnection");
+        if (string.IsNullOrWhiteSpace(himCs)) return result;
+        try
+        {
+            var placeholders = string.Join(",", ids.Select((_, i) => $"@p{i}"));
+            await using var con = new SqlConnection(himCs);
+            await con.OpenAsync();
+            await using var cmd = new SqlCommand(string.Format(sqlTemplate, placeholders), con);
+            for (int i = 0; i < ids.Count; i++) cmd.Parameters.AddWithValue($"@p{i}", ids[i]);
+            await using var rdr = await cmd.ExecuteReaderAsync();
+            while (await rdr.ReadAsync())
+                result[rdr.GetInt32(0)] = rdr.IsDBNull(1) ? "" : rdr.GetString(1);
+        }
+        catch { /* HIM unavailable — names stay blank */ }
+        return result;
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Policy = Policies.TeamLead)]
@@ -113,6 +145,16 @@ public class SprintsController(ISprintService sprints, IConfiguration config) : 
         if (!found) return NotFound();
         if (!ok)    return BadRequest(new { message = error });
         return Json(new { success = true, moved, movedTo });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Policy = Policies.TeamLead)]
+    public async Task<IActionResult> CarryTask(int taskId, string moveTo = "backlog", string mode = "move", decimal hoursSpent = 0, decimal? remaining = null)
+    {
+        if (NoTeam(out _)) return BadRequest(new { message = "No active team." });
+        var by = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "";
+        var (ok, error) = await sprints.CarryTaskAsync(taskId, moveTo, mode, hoursSpent, remaining, TeamId(), by);
+        if (!ok) return BadRequest(new { message = error });
+        return Json(new { success = true });
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Policy = Policies.TeamAdmin)]

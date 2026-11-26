@@ -39,12 +39,6 @@
             background-size: 26px 26px;
         }
 
-        /* ── Very slow gentle float ── */
-        @@keyframes floatCard {
-            0%,100% { transform: translateY(0px) rotate(var(--rot)); }
-            50%      { transform: translateY(-6px) rotate(var(--rot)); }
-        }
-
         /* ── Task cards ── */
         .task-card {
             position: absolute;
@@ -110,20 +104,6 @@
                     text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; }
         .km-chip  { height:22px; border-radius:5px; margin-bottom:4px; }
 
-        /* Chip slide — very gradual move, long pause at each end */
-        @@keyframes slideChip {
-            0%,50%  { transform: translateX(0px);  opacity:1; }
-            70%     { transform: translateX(66px);  opacity:0.7; }
-            75%     { transform: translateX(66px);  opacity:0; }
-            76%     { transform: translateX(0px);   opacity:0; }
-            90%,100%{ transform: translateX(0px);   opacity:1; }
-        }
-
-        /* Notification ping — very slow */
-        @@keyframes ping {
-            0%     { transform:scale(1);   opacity:0.8; }
-            80%,100%{ transform:scale(2.4); opacity:0; }
-        }
     </style>
 </head>
 <body class="min-h-screen flex">
@@ -136,8 +116,7 @@
         <!-- Card 1: Hotel Booking — On track -->
         <div class="task-card" style="
                 top:8%; left:6%; --rot:-2deg;
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) .3s both,
-                           floatCard 36s cubic-bezier(0.45,0,0.55,1) 2.1s infinite;">
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) .3s both;">
             <div class="tc-header">
                 <span class="tc-priority" style="background:#f47920"></span>
                 <span class="tc-title">Hotel Booking Module</span>
@@ -166,8 +145,7 @@
         <!-- Card 2: Payment Gateway — Testing -->
         <div class="task-card" style="
                 top:20%; right:5%; --rot:2.5deg;
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) .8s both,
-                           floatCard 44s cubic-bezier(0.45,0,0.55,1) 2.6s infinite;">
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) .8s both;">
             <div class="tc-header">
                 <span class="tc-priority" style="background:#ef4444"></span>
                 <span class="tc-title">Payment Gateway Integration</span>
@@ -199,8 +177,7 @@
         <!-- Card 3: DB Migration — Done -->
         <div class="task-card" style="
                 top:52%; left:8%; --rot:-1.5deg; opacity:0.85;
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 1.2s both,
-                           floatCard 40s cubic-bezier(0.45,0,0.55,1) 3s infinite;">
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 1.2s both;">
             <div class="tc-header">
                 <span class="tc-priority" style="background:#94a3b8"></span>
                 <span class="tc-title">DB Schema Migration</span>
@@ -225,8 +202,7 @@
         <!-- Card 4: Report Generator — Delayed -->
         <div class="task-card" style="
                 top:62%; right:6%; --rot:1.8deg;
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 1.6s both,
-                           floatCard 48s cubic-bezier(0.45,0,0.55,1) 3.4s infinite;">
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 1.6s both;">
             <div class="tc-header">
                 <span class="tc-priority" style="background:#3b82f6"></span>
                 <span class="tc-title">Report Generator API</span>
@@ -255,13 +231,11 @@
         <!-- Mini Kanban -->
         <div class="kanban-mini" style="
                 top:38%; left:50%; transform:translateX(-50%); --rot:-1deg;
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 2s both,
-                           floatCard 52s cubic-bezier(0.45,0,0.55,1) 3.8s infinite;">
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 2s both;">
             <div class="km-col">
                 <div class="km-label">To Do</div>
                 <div class="km-chip" style="background:rgba(148,163,184,0.25)"></div>
-                <div class="km-chip" style="background:rgba(9,79,112,0.5);
-                     animation:slideChip 22s ease-in-out 4s infinite;"></div>
+                <div class="km-chip" style="background:rgba(9,79,112,0.5);"></div>
             </div>
             <div class="km-col">
                 <div class="km-label">On Track</div>
@@ -287,8 +261,7 @@
                 border-radius:12px; padding:10px 14px;
                 display:flex; align-items:center; gap:10px;
                 backdrop-filter:blur(10px);
-                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 2.4s both,
-                           floatCard 38s cubic-bezier(0.45,0,0.55,1) 4.2s infinite;
+                animation: cardIn 1.8s cubic-bezier(0.16,1,0.3,1) 2.4s both;
                 --rot:1deg;">
             <div style="position:relative;width:32px;height:32px;border-radius:50%;
                         background:rgba(244,121,32,0.2);
@@ -300,7 +273,7 @@
                 <span style="position:absolute;top:2px;right:2px;
                              width:8px;height:8px;border-radius:50%;
                              background:#f47920;border:1.5px solid rgba(4,34,51,0.9);
-                             animation:ping 5s ease-in-out 3s infinite;"></span>
+                             "></span>
             </div>
             <div>
                 <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.9);margin:0">Task assigned</p>
@@ -445,7 +418,7 @@
             </form>
 
             <p class="text-center text-xs text-gray-400 mt-10">&copy; 2026 Team Destinity Inspire</p>
-            <p class="text-center text-[11px] text-gray-300 mt-1">v1.7.0</p>
+            <p class="text-center text-[11px] text-gray-300 mt-1">v2.1.0</p>
         </div>
     </div>
 

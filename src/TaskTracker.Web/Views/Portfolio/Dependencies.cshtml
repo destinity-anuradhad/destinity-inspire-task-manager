@@ -5,26 +5,25 @@
     var isSysAdmin = ViewBag.IsSysAdmin as bool? ?? false;
 }
 
-<div class="max-w-5xl mx-auto mt-10 px-4 pb-16">
-    <div class="mb-6">
-        <h1 class="text-xl font-bold text-gray-900">Cross-team dependencies</h1>
-        <p class="text-sm text-gray-500 mt-1">
-            Blocking dependencies that cross team boundaries@(isSysAdmin ? " (all teams)" : $" involving {ViewBag.ActiveTeam}").
-        </p>
+<div class="w-full space-y-5 pb-6">
+    <div class="page-hd mb-6">
+        <div class="page-hd-left">
+            <p>Blocking dependencies that cross team boundaries@(isSysAdmin ? " (all teams)" : $" involving {ViewBag.ActiveTeam}").</p>
+        </div>
     </div>
 
     <div class="grid grid-cols-2 gap-3 mb-6">
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+        <div class="app-card p-4 text-center">
             <div class="text-2xl font-bold text-gray-900">@Model.Total</div>
             <div class="text-xs text-gray-500 mt-1">Cross-team dependencies</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+        <div class="app-card p-4 text-center">
             <div class="text-2xl font-bold text-red-600">@Model.AtRisk</div>
             <div class="text-xs text-gray-500 mt-1">At risk (blocker still open)</div>
         </div>
     </div>
 
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+    <div class="app-table-wrap">
         <div class="px-6 py-3 border-b border-gray-100 bg-gray-50">
             <p class="text-sm font-semibold text-gray-800">Dependencies</p>
         </div>

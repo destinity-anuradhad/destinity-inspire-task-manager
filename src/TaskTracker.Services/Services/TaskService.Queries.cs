@@ -474,12 +474,13 @@ public partial class TaskService
     {
         var raw = await TeamSprints(teamId)
             .OrderByDescending(s => s.IsActive).ThenByDescending(s => s.CreatedAt)
-            .Select(s => new { s.Id, s.Name, s.IsActive, s.StartDate, s.EndDate })
+            .Select(s => new { s.Id, s.Name, s.IsActive, s.StartDate, s.EndDate, s.CompletedAt })
             .ToListAsync();
         return raw.Select(s => (object)new {
             id        = s.Id,
             name      = s.Name,
             isActive  = s.IsActive,
+            completed = s.CompletedAt != null,
             startDate = s.StartDate?.ToString("yyyy-MM-dd"),
             endDate   = s.EndDate?.ToString("yyyy-MM-dd")
         }).ToList();

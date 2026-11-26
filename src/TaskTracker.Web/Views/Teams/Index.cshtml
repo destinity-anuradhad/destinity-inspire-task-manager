@@ -8,14 +8,12 @@
 <div class="space-y-6">
 
     <!-- Header -->
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900">Teams</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Manage teams and track performance</p>
+    <div class="page-hd">
+        <div class="page-hd-left">
+            <h1>Teams</h1>
+            <p>Manage teams and track performance</p>
         </div>
-        <button onclick="document.getElementById('createModal').classList.remove('hidden')"
-                class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                style="background:#094f70;">
+        <button onclick="document.getElementById('createModal').classList.remove('hidden')" class="btn-primary">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -31,19 +29,19 @@
         var overallPct  = totalTasks > 0 ? (int)Math.Round((double)totalDone / totalTasks * 100) : 0;
     }
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+        <div class="app-card p-4 text-center">
             <p class="text-2xl font-bold text-gray-900">@stats.Count(s => s.Team.IsActive)</p>
             <p class="text-xs text-gray-500 mt-0.5">Active Teams</p>
         </div>
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+        <div class="app-card p-4 text-center">
             <p class="text-2xl font-bold text-gray-900">@activeStats.Sum(s => s.MemberCount)</p>
             <p class="text-xs text-gray-500 mt-0.5">Total Members</p>
         </div>
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+        <div class="app-card p-4 text-center">
             <p class="text-2xl font-bold text-gray-900">@totalTasks</p>
             <p class="text-xs text-gray-500 mt-0.5">Total Tasks</p>
         </div>
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 text-center">
+        <div class="app-card p-4 text-center">
             <p class="text-2xl font-bold" style="color:#094f70;">@overallPct%</p>
             <p class="text-xs text-gray-500 mt-0.5">Overall Done</p>
         </div>
@@ -61,7 +59,7 @@
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach (var s in stats.OrderByDescending(s => s.Team.IsActive).ThenBy(s => s.Team.Name))
             {
-                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow @(!s.Team.IsActive ? "opacity-60" : "")">
+                <div class="app-card overflow-hidden hover:shadow-md transition-shadow @(!s.Team.IsActive ? "opacity-60" : "")">
                     <div class="h-1.5" style="background:@s.Team.Color;"></div>
                     <div class="p-5">
 
@@ -121,18 +119,11 @@
 
                         <!-- Actions -->
                         <div class="flex gap-2">
-                            <a href="/Teams/Manage/@s.Team.Id"
-                               class="flex-1 text-center py-2 rounded-lg text-xs font-semibold text-white transition-colors"
-                               style="background:#094f70;">
-                                Manage
-                            </a>
+                            <a href="/Teams/Manage/@s.Team.Id" class="btn btn-sm btn-primary flex-1 justify-center">Manage</a>
                             <form method="post" action="/Teams/Switch" class="flex-1">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="teamId" value="@s.Team.Id"/>
-                                <button type="submit"
-                                        class="w-full py-2 rounded-lg text-xs font-semibold border border-gray-200 hover:border-[#094f70]/40 text-gray-600 hover:text-[#094f70] transition-colors">
-                                    Switch To
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-ghost w-full justify-center">Switch To</button>
                             </form>
                         </div>
 
@@ -146,46 +137,38 @@
 
 <!-- Create Team Modal -->
 <div id="createModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h3 class="font-semibold text-gray-900">New Team</h3>
-            <button onclick="document.getElementById('createModal').classList.add('hidden')"
-                    class="text-gray-400 hover:text-gray-600">
+    <div class="app-modal w-full max-w-md">
+        <div class="app-modal-hd">
+            <h3>New Team</h3>
+            <button onclick="document.getElementById('createModal').classList.add('hidden')" class="app-modal-close">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
         </div>
-        <form method="post" action="/Teams/Create" class="p-6 space-y-4">
+        <form method="post" action="/Teams/Create">
             @Html.AntiForgeryToken()
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Team Name <span class="text-red-500">*</span></label>
-                <input name="name" required placeholder="e.g. Backend Team"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Description</label>
-                <input name="description" placeholder="Optional description"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Team Color</label>
-                <div class="flex items-center gap-3">
-                    <input type="color" name="color" value="#094f70"
-                           class="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5"/>
-                    <span class="text-xs text-gray-400">Choose a brand color for this team</span>
+            <div class="app-modal-body space-y-4">
+                <div class="form-group">
+                    <label class="form-label">Team Name <span class="text-red-500">*</span></label>
+                    <input name="name" required placeholder="e.g. Backend Team" class="form-input"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input name="description" placeholder="Optional description" class="form-input"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team Color</label>
+                    <div class="flex items-center gap-3">
+                        <input type="color" name="color" value="#094f70"
+                               class="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5"/>
+                        <span class="text-xs text-gray-400">Choose a brand color for this team</span>
+                    </div>
                 </div>
             </div>
-            <div class="flex gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('createModal').classList.add('hidden')"
-                        class="flex-1 py-2.5 rounded-lg text-sm font-medium border border-gray-200 text-gray-600 hover:bg-gray-50">
-                    Cancel
-                </button>
-                <button type="submit"
-                        class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white"
-                        style="background:#094f70;">
-                    Create Team
-                </button>
+            <div class="app-modal-ft">
+                <button type="button" onclick="document.getElementById('createModal').classList.add('hidden')" class="btn btn-sm btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-sm btn-primary">Create Team</button>
             </div>
         </form>
     </div>

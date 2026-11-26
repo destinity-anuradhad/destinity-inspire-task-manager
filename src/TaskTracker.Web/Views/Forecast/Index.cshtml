@@ -6,19 +6,16 @@
     string Acc(decimal est, decimal act) => est <= 0 ? "—" : $"{Math.Round(act / est * 100)}%";
 }
 
-<div class="max-w-4xl mx-auto mt-10 px-4 pb-16">
-    <div class="mb-6">
-        <h1 class="text-xl font-bold text-gray-900">Delivery forecast</h1>
-        <p class="text-sm text-gray-500 mt-1">
-            Projected sprints to clear the remaining backlog for @ViewBag.ActiveTeam, from historical
-            velocity — <strong>estimate hours delivered per sprint</strong>. Actual logged hours are shown
-            alongside as a reality check.
-        </p>
+<div class="w-full space-y-5 pb-6">
+    <div class="page-hd mb-6">
+        <div class="page-hd-left">
+            <p>Projected sprints to clear the remaining backlog for @ViewBag.ActiveTeam, from historical velocity — <strong>estimate hours delivered per sprint</strong>. Actual logged hours are shown alongside as a reality check.</p>
+        </div>
     </div>
 
     @if (!Model.HasEnoughData)
     {
-        <div class="px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+        <div class="alert alert-warning mb-6">
             Not enough history to forecast yet. Complete at least one sprint with estimated work to
             establish a velocity baseline.
             @if (Model.RemainingHours > 0)
@@ -30,25 +27,25 @@
     else
     {
         <div class="grid sm:grid-cols-4 gap-3 mb-6">
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+            <div class="app-card p-4 text-center">
                 <div class="text-2xl font-bold text-gray-900">@Model.RemainingHours</div>
                 <div class="text-xs text-gray-500 mt-1">Remaining hours</div>
             </div>
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+            <div class="app-card p-4 text-center">
                 <div class="text-2xl font-bold text-gray-900">@Model.AverageVelocity</div>
                 <div class="text-xs text-gray-500 mt-1">Avg est. velocity (@Model.CompletedSprintsUsed sprints)</div>
             </div>
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+            <div class="app-card p-4 text-center">
                 <div class="text-2xl font-bold text-gray-700">@Model.AverageActualVelocity</div>
                 <div class="text-xs text-gray-500 mt-1">Avg actual hrs / sprint</div>
             </div>
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+            <div class="app-card p-4 text-center">
                 <div class="text-2xl font-bold text-[#094f70]">@Sprints(Model.ProjectedSprintsExpected)</div>
                 <div class="text-xs text-gray-500 mt-1">Projected (expected)</div>
             </div>
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+        <div class="app-card p-6 mb-6">
             <p class="text-sm font-semibold text-gray-800 mb-3">
                 Projection range <span class="font-normal text-gray-400">— based on estimate-hour velocity</span>
             </p>
@@ -68,7 +65,7 @@
             </div>
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <div class="app-table-wrap">
             <div class="px-6 py-3 border-b border-gray-100 bg-gray-50">
                 <p class="text-sm font-semibold text-gray-800">Velocity history</p>
                 <p class="text-xs text-gray-400 mt-0.5">

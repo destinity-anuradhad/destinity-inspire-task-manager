@@ -27,13 +27,11 @@
     <!-- Header -->
     <div class="page-hd">
         <div class="page-hd-left">
-            <h1>Sprints</h1>
             <p>Plan and manage development sprints</p>
         </div>
         @if (canManage)
         {
-        <button onclick="openSprintPanel(null)"
-                class="btn-primary text-sm px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onclick="openSprintPanel(null)" class="btn-primary">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -44,7 +42,7 @@
 
     @if (!Model.Any())
     {
-        <div class="bg-white border border-gray-200 rounded-xl p-16 text-center">
+        <div class="app-card p-16 text-center">
             <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
@@ -52,7 +50,7 @@
             @if (canManage)
             {
                 <p class="text-gray-400 text-sm mt-1">Create your first sprint to start planning work</p>
-                <button onclick="openSprintPanel(null)" class="mt-4 btn-primary text-sm px-4 py-2 rounded-lg">Create Sprint</button>
+                <button onclick="openSprintPanel(null)" class="mt-4 btn-primary">Create Sprint</button>
             }
             else
             {
@@ -70,7 +68,7 @@
                 var sJson = System.Text.Json.JsonSerializer.Serialize(sprint,
                     new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
 
-                <div class="bg-white border border-blue-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="app-card overflow-hidden border-blue-200">
                     @{
                         var actH = actualHours.GetValueOrDefault(sprint.Id, 0);
                         var estH = estimateHours.GetValueOrDefault(sprint.Id, 0);
@@ -96,22 +94,22 @@
                                 <div class="flex flex-wrap items-center gap-2 mt-3">
                             @if (canManage && !sprint.CompletedAt.HasValue)
                             {
-                                <button onclick='openSprintPanel(@Html.Raw(sJson))' class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50">
+                                <button onclick='openSprintPanel(@Html.Raw(sJson))' class="btn-ghost">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     Edit
                                 </button>
-                                <button onclick="completeSprint(@sprint.Id, '@Html.Raw(Html.Encode(sprint.Name))')" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+                                <button onclick="completeSprint(@sprint.Id, '@Html.Raw(Html.Encode(sprint.Name))')" class="btn btn-sm btn-success">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     Complete sprint
                                 </button>
                             }
-                            <button onclick="openCapacity(@sprint.Id, @(sprint.CompletedAt.HasValue ? "true" : "false"))" class="inline-flex items-center gap-1.5 rounded-lg border border-purple-300 bg-white px-3 py-2 text-sm font-semibold text-purple-700 shadow-sm hover:bg-purple-50">
+                            <button onclick="openCapacity(@sprint.Id, @(sprint.CompletedAt.HasValue ? "true" : "false"))" class="btn btn-sm btn-outline-purple">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                                 Capacity
                             </button>
                             @if (canDelete && !sprint.CompletedAt.HasValue)
                             {
-                                <button onclick="deleteSprint(@sprint.Id, @cnt)" class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm hover:bg-red-50">
+                                <button onclick="deleteSprint(@sprint.Id, @cnt)" class="btn btn-sm btn-outline-danger">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     Delete
                                 </button>
@@ -124,7 +122,7 @@
                                 {
                                     <div class="text-xs text-gray-500">Created by <span class="font-semibold text-gray-800">@sprint.CreatedBy</span></div>
                                 }
-                                <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 sm:min-w-[250px] sm:text-right">
+                                <div class="app-card px-3 py-2 sm:min-w-[250px] sm:text-right">
                                     <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">Sprint dates</p>
                                     <p class="mt-1 text-sm font-semibold text-gray-800">
                                         @(sprint.StartDate?.ToString("MMM d, yyyy") ?? "Start date not set")
@@ -146,7 +144,7 @@
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">
-                            <div class="lg:col-span-3 rounded-lg border border-gray-100 p-3">
+                            <div class="lg:col-span-3 app-card p-3">
                                 <div class="flex items-center justify-between gap-3">
                                     <div><h3 class="text-sm font-semibold text-gray-900">Task progress</h3><p data-progress-label="@sprint.Id" class="text-xs text-gray-500 mt-1">Loading task completion…</p></div>
                                     <span data-progress-pct="@sprint.Id" class="text-sm font-bold text-gray-700">—</span>
@@ -157,7 +155,7 @@
                                     <p class="mt-3 text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">@spilloverCounts[sprint.Id] task@(spilloverCounts[sprint.Id] == 1 ? "" : "s") carried into this sprint</p>
                                 }
                             </div>
-                            <div class="lg:col-span-2 rounded-lg border border-gray-100 p-3">
+                            <div class="lg:col-span-2 app-card p-3">
                                 <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-semibold text-gray-900">Team workload</h3></div>
                                 @if (people.Any())
                                 {
@@ -192,9 +190,9 @@
                         <h2 class="text-base font-semibold text-gray-900">Other sprints</h2>
                         <p class="text-xs text-gray-500 mt-0.5">Browse sprint history, details, and actions.</p>
                     </div>
-                    <span class="text-xs text-gray-400">@otherSprints.Count sprint@(otherSprints.Count == 1 ? "" : "s")</span>
+                    <span class="text-xs text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">@otherSprints.Count sprint@(otherSprints.Count == 1 ? "" : "s")</span>
                 </div>
-                <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto shadow-sm">
+                <div class="app-table-wrap overflow-x-auto">
                     <table data-other-sprints-table class="w-full min-w-[1000px] text-sm">
                         <thead>
                             <tr class="text-left bg-gray-50 border-b border-gray-200 text-[11px] uppercase tracking-wide text-gray-500">
@@ -259,16 +257,13 @@
                                         <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                                             @if (canManage && !sprint.CompletedAt.HasValue)
                                             {
-                                                <button onclick='openSprintPanel(@Html.Raw(sJson))' class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50">Edit</button>
-                                                @if (!sprint.CompletedAt.HasValue)
-                                                {
-                                                    <button onclick="setActive(@sprint.Id)" class="px-2.5 py-1.5 rounded-lg border border-blue-200 text-xs font-medium text-blue-600 hover:bg-blue-50">Set active</button>
-                                                }
+                                                <button onclick='openSprintPanel(@Html.Raw(sJson))' class="btn btn-xs btn-ghost">Edit</button>
+                                                <button onclick="setActive(@sprint.Id)" class="btn btn-xs btn-outline-primary">Set active</button>
                                             }
-                                            <button onclick="openCapacity(@sprint.Id, @(sprint.CompletedAt.HasValue ? "true" : "false"))" class="px-2.5 py-1.5 rounded-lg border border-purple-200 text-xs font-medium text-purple-600 hover:bg-purple-50" title="Capacity planning">Capacity</button>
+                                            <button onclick="openCapacity(@sprint.Id, @(sprint.CompletedAt.HasValue ? "true" : "false"))" class="btn btn-xs btn-outline-purple" title="Capacity planning">Capacity</button>
                                             @if (canDelete && !sprint.CompletedAt.HasValue)
                                             {
-                                                <button onclick="deleteSprint(@sprint.Id, @cnt)" class="px-2.5 py-1.5 rounded-lg border border-red-100 text-xs font-medium text-red-500 hover:bg-red-50" title="Delete sprint">Delete</button>
+                                                <button onclick="deleteSprint(@sprint.Id, @cnt)" class="btn btn-xs btn-outline-danger" title="Delete sprint">Delete</button>
                                             }
                                         </div>
                                     </td>
@@ -277,20 +272,21 @@
                         </tbody>
                     </table>
                 </div>
-                <div data-other-sprints-pagination class="hidden flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-1">
-                    <div class="flex items-center gap-2 text-xs text-gray-500">
-                        <label for="other-sprints-page-size">Rows per page</label>
-                        <select id="other-sprints-page-size" class="border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="10" selected>10</option>
+                <!-- Pagination — always visible -->
+                <div data-other-sprints-pagination class="app-pager">
+                    <div class="app-pager-info">
+                        <span>Rows per page</span>
+                        <select id="other-sprints-page-size">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
                             <option value="20">20</option>
-                            <option value="50">50</option>
                         </select>
                         <span data-other-sprints-page-info></span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" data-other-sprints-prev class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:pointer-events-none">Previous</button>
-                        <span data-other-sprints-page-number class="min-w-16 text-center text-xs text-gray-500"></span>
-                        <button type="button" data-other-sprints-next class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:pointer-events-none">Next</button>
+                    <div class="app-pager-controls">
+                        <button type="button" data-other-sprints-prev class="app-pager-btn">← Prev</button>
+                        <span data-other-sprints-page-number class="app-pager-label"></span>
+                        <button type="button" data-other-sprints-next class="app-pager-btn">Next →</button>
                     </div>
                 </div>
             </section>
@@ -299,7 +295,6 @@
                 const table = document.querySelector('[data-other-sprints-table]');
                 if (!table) return;
                 const rows = [...table.querySelectorAll('[data-other-sprint-row]')];
-                const pager = document.querySelector('[data-other-sprints-pagination]');
                 const sizeSelect = document.getElementById('other-sprints-page-size');
                 const info = document.querySelector('[data-other-sprints-page-info]');
                 const pageNumber = document.querySelector('[data-other-sprints-page-number]');
@@ -307,18 +302,16 @@
                 const next = document.querySelector('[data-other-sprints-next]');
                 let page = 1;
                 const render = () => {
-                    const pageSize = Number(sizeSelect.value) || 10;
+                    const pageSize = Number(sizeSelect.value) || 5;
                     const pages = Math.max(1, Math.ceil(rows.length / pageSize));
                     page = Math.min(page, pages);
                     const start = (page - 1) * pageSize;
-                    const end = Math.min(start + pageSize, rows.length);
-                    rows.forEach((row, index) => { row.hidden = index < start || index >= end; });
+                    const end   = Math.min(start + pageSize, rows.length);
+                    rows.forEach((row, i) => { row.hidden = i < start || i >= end; });
                     info.textContent = `${start + 1}–${end} of ${rows.length}`;
                     pageNumber.textContent = `Page ${page} of ${pages}`;
                     prev.disabled = page <= 1;
                     next.disabled = page >= pages;
-                    pager.classList.toggle('hidden', pages <= 1);
-                    pager.classList.toggle('flex', pages > 1);
                 };
                 sizeSelect.addEventListener('change', () => { page = 1; render(); });
                 prev.addEventListener('click', () => { page--; render(); });
@@ -330,35 +323,71 @@
     }
 </div>
 
-<!-- ═══ CAPACITY PLANNING MODAL ═══ -->
-<div id="cap-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-start justify-center pt-12 px-4" style="display:none!important">
-    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl max-h-[82vh] flex flex-col">
-        <!-- Modal header -->
-        <div class="flex items-start justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-            <div>
-                <h3 id="cap-title" class="text-base font-semibold text-gray-900">Capacity Planning</h3>
-                <p id="cap-subtitle" class="text-xs text-gray-400 mt-0.5"></p>
+<!-- ═══ CAPACITY MODAL ═══ -->
+<div id="cap-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-start justify-center pt-8 px-4 pb-4"
+     style="display:none!important">
+    <div class="bg-white rounded-2xl w-full max-w-5xl shadow-2xl flex flex-col" style="max-height:88vh">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0 rounded-t-2xl bg-gradient-to-r from-purple-50 to-white">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="shrink-0 p-2 rounded-xl bg-purple-100">
+                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="cap-title" class="text-base font-semibold text-gray-900">Capacity Planning</h3>
+                    <p id="cap-subtitle" class="text-xs text-gray-400 mt-0.5"></p>
+                </div>
             </div>
-            <button onclick="closeCapacity()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors -mt-1 -mr-1">
+            <button onclick="closeCapacity()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
         </div>
-        <!-- Modal body -->
-        <div class="flex-1 overflow-y-auto px-6 py-4" id="cap-body">
+
+        <!-- Summary stats bar -->
+        <div class="grid grid-cols-4 divide-x divide-gray-100 border-b border-gray-100 bg-gray-50/70 shrink-0">
+            <div class="px-5 py-3 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Total Capacity</div>
+                <div class="text-xl font-bold text-gray-800 mt-0.5" id="cap-sum-cap">—</div>
+            </div>
+            <div class="px-5 py-3 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Hours Logged</div>
+                <div class="text-xl font-bold text-blue-600 mt-0.5" id="cap-sum-logged">—</div>
+            </div>
+            <div class="px-5 py-3 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Utilization</div>
+                <div class="text-xl font-bold text-purple-600 mt-0.5" id="cap-sum-util">—</div>
+            </div>
+            <div class="px-5 py-3 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Tasks Done</div>
+                <div class="text-xl font-bold text-emerald-600 mt-0.5" id="cap-sum-tasks">—</div>
+            </div>
+        </div>
+
+        <!-- Table body (scrolls) -->
+        <div class="flex-1 overflow-y-auto" id="cap-body">
             <div class="py-10 text-center text-gray-300 text-sm">Loading…</div>
         </div>
-        @* Add member footer — editors only. Members get a read-only view. *@
+
+        <!-- Team total row — always visible, never scrolls -->
+        <div id="cap-totals" class="shrink-0 border-t-2 border-gray-200 bg-gray-50/80"></div>
+
+        <!-- Footer -->
         @if (canManage)
         {
         <div id="cap-add-footer" class="border-t border-gray-100 px-6 py-3 bg-gray-50 rounded-b-2xl shrink-0">
             <div class="flex items-center gap-2">
-                <select id="cap-add-owner" class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
-                    <option value="">Add team member…</option>
+                <span class="text-xs font-medium text-gray-500 shrink-0">Add member:</span>
+                <select id="cap-add-owner" class="form-input flex-1">
+                    <option value="">Select team member…</option>
                 </select>
                 <input id="cap-add-pts" type="number" min="0" step="0.5" placeholder="Capacity (hours)"
-                       class="w-36 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                       class="form-input w-40">
                 <button onclick="addCapacityRow()"
                         class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium transition-colors shrink-0">
                     Add
@@ -383,18 +412,17 @@
 
 <!-- ═══ SPRINT SLIDE PANEL ═══ -->
 <div id="sp-backdrop"
-     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"
-     onclick="closeSprintPanel()"></div>
+     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
 <div id="sprint-panel"
      class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl z-50 translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
     <!-- Header -->
-    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+    <div class="app-canvas-hd">
         <div>
-            <h3 id="sp-title" class="text-lg font-semibold text-gray-900">New Sprint</h3>
+            <h3 id="sp-title">New Sprint</h3>
             <p id="sp-subtitle" class="text-xs text-gray-400 hidden"></p>
         </div>
-        <button onclick="closeSprintPanel()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+        <button onclick="closeSprintPanel()" class="app-modal-close">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -407,28 +435,28 @@
         <input type="hidden" id="sp-id" name="Id" value="0" />
 
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Sprint Name <span class="text-red-500">*</span></label>
+            <label class="form-label">Sprint Name <span class="text-red-500">*</span></label>
             <input id="sp-name" name="Name" type="text" required placeholder="e.g. Sprint 1 — Login Flow"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                   class="form-input" />
         </div>
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Start Date</label>
+                <label class="form-label">Start Date</label>
                 <input id="sp-start" name="StartDate" type="date"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input" />
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">End Date</label>
+                <label class="form-label">End Date</label>
                 <input id="sp-end" name="EndDate" type="date"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                       class="form-input" />
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Sprint Goal</label>
+            <label class="form-label">Sprint Goal</label>
             <textarea id="sp-goal" name="Goal" rows="3" placeholder="What should this sprint achieve?"
-                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                      class="form-input resize-none"></textarea>
         </div>
 
         <!-- ── Sprint Capacity ── -->
@@ -462,11 +490,11 @@
                 </button>
                 <div id="sp-guest-panel" class="hidden mt-2 space-y-2">
                     <div class="flex items-center gap-2">
-                        <select id="sp-guest-name" class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                        <select id="sp-guest-name" class="form-input flex-1">
                             <option value="">Select user…</option>
                         </select>
                         <input id="sp-guest-days" type="number" min="0" max="99" step="1" placeholder="Days"
-                               class="w-20 border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-purple-400">
+                               class="form-input w-20 text-center">
                         <button type="button" onclick="addGuestRow()"
                                 class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium shrink-0">Add</button>
                     </div>
@@ -477,11 +505,9 @@
     </form>
 
     <!-- Footer -->
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
-        <button type="button" onclick="closeSprintPanel()"
-                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-        <button type="button" onclick="saveSprint()"
-                class="px-5 py-2 text-sm btn-primary rounded-lg flex items-center gap-2">
+    <div class="app-canvas-ft">
+        <button type="button" onclick="closeSprintPanel()" class="btn btn-sm btn-ghost">Cancel</button>
+        <button type="button" onclick="saveSprint()" class="btn-primary">
             <span id="sp-save-label">Create Sprint</span>
             <svg id="sp-spinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -672,7 +698,7 @@ async function saveSprint() {
         const r = await fetch('/Sprints/Save', { method: 'POST', body: new FormData(form) });
         if (!r.ok) {
             const d = await r.json().catch(() => ({}));
-            Swal.fire({ icon: 'error', title: 'Error', text: d.message || 'Failed to save sprint.' });
+            Swal.fire({ icon: 'error', title: 'Error', text: d.message || 'Failed to save sprint.', allowOutsideClick: false });
             return;
         }
         const d        = await r.json();
@@ -696,7 +722,7 @@ async function saveSprint() {
 
         location.reload();
     } catch {
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Network error.' });
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Network error.', allowOutsideClick: false });
     } finally {
         btn.disabled = false; sp.classList.add('hidden');
     }
@@ -730,78 +756,106 @@ function _scHoursChanged(inp) {
     if (rem && rem.dataset.touched !== '1')
         rem.value = Math.max(0, +(est - act - spent).toFixed(2));
 }
+function _scToggleSelectAll(checked) {
+    document.querySelectorAll('#sc-rows .sc-check').forEach(cb => cb.checked = checked);
+}
+function _scUpdateSelectAllState() {
+    const all  = [...document.querySelectorAll('#sc-rows .sc-check')];
+    const sa   = document.getElementById('sc-select-all');
+    if (!sa) return;
+    const checkedCount = all.filter(c => c.checked).length;
+    sa.checked       = checkedCount === all.length;
+    sa.indeterminate = checkedCount > 0 && checkedCount < all.length;
+}
 function _scApplyAllDest() {
     const v = document.getElementById('sc-all-dest')?.value;
-    if (v == null) return;
-    document.querySelectorAll('.sc-dest').forEach(s => s.value = v);
+    if (!v) return;
+    document.querySelectorAll('#sc-rows .sc-row').forEach(row => {
+        if (row.querySelector('.sc-check')?.checked) row.querySelector('.sc-dest').value = v;
+    });
 }
-// Per-task Split toggle: reveals that one task's hours/remaining inputs (split), else it just moves whole.
+
+function _scToggleDetails(row) {
+    const details = row.querySelector('.sc-details');
+    const on = details.style.display === 'none' || details.style.display === '';
+    details.style.display = on ? 'flex' : 'none';
+    const chev = row.querySelector('.sc-chev-icon');
+    if (chev) chev.style.transform = on ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+async function _scApplyTask(btn) {
+    const row  = btn.closest('.sc-row');
+    const dest = row.querySelector('.sc-dest').value;
+    if (!dest) {
+        const sel = row.querySelector('.sc-dest');
+        sel.style.borderColor = '#ef4444';
+        sel.style.boxShadow   = '0 0 0 2px rgba(239,68,68,.25)';
+        sel.addEventListener('change', () => { sel.style.borderColor = ''; sel.style.boxShadow = ''; }, { once: true });
+        return;
+    }
+    const isSplit     = row.dataset.mode === 'split';
+    const hoursSpent  = isSplit ? (parseFloat(row.querySelector('.sc-hours')?.value)     || 0) : 0;
+    const remaining   = isSplit ? (parseFloat(row.querySelector('.sc-remaining')?.value) || 0) : null;
+    const taskId      = row.dataset.taskId;
+    const csrf        = document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+
+    btn.disabled = true;
+    btn.textContent = '…';
+
+    const fd = new FormData();
+    fd.append('taskId',      taskId);
+    fd.append('moveTo',      dest);
+    fd.append('mode',        isSplit ? 'split' : 'move');
+    fd.append('hoursSpent',  hoursSpent);
+    if (remaining !== null) fd.append('remaining', remaining);
+    fd.append('__RequestVerificationToken', csrf);
+
+    try {
+        const r = await fetch('/Sprints/CarryTask', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (d.success) {
+            // Fade out and remove the row
+            row.style.transition = 'opacity .3s, max-height .3s';
+            row.style.opacity = '0';
+            row.style.maxHeight = row.offsetHeight + 'px';
+            setTimeout(() => {
+                row.style.maxHeight = '0';
+                row.style.overflow  = 'hidden';
+                row.style.padding   = '0';
+            }, 50);
+            setTimeout(() => {
+                row.remove();
+                // Update carry counter in the summary
+                const carryEl = document.querySelector('.swal2-html-container [data-sc-carry]');
+                if (carryEl) carryEl.textContent = Math.max(0, parseInt(carryEl.textContent) - 1);
+                // If no rows left, update the incomplete count badge
+                const remaining2 = document.querySelectorAll('#sc-rows .sc-row').length;
+                const countBadge = document.querySelector('#sc-carry-count');
+                if (countBadge) countBadge.textContent = remaining2;
+            }, 350);
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Apply';
+            alert(d.message || 'Could not apply. Please try again.');
+        }
+    } catch {
+        btn.disabled = false;
+        btn.textContent = 'Apply';
+        alert('Network error. Please try again.');
+    }
+}
+
 function _scToggleSplit(btn) {
     const row = btn.closest('.sc-row');
     const fields = row.querySelector('.sc-split-fields');
-    fields.classList.toggle('hidden');
-    const on = !fields.classList.contains('hidden');
+    const on = fields.style.display === 'none' || fields.style.display === '';
+    fields.style.display = on ? 'flex' : 'none';
     row.dataset.mode = on ? 'split' : 'move';
-    btn.textContent = on ? '✓ Splitting' : 'Split';
-    // Inline styles (injected dialog content isn't reliably covered by the Tailwind CDN JIT).
-    btn.style.backgroundColor = on ? '#e0e7ff' : '';
-    btn.style.color           = on ? '#4338ca' : '';
-    btn.style.borderColor     = on ? '#c7d2fe' : '';
-    row.style.backgroundColor = on ? '#eef2ff' : '';
-    row.style.borderColor     = on ? '#c7d2fe' : '';
-}
-// Apply ONE task now (move or split) via the existing endpoints, then drop its row. Errors show
-// inline (never Swal.fire — that would close the open dialog).
-async function _scApplyRow(btn) {
-    const row = btn.closest('.sc-row');
-    if (!row) return;
-    const taskId = parseInt(row.dataset.taskId);
-    const dest   = row.querySelector('.sc-dest').value;
-    const split  = row.dataset.mode === 'split';
-    const token  = document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
-    const label  = btn.textContent;
-    btn.disabled = true; btn.textContent = '…';
-    try {
-        let r;
-        if (split) {
-            const hours     = parseFloat(row.querySelector('.sc-hours').value) || 0;
-            const remaining = parseFloat(row.querySelector('.sc-remaining').value) || 0;
-            if (remaining <= 0) return _scRowErr(btn, label, 'Enter remaining hours greater than 0.');
-            const fd = new FormData();
-            fd.append('id', taskId); fd.append('hoursWorked', hours);
-            fd.append('remaining', remaining); fd.append('moveTo', dest);
-            fd.append('__RequestVerificationToken', token);
-            r = await fetch('/Tasks/Split', { method: 'POST', body: fd });
-        } else {
-            const fd = new FormData();
-            fd.append('taskId', taskId);
-            if (dest !== 'backlog') fd.append('sprintId', dest);
-            fd.append('__RequestVerificationToken', token);
-            r = await fetch('/Tasks/AssignSprint', { method: 'POST', body: fd });
-        }
-        const d = await r.json();
-        if (d.success) {
-            row.style.transition = 'opacity .2s'; row.style.opacity = '0';
-            setTimeout(() => { row.remove(); _scRefreshCount(); }, 200);
-        } else {
-            _scRowErr(btn, label, d.error || d.message || 'Could not apply this task.');
-        }
-    } catch { _scRowErr(btn, label, 'Network error.'); }
-}
-function _scRowErr(btn, label, msg) {
-    btn.disabled = false; btn.textContent = label;
-    const row = btn.closest('.sc-row');
-    let err = row.querySelector('.sc-row-err');
-    if (!err) { err = document.createElement('div'); err.className = 'sc-row-err text-[11px] text-red-500 mt-1 text-left'; row.appendChild(err); }
-    err.textContent = msg;
-}
-function _scRefreshCount() {
-    const rowsEl = document.getElementById('sc-rows');
-    const n = rowsEl ? rowsEl.querySelectorAll('.sc-row').length : 0;
-    const cnt = document.getElementById('sc-remaining-count');
-    if (cnt) cnt.textContent = n;
-    if (n === 0 && rowsEl && !rowsEl.querySelector('.sc-empty'))
-        rowsEl.innerHTML = '<div class="sc-empty text-center text-sm text-gray-400 py-8">All unfinished items handled 🎉<br>Click <b>Complete Sprint</b> to finish.</div>';
+    btn.dataset.on = on ? '1' : '';
+    btn.style.background  = on ? '#eef2ff' : 'transparent';
+    btn.style.color       = on ? '#4338ca' : '#94a3b8';
+    btn.style.borderColor = on ? '#c7d2fe' : 'transparent';
+    btn.title = on ? 'Cancel split — move task as-is' : 'Split: log hours done and carry remainder forward';
 }
 
 async function completeSprint(id, name) {
@@ -813,47 +867,91 @@ async function completeSprint(id, name) {
 
     // Only OPEN (not completed) sprints — and never this one — are valid carry destinations.
     const targets = SPRINT_LIST.filter(s => s.id !== id && !s.completed);
-    const destOptions = '<option value="backlog">← Backlog</option>' +
+    const destOptions = '<option value="">— select destination —</option><option value="backlog">← Backlog</option>' +
         targets.map(s => `<option value="${s.id}">${_scEsc(s.name)}${s.active ? ' (active)' : ''}</option>`).join('');
 
     let html, width = '30rem';
     if (info.incomplete > 0) {
-        width = 'min(94vw, 46rem)';
+        width = 'min(96vw, 54rem)';
+        const splitSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="9"/><line x1="6" y1="15" x2="6" y2="21"/><line x1="18" y1="15" x2="18" y2="21"/><line x1="6" y1="15" x2="12" y2="9"/><line x1="18" y1="15" x2="12" y2="9"/></svg>`;
         const rows = (info.tasks || []).map(t => {
             const est = t.estimate || 0, act = t.actual || 0;
-            const rem = (t.remaining != null ? t.remaining : Math.max(0, est - act));
-            const meta = `${_scEsc(t.itemType)}${t.owner ? ' · ' + _scEsc(t.owner) : ''}${est ? ' · est ' + est + 'h' : ''}${act ? ' · done ' + act + 'h' : ''}`;
-            return `<div class="sc-row border border-gray-100 rounded-lg px-3 py-2.5 mb-2" data-task-id="${t.id}" data-est="${est}" data-act="${act}" data-mode="move">
-                <div class="text-sm font-medium text-gray-800 truncate text-left" title="${_scEsc(t.goal)}">${_scEsc(t.goal)}</div>
-                <div class="text-[11px] text-gray-400 text-left mb-2">${meta}</div>
-                <div class="flex items-center justify-end gap-2 flex-wrap">
-                    <button type="button" class="sc-split-btn text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 font-medium transition-colors" onclick="_scToggleSplit(this)">Split</button>
-                    <select class="sc-dest text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white max-w-[150px]">${destOptions}</select>
-                    <button type="button" class="sc-apply-btn text-xs px-4 py-1.5 rounded-lg text-white font-semibold" style="background-color:#16a34a" onmouseover="this.style.backgroundColor='#15803d'" onmouseout="this.style.backgroundColor='#16a34a'" onclick="_scApplyRow(this)" title="Apply just this task now">Apply</button>
+            const rem = +(t.remaining != null ? t.remaining : Math.max(0, est - act)).toFixed(1);
+            const pmap = {critical:{c:'#ef4444',bg:'#fef2f2',l:'Critical'},high:{c:'#f97316',bg:'#fff7ed',l:'High'},medium:{c:'#f59e0b',bg:'#fffbeb',l:'Medium'},low:{c:'#6366f1',bg:'#eef2ff',l:'Low'}};
+            const p = pmap[(t.priority||'').toLowerCase()] || {c:'#cbd5e1',bg:'#f8fafc',l:t.priority||'—'};
+            const chevSvg = `<svg class="sc-chev-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s;flex-shrink:0;margin-top:1px"><path d="M6 9l6 6 6-6"/></svg>`;
+            const ownerHtml  = t.owner  ? `<span style="font-size:11px;color:#94a3b8">${_scEsc(t.owner)}</span>` : '';
+            const clientHtml = t.client ? `<span style="font-size:10px;padding:1px 7px;border-radius:9999px;background:#eff6ff;color:#3b82f6;font-weight:500;white-space:nowrap">${_scEsc(t.client)}</span>` : '';
+            const moduleHtml = t.module ? `<span style="font-size:10px;padding:1px 7px;border-radius:9999px;background:#f5f3ff;color:#7c3aed;font-weight:500;white-space:nowrap">${_scEsc(t.module)}</span>` : '';
+            const metaHtml   = [ownerHtml, clientHtml, moduleHtml].filter(Boolean).join('');
+            const kvPairs = [
+                ['Type', t.itemType||'Task'], ['Priority', p.l],
+                ['Estimate', est>0?est+'h':'—'], ['Actual', act>0?act+'h':'—'], ['Remaining', rem+'h'],
+            ].map(([k,v]) => `<div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em">${k}</span><span style="font-size:12px;font-weight:600;color:#374151">${_scEsc(String(v))}</span></div>`).join('');
+            return `<div class="sc-row" style="display:flex;flex-direction:column;border-bottom:1px solid #f1f5f9" data-task-id="${t.id}" data-est="${est}" data-act="${act}" data-mode="move">
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 2px">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.c};flex-shrink:0;margin-left:2px" title="${p.l}"></span>
+                    <input type="checkbox" class="sc-check" checked style="width:14px;height:14px;cursor:pointer;accent-color:#094f70;flex-shrink:0" onchange="_scUpdateSelectAllState()">
+                    <div style="flex:1;min-width:0;cursor:pointer;user-select:none" onclick="_scToggleDetails(this.closest('.sc-row'))">
+                        <div style="display:flex;align-items:flex-start;gap:6px">
+                            <div style="flex:1;min-width:0">
+                                <div style="font-size:13px;font-weight:600;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_scEsc(t.goal)}</div>
+                                ${metaHtml ? `<div style="display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap">${metaHtml}</div>` : ''}
+                            </div>
+                            <span style="color:#cbd5e1;flex-shrink:0;margin-top:1px">${chevSvg}</span>
+                        </div>
+                    </div>
+                    <select class="sc-dest" style="height:30px;min-width:130px;max-width:170px;font-size:12px;border:1px solid #e2e8f0;border-radius:7px;padding:0 8px;background:#fff;color:#374151;flex-shrink:0;outline:none;cursor:pointer">${destOptions}</select>
+                    <button type="button" class="sc-split-btn" onclick="_scToggleSplit(this)" title="Split task: log hours done, carry remainder" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:#94a3b8;font-size:11px;font-weight:500;cursor:pointer;flex-shrink:0;white-space:nowrap" onmouseover="if(this.dataset.on!=='1'){this.style.background='#eef2ff';this.style.color='#4338ca';this.style.borderColor='#c7d2fe'}" onmouseout="if(this.dataset.on!=='1'){this.style.background='transparent';this.style.color='#94a3b8';this.style.borderColor='transparent'}">${splitSvg} Split</button>
+                    <button type="button" class="sc-apply-btn" onclick="_scApplyTask(this)" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:7px;border:none;background:#094f70;color:#fff;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;white-space:nowrap" onmouseover="this.style.background='#073d57'" onmouseout="this.style.background='#094f70'">Apply</button>
                 </div>
-                <div class="sc-split-fields hidden mt-2 pt-2 border-t border-gray-100 flex items-center gap-4 text-xs text-left flex-wrap">
-                    <label class="text-gray-500 flex items-center gap-1.5">Hours worked <input type="number" min="0" step="0.5" value="0" class="sc-hours w-16 border border-gray-200 rounded px-2 py-1 text-right" oninput="_scHoursChanged(this)"></label>
-                    <label class="text-gray-500 flex items-center gap-1.5">Remaining to carry <input type="number" min="0" step="0.5" value="${rem}" class="sc-remaining w-16 border border-gray-200 rounded px-2 py-1 text-right" oninput="this.dataset.touched='1'"></label>
-                    <span class="text-gray-400">leaves the done hours here, carries the rest</span>
+                <div class="sc-details" style="display:none;flex-direction:row;align-items:flex-start;gap:16px 24px;flex-wrap:wrap;padding:8px 12px 10px 24px;background:#f8fafc;border-top:1px solid #f1f5f9">
+                    ${kvPairs}
+                </div>
+                <div class="sc-split-fields" style="display:none;flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px 10px 24px;background:#fafafe;border-top:1px solid #e0e7ff">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#374151;flex-shrink:0">Hours done <input type="number" min="0" step="0.5" value="0" class="sc-hours" style="width:60px;height:28px;border:1px solid #c7d2fe;border-radius:6px;padding:0 8px;text-align:right;background:#fff;font-size:12px" oninput="_scHoursChanged(this)"></label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#374151;flex-shrink:0">Remaining <input type="number" min="0" step="0.5" value="${rem}" class="sc-remaining" style="width:60px;height:28px;border:1px solid #c7d2fe;border-radius:6px;padding:0 8px;text-align:right;background:#fff;font-size:12px" oninput="this.dataset.touched='1'"></label>
+                    <span style="font-size:11px;color:#818cf8">done slice stays · remainder carries forward</span>
                 </div>
             </div>`;
         }).join('');
 
-        const skippedNote = info.excluded > 0 ? `<br><span class="text-gray-400">${info.excluded} On hold/Rejected item(s) excluded from sprint completion.</span>` : '';
-        html = `<div class="text-left">
-                <p class="text-sm text-gray-600 mb-3">
-                  <b>${info.done}</b> of ${info.total} in-scope item(s) done · <b class="text-amber-600"><span id="sc-remaining-count">${info.incomplete}</span> unfinished</b>.${skippedNote}
-                  Pick where each goes, then hit <b>Apply</b> to do that one now — or set them all and click <b>Complete Sprint</b>. Tap <b>Split</b> first if you want to leave the done hours behind and carry only the remainder.
-                </p>
-                <div class="flex items-center gap-2 mb-2.5 text-xs">
-                    <span class="text-gray-500 font-medium">Send all to:</span>
-                    <select id="sc-all-dest" class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white">${destOptions}</select>
-                    <button type="button" onclick="_scApplyAllDest()" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium transition-colors" title="Set every task's destination to this (does not apply — click each row's green Apply, or Complete Sprint)">Set all</button>
+        const donePct = info.total > 0 ? Math.round(info.done / info.total * 100) : 0;
+        html = `<div style="text-align:left">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px 16px;background:#f8fafc;border-radius:12px;border:1px solid #f1f5f9">
+                <div style="text-align:center;min-width:40px">
+                    <div style="font-size:22px;font-weight:800;color:#16a34a;line-height:1">${info.done}</div>
+                    <div style="font-size:10px;color:#86efac;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Done</div>
                 </div>
-                <div id="sc-rows" class="overflow-y-auto overflow-x-hidden pr-1" style="max-height:56vh">${rows}</div>
-            </div>`;
+                <div style="flex:1">
+                    <div style="height:6px;border-radius:9999px;background:#e2e8f0;overflow:hidden">
+                        <div style="height:100%;border-radius:9999px;background:linear-gradient(90deg,#4ade80,#16a34a);width:${donePct}%;transition:width .4s ease"></div>
+                    </div>
+                    <div style="font-size:10px;color:#cbd5e1;text-align:center;margin-top:4px">${donePct}% complete${info.excluded > 0 ? ` · ${info.excluded} excluded` : ''}</div>
+                </div>
+                <div style="text-align:center;min-width:48px">
+                    <div style="font-size:22px;font-weight:800;color:#f59e0b;line-height:1">${info.incomplete}</div>
+                    <div style="font-size:10px;color:#fcd34d;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Carry</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;padding-bottom:10px;border-bottom:2px solid #f1f5f9">
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0">
+                    <input type="checkbox" id="sc-select-all" checked style="width:14px;height:14px;cursor:pointer;accent-color:#094f70" onchange="_scToggleSelectAll(this.checked)">
+                    <span style="font-size:12px;font-weight:600;color:#374151;user-select:none">All</span>
+                </label>
+                <span style="font-size:11px;color:#94a3b8;flex-shrink:0">→ move to</span>
+                <select id="sc-all-dest" style="flex:1;min-width:8rem;font-size:12px;border:1px solid #e2e8f0;border-radius:7px;padding:5px 8px;background:#fff;color:#374151;outline:none">${destOptions}</select>
+                <button type="button" onclick="_scApplyAllDest()" style="font-size:12px;padding:5px 14px;border-radius:7px;background:#094f70;border:none;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0" onmouseover="this.style.background='#073d57'" onmouseout="this.style.background='#094f70'">Apply</button>
+            </div>
+            <div id="sc-rows" style="overflow-y:auto;overflow-x:hidden;max-height:48vh">${rows}</div>
+        </div>`;
     } else {
-        html = `<p class="text-sm text-gray-600">All ${info.total} in-scope item(s) are complete. 🎉${info.excluded > 0 ? `<br><span class="text-gray-400">${info.excluded} On hold/Rejected item(s) excluded from sprint completion.</span>` : ''}</p>`;
+        html = `<div style="text-align:center;padding:20px 0">
+            <div style="font-size:40px;margin-bottom:12px">🎉</div>
+            <p style="font-size:15px;font-weight:600;color:#0f172a;margin-bottom:4px">All ${info.total} item${info.total !== 1 ? 's' : ''} complete!</p>
+            <p style="font-size:12px;color:#94a3b8">Ready to close this sprint.</p>
+            ${info.excluded > 0 ? `<p style="font-size:11px;color:#cbd5e1;margin-top:6px">${info.excluded} on-hold/rejected excluded.</p>` : ''}
+        </div>`;
     }
 
     const res = await Swal.fire({
@@ -861,23 +959,50 @@ async function completeSprint(id, name) {
         title: `Complete "${_scEsc(name)}"?`,
         html: html,
         width: width,
-        showCancelButton: true,
+        showCancelButton: false,
+        showCloseButton: true,
         confirmButtonText: 'Complete Sprint',
         confirmButtonColor: '#16a34a',
         focusConfirm: false,
-        allowOutsideClick: false,   // stay open on background clicks / notifications
-        allowEscapeKey: false,      // only Complete Sprint or Cancel closes it
-        preConfirm: () => {
+        allowOutsideClick: false,
+        allowEscapeKey: true,
+        preConfirm: async () => {
+            // Block if any remaining row has no destination chosen
+            const remaining = [...document.querySelectorAll('#sc-rows .sc-row')];
+            const unassigned = remaining.filter(row => !row.querySelector('.sc-dest').value);
+            if (unassigned.length > 0) {
+                unassigned.forEach(row => {
+                    const sel = row.querySelector('.sc-dest');
+                    sel.style.borderColor = '#ef4444';
+                    sel.style.boxShadow   = '0 0 0 2px rgba(239,68,68,.25)';
+                    sel.addEventListener('change', () => { sel.style.borderColor = ''; sel.style.boxShadow = ''; }, { once: true });
+                });
+                Swal.showValidationMessage(
+                    `${unassigned.length} task${unassigned.length > 1 ? 's still need' : ' still needs'} a destination — select where to carry it before completing.`
+                );
+                return false;
+            }
+            const confirm2 = await Swal.fire({
+                icon: 'warning',
+                title: 'Complete this sprint?',
+                text: 'Remaining tasks will be moved to their selected destinations. This cannot be undone.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, complete it',
+                confirmButtonColor: '#16a34a',
+                cancelButtonText: 'Go back',
+                focusCancel: true,
+                allowOutsideClick: false
+            });
+            if (!confirm2.isConfirmed) return false;
             const items = [];
-            document.querySelectorAll('#sc-rows .sc-row').forEach(row => {
+            remaining.forEach(row => {
                 const split = row.dataset.mode === 'split';
                 items.push({
-                    taskId: parseInt(row.dataset.taskId),
-                    moveTo: row.querySelector('.sc-dest').value,
-                    hoursSpent: split ? (parseFloat(row.querySelector('.sc-hours').value) || 0) : 0,
-                    // Move-whole: leave remaining null so the server keeps the task's own remaining estimate.
-                    remaining: split ? (parseFloat(row.querySelector('.sc-remaining').value) || 0) : null,
-                    mode: split ? 'split' : 'move'
+                    taskId:     parseInt(row.dataset.taskId),
+                    moveTo:     row.querySelector('.sc-dest').value,
+                    hoursSpent: split ? (parseFloat(row.querySelector('.sc-hours').value)     || 0) : 0,
+                    remaining:  split ? (parseFloat(row.querySelector('.sc-remaining').value) || 0) : null,
+                    mode:       split ? 'split' : 'move'
                 });
             });
             return items;
@@ -898,28 +1023,29 @@ async function completeSprint(id, name) {
         await Swal.fire({ icon: 'success', title: 'Sprint completed',
             text: d.moved > 0 ? `${d.moved} unfinished item(s) moved to ${dest}.${skipped}`
                 : info.excluded > 0 ? `No unfinished items needed carrying forward.${skipped}` : 'All items were complete.',
-            timer: 2600, showConfirmButton: false });
+            timer: 2600, showConfirmButton: false, allowOutsideClick: false });
         location.reload();
     } else {
-        Swal.fire({ icon: 'error', text: d.message || 'Could not complete sprint.' });
+        Swal.fire({ icon: 'error', text: d.message || 'Could not complete sprint.', allowOutsideClick: false });
     }
 }
 
 async function deleteSprint(id, taskCount) {
     if (taskCount > 0) {
-        Swal.fire({ icon: 'warning', title: 'Cannot Delete', text: `This sprint has ${taskCount} task(s). Move or unassign them first.` });
+        Swal.fire({ icon: 'warning', title: 'Cannot Delete', text: `This sprint has ${taskCount} task(s). Move or unassign them first.`, allowOutsideClick: false });
         return;
     }
     const confirm = await Swal.fire({
         icon: 'warning', title: 'Delete Sprint?', text: 'This cannot be undone.',
-        showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#ef4444'
+        showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#ef4444',
+        allowOutsideClick: false
     });
     if (!confirm.isConfirmed) return;
     const r = await fetch('/Sprints/Delete/' + id, { method: 'POST', headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '' } });
     if (r.ok) location.reload();
     else {
         const d = await r.json().catch(() => ({}));
-        Swal.fire({ icon: 'error', title: 'Error', text: d.message || 'Failed to delete.' });
+        Swal.fire({ icon: 'error', title: 'Error', text: d.message || 'Failed to delete.', allowOutsideClick: false });
     }
 }
 
@@ -927,10 +1053,8 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeSprintPanel(); closeCapacity(); }
 });
 
-// ── Capacity Planning ──────────────────────────────────────────────────────────
-const CAP_OWNERS = @Html.Raw(JsonSerializer.Serialize(ownerNames, jsonOpts));
-// Everyone can OPEN capacity planning (read-only); only Team Lead / Team Admin can edit.
-// Mirrors the server: GetCapacity is open, SaveCapacity requires the TeamLead policy.
+// ── Capacity Planning Modal ──────────────────────────────────────────────────────
+const CAP_OWNERS     = @Html.Raw(JsonSerializer.Serialize(ownerNames, jsonOpts));
 const CAP_CAN_MANAGE = @(canManage ? "true" : "false");
 
 let _capSprintId = null;
@@ -941,29 +1065,31 @@ function _capToken() {
 }
 
 function _capEsc(s) {
-    return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function _capAvatarColor(name) {
+    const p = ['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#f97316'];
+    let h = 0;
+    for (let i = 0; i < (name||'').length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+    return p[Math.abs(h) % p.length];
+}
+
+function _capInitials(name) {
+    const p = (name||'').trim().split(/\s+/);
+    return p.length >= 2 ? (p[0][0]+p[p.length-1][0]).toUpperCase() : (name||'?').substring(0,2).toUpperCase();
 }
 
 function openCapacity(sprintId, isCompleted = false) {
     _capSprintId = sprintId;
     _capReadOnly = Boolean(isCompleted);
     _updateCapacityFooter();
-    const modal  = document.getElementById('cap-modal');
+    const modal = document.getElementById('cap-modal');
     modal.style.removeProperty('display');
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
     _loadCapacity();
-}
-
-function _updateCapacityFooter() {
-    const addFooter = document.getElementById('cap-add-footer');
-    const viewFooter = document.getElementById('cap-view-footer');
-    const canEdit = CAP_CAN_MANAGE && !_capReadOnly;
-    if (addFooter) addFooter.style.display = canEdit ? '' : 'none';
-    if (viewFooter) viewFooter.style.display = canEdit ? 'none' : '';
-    if (viewFooter && _capReadOnly) viewFooter.textContent = 'Completed sprint — capacity is view only.';
-    else if (viewFooter) viewFooter.textContent = 'View only — capacity is managed by your Team Lead or Team Admin.';
 }
 
 function closeCapacity() {
@@ -972,9 +1098,26 @@ function closeCapacity() {
     _capSprintId = null;
 }
 
+function _updateCapacityFooter() {
+    const addFooter  = document.getElementById('cap-add-footer');
+    const viewFooter = document.getElementById('cap-view-footer');
+    const canEdit    = CAP_CAN_MANAGE && !_capReadOnly;
+    if (addFooter)  addFooter.style.display  = canEdit ? '' : 'none';
+    if (viewFooter) viewFooter.style.display = canEdit ? 'none' : '';
+    if (viewFooter && _capReadOnly)
+        viewFooter.textContent = 'Completed sprint — capacity is view only.';
+    else if (viewFooter)
+        viewFooter.textContent = 'View only — capacity is managed by your Team Lead or Team Admin.';
+}
+
 async function _loadCapacity() {
     document.getElementById('cap-body').innerHTML =
         '<div class="py-10 text-center text-gray-300 text-sm">Loading…</div>';
+    document.getElementById('cap-totals').innerHTML = '';
+    ['cap-sum-cap','cap-sum-logged','cap-sum-util','cap-sum-tasks'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.textContent = '—';
+    });
+
     const r = await fetch('/Sprints/GetCapacity?sprintId=' + _capSprintId);
     if (!r.ok) {
         document.getElementById('cap-body').innerHTML =
@@ -984,127 +1127,199 @@ async function _loadCapacity() {
     const data = await r.json();
     _capReadOnly = _capReadOnly || Boolean(data.isCompleted);
     _updateCapacityFooter();
-    document.getElementById('cap-title').textContent = 'Capacity — ' + data.sprintName;
-    const dates = [data.startDate, data.endDate].filter(Boolean).join(' → ');
-    document.getElementById('cap-subtitle').textContent = dates;
 
-    // Populate "add member" select (skip owners already shown) — editors only; absent for members.
+    document.getElementById('cap-title').textContent    = 'Capacity — ' + (data.sprintName || '');
+    document.getElementById('cap-subtitle').textContent = [data.startDate, data.endDate].filter(Boolean).join('  →  ');
+
     const present = new Set((data.rows || []).map(r => r.ownerName.toLowerCase()));
     const addSel  = document.getElementById('cap-add-owner');
     if (addSel) {
-        addSel.innerHTML = '<option value="">Add team member…</option>'
-            + CAP_OWNERS
-                .filter(n => n && !present.has(n.toLowerCase()))
-                .map(n => '<option value="' + _capEsc(n) + '">' + _capEsc(n) + '</option>')
-                .join('');
+        addSel.innerHTML = '<option value="">Select team member…</option>'
+            + CAP_OWNERS.filter(n => n && !present.has(n.toLowerCase()))
+                        .map(n => `<option value="${_capEsc(n)}">${_capEsc(n)}</option>`).join('');
     }
 
     _renderCapRows(data.rows || [], data.totalCapacity, data.totalAllocated, data.totalActualHours || 0);
 }
 
 function _renderCapRows(rows, totalCap, totalAlloc, totalActual) {
+    function _fmtH(v) { return v > 0 ? (+v.toFixed(1)+'').replace(/\.0$/,'')+'h' : '—'; }
+
+    const totalTasks  = rows.reduce((s, r) => s + r.taskCount, 0);
+    const totalDone   = rows.reduce((s, r) => s + r.doneCount, 0);
+    const totalPct    = totalTasks > 0 ? Math.round(totalDone / totalTasks * 100) : 0;
+    const totalHrsPct = totalCap   > 0 ? Math.round((totalActual||0) / totalCap * 100) : 0;
+
+    // Summary bar
+    const sumCap   = document.getElementById('cap-sum-cap');
+    const sumLog   = document.getElementById('cap-sum-logged');
+    const sumUtil  = document.getElementById('cap-sum-util');
+    const sumTasks = document.getElementById('cap-sum-tasks');
+    if (sumCap)   sumCap.textContent   = _fmtH(totalCap);
+    if (sumLog)   sumLog.textContent   = _fmtH(totalActual);
+    if (sumUtil) {
+        sumUtil.textContent = totalCap > 0 ? totalHrsPct + '%' : '—';
+        sumUtil.className   = 'text-xl font-bold mt-0.5 '
+            + (totalHrsPct >= 100 ? 'text-red-600' : totalHrsPct >= 80 ? 'text-amber-600' : 'text-purple-600');
+    }
+    if (sumTasks) sumTasks.textContent = totalTasks > 0 ? `${totalDone} / ${totalTasks}` : '—';
+
     const body = document.getElementById('cap-body');
     if (!rows.length) {
-        body.innerHTML =
-            '<div class="py-10 text-center text-gray-400 text-sm">No tasks assigned in this sprint yet.</div>';
+        body.innerHTML = '<div class="py-10 text-center text-gray-400 text-sm">No tasks assigned in this sprint yet.</div>';
         return;
     }
 
-    const totalTasks  = rows.reduce((s, r) => s + r.taskCount,  0);
-    const totalDone   = rows.reduce((s, r) => s + r.doneCount,  0);
-    const totalPct    = totalTasks > 0 ? Math.round(totalDone / totalTasks * 100) : 0;
-    const totalHrsPct = totalCap > 0   ? Math.round((totalActual || 0) / totalCap * 100) : 0;
+    const canEdit = CAP_CAN_MANAGE && !_capReadOnly;
 
-    function _fmtH(val) { return val > 0 ? val.toFixed(1).replace(/\.0$/, '') + 'h' : '—'; }
-
-    const canEditCapacity = CAP_CAN_MANAGE && !_capReadOnly;
     const tableRows = rows.map(row => {
-        const pct    = row.completionPct;
-        const barW   = Math.min(pct, 100);
-        const barCls = pct === 100 ? 'bg-emerald-500'
-                     : pct >= 75   ? 'bg-blue-500'
-                     : pct >= 40   ? 'bg-amber-400'
-                                   : 'bg-gray-300';
-        const pillCls = pct === 100 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : pct >= 75   ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                      : pct >= 40   ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                    : 'bg-gray-100 text-gray-500';
         const hPct     = row.hoursCompletionPct || 0;
-        const hPillCls = hPct >= 100 ? 'text-emerald-600' : hPct >= 75 ? 'text-blue-600' : hPct >= 40 ? 'text-amber-600' : 'text-gray-400';
-        const capVal   = row.capacityHours != null ? row.capacityHours : '';
+        const pct      = row.completionPct      || 0;
+        const capVal   = row.capacityHours != null ? row.capacityHours : null;
         const ownEsc   = _capEsc(row.ownerName);
+        const color    = _capAvatarColor(row.ownerName);
+        const initials = _capInitials(row.ownerName);
+        const remaining = capVal != null ? Math.max(0, capVal - (row.actualHours || 0)) : null;
 
-        return '<tr class="border-b border-gray-50 hover:bg-gray-50/60">'
-            + '<td class="py-2 pr-3 text-sm font-medium text-gray-800">' + ownEsc + '</td>'
-            + '<td class="py-2 pr-3 text-center text-sm text-gray-700">' + row.taskCount + '</td>'
-            + '<td class="py-2 pr-3 text-center text-sm font-medium ' + (row.doneCount > 0 ? 'text-emerald-600' : 'text-gray-300') + '">' + row.doneCount + '</td>'
-            + '<td class="py-2 pr-3 text-center">'
-            +   '<span class="text-xs text-gray-500">' + _fmtH(row.allocatedHours) + '</span>'
-            + '</td>'
-            + '<td class="py-2 pr-3 text-center">'
-            +   '<span class="text-xs font-medium text-blue-600">' + _fmtH(row.actualHours) + '</span>'
-            + '</td>'
-            + '<td class="py-2 pr-3 text-center">'
-            +   (canEditCapacity
-                  ? '<input type="number" min="0" step="0.5" value="' + capVal + '" placeholder="—"'
-                    +     ' data-owner="' + ownEsc + '"'
-                    +     ' class="w-16 text-center text-xs border border-gray-200 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-purple-400 bg-white"'
-                    +     ' onchange="saveCapacityRow(this.dataset.owner, this.value)"'
-                    +     ' onkeydown="if(event.key===\'Enter\')this.blur()"'
-                    +     ' title="Sprint capacity hours — click to edit">'
-                  : '<span class="text-xs font-medium text-gray-600">' + (capVal !== '' ? _fmtH(Number(capVal)) : '—') + '</span>')
-            + '</td>'
-            + '<td class="py-2 pr-4 text-center">'
-            +   '<span class="text-xs font-semibold ' + hPillCls + '">' + (row.capacityHours != null || row.allocatedHours ? hPct + '%' : '—') + '</span>'
-            + '</td>'
-            + '<td class="py-2 min-w-[130px]">'
-            +   '<div class="flex items-center gap-2">'
-            +     '<div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">'
-            +       '<div class="' + barCls + ' h-2 rounded-full transition-all duration-500" style="width:' + barW + '%"></div>'
-            +     '</div>'
-            +     '<span class="text-xs font-semibold px-1.5 py-0.5 rounded-full w-12 text-center shrink-0 ' + pillCls + '">' + pct + '%</span>'
-            +   '</div>'
-            + '</td>'
-            + '</tr>';
+        // Status badge
+        let statusLabel, statusDot;
+        if (capVal == null)        { statusLabel = 'No cap';       statusDot = '#9ca3af'; }
+        else if (hPct >= 100)      { statusLabel = 'Over cap';     statusDot = '#ef4444'; }
+        else if (hPct >= 80)       { statusLabel = 'At risk';      statusDot = '#f59e0b'; }
+        else if (!row.actualHours) { statusLabel = 'Not started';  statusDot = '#d1d5db'; }
+        else                       { statusLabel = 'On track';     statusDot = '#10b981'; }
+
+        // Hours bar
+        const barColor = hPct >= 100 ? '#dc2626' : hPct >= 80 ? '#d97706' : '#7c3aed';
+        const barW     = capVal != null ? Math.min(hPct, 100) : 0;
+
+        // Task done bar
+        const doneBarColor = pct === 100 ? '#059669' : pct >= 60 ? '#2563eb' : '#f97316';
+
+        const capInput = canEdit
+            ? `<input type="number" min="0" step="0.5" value="${capVal??''}" placeholder="—"
+                      data-owner="${ownEsc}"
+                      class="w-16 text-center text-sm border border-gray-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white font-semibold"
+                      onchange="saveCapacityRow(this.dataset.owner,this.value)"
+                      onkeydown="if(event.key==='Enter')this.blur()">`
+            : `<span class="font-semibold text-gray-700">${capVal != null ? _fmtH(capVal) : '—'}</span>`;
+
+        return `<tr class="border-b border-gray-50 hover:bg-purple-50/20 transition-colors">
+            <td class="px-4 py-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+                         style="background:${color}">${initials}</div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-900">${ownEsc}</div>
+                        <div class="flex items-center gap-1 mt-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${statusDot}"></span>
+                            <span class="text-[10px] text-gray-400">${statusLabel}</span>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td class="px-3 py-3 text-center">
+                <span class="text-sm font-semibold text-gray-700">${row.taskCount}</span>
+            </td>
+            <td class="px-3 py-3 text-center">
+                <span class="text-sm font-semibold ${row.doneCount > 0 ? 'text-emerald-600' : 'text-gray-300'}">${row.doneCount}</span>
+            </td>
+            <td class="px-3 py-3 text-center">
+                <span class="text-sm text-gray-600">${_fmtH(row.allocatedHours||0)}</span>
+            </td>
+            <td class="px-3 py-3 text-center">
+                <span class="text-sm font-semibold ${row.actualHours > 0 ? 'text-blue-600' : 'text-gray-300'}">${_fmtH(row.actualHours||0)}</span>
+            </td>
+            <td class="px-3 py-3 text-center">
+                <span class="text-sm ${remaining != null && remaining > 0 ? 'text-amber-600 font-medium' : 'text-gray-400'}">${remaining != null ? _fmtH(remaining) : '—'}</span>
+            </td>
+            <td class="px-3 py-3 text-center">${capInput}</td>
+            <td class="px-4 py-3 min-w-[160px]">
+                <div class="space-y-1.5">
+                    <div>
+                        <div class="flex justify-between text-[10px] text-gray-400 mb-0.5">
+                            <span>Hours</span><span class="font-medium text-gray-600">${hPct}%</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width:${barW}%;background:${barColor}"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] text-gray-400 mb-0.5">
+                            <span>Tasks</span><span class="font-medium text-gray-600">${pct}%</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width:${Math.min(pct,100)}%;background:${doneBarColor}"></div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>`;
     }).join('');
 
-    const totalBarW   = Math.min(totalPct, 100);
-    const totalBarCls = totalPct === 100 ? 'bg-emerald-500' : totalPct >= 75 ? 'bg-blue-500' : totalPct >= 40 ? 'bg-amber-400' : 'bg-gray-300';
-    const hPillClsTotal = totalHrsPct >= 100 ? 'text-emerald-600' : totalHrsPct >= 75 ? 'text-blue-600' : totalHrsPct >= 40 ? 'text-amber-600' : 'text-gray-500';
-    const footer =
-        '<tr class="border-t-2 border-gray-200 bg-gray-50/80">'
-        + '<td class="py-3 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</td>'
-        + '<td class="py-3 pr-3 text-center text-sm font-semibold text-gray-700">' + totalTasks + '</td>'
-        + '<td class="py-3 pr-3 text-center text-sm font-semibold text-emerald-600">' + totalDone + '</td>'
-        + '<td class="py-3 pr-3 text-center text-xs text-gray-500">' + _fmtH(totalAlloc) + '</td>'
-        + '<td class="py-3 pr-3 text-center text-xs font-semibold text-blue-600">' + _fmtH(totalActual || 0) + '</td>'
-        + '<td class="py-3 pr-3 text-center text-xs font-semibold text-gray-700">' + _fmtH(totalCap) + '</td>'
-        + '<td class="py-3 pr-4 text-center text-xs font-bold ' + hPillClsTotal + '">' + (totalCap > 0 || totalAlloc > 0 ? totalHrsPct + '%' : '—') + '</td>'
-        + '<td class="py-3">'
-        +   '<div class="flex items-center gap-2">'
-        +     '<div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">'
-        +       '<div class="' + totalBarCls + ' h-2 rounded-full transition-all duration-500" style="width:' + totalBarW + '%"></div>'
-        +     '</div>'
-        +     '<span class="text-xs font-bold text-gray-700 w-12 text-center shrink-0">' + totalPct + '%</span>'
-        +   '</div>'
-        + '</td>'
-        + '</tr>';
+    // Totals row
+    const totalHrsPctClr = totalHrsPct >= 100 ? 'text-red-600' : totalHrsPct >= 80 ? 'text-amber-600' : 'text-purple-700';
+    const totalBarClr    = totalHrsPct >= 100 ? '#dc2626'  : totalHrsPct >= 80 ? '#d97706' : '#7c3aed';
+    const totalDoneClr   = totalPct === 100 ? '#059669' : totalPct >= 60 ? '#2563eb' : '#f97316';
+    const totalsRow = `<tr class="border-t-2 border-gray-200 bg-gray-50/80">
+        <td class="px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wide">Team total</td>
+        <td class="px-3 py-3 text-center text-sm font-bold text-gray-700">${totalTasks}</td>
+        <td class="px-3 py-3 text-center text-sm font-bold text-emerald-600">${totalDone}</td>
+        <td class="px-3 py-3 text-center text-sm text-gray-500">${_fmtH(totalAlloc)}</td>
+        <td class="px-3 py-3 text-center text-sm font-bold text-blue-600">${_fmtH(totalActual)}</td>
+        <td class="px-3 py-3 text-center text-sm text-gray-500">—</td>
+        <td class="px-3 py-3 text-center text-sm font-bold text-gray-700">${_fmtH(totalCap)}</td>
+        <td class="px-4 py-3 min-w-[160px]">
+            <div class="space-y-1.5">
+                <div>
+                    <div class="flex justify-between text-[10px] mb-0.5">
+                        <span class="text-gray-400">Hours</span>
+                        <span class="font-bold ${totalHrsPctClr}">${totalCap > 0 ? totalHrsPct + '%' : '—'}</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${Math.min(totalHrsPct,100)}%;background:${totalBarClr}"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] mb-0.5">
+                        <span class="text-gray-400">Tasks</span>
+                        <span class="font-bold text-gray-600">${totalPct}%</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${Math.min(totalPct,100)}%;background:${totalDoneClr}"></div>
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>`;
 
-    body.innerHTML =
-        '<table class="w-full text-sm">'
-        + '<thead><tr class="text-left border-b border-gray-100">'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Member</th>'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Tasks</th>'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Done</th>'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Estimate</th>'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Actual</th>'
-        +   '<th class="pb-2.5 pr-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Sprint</th>'
-        +   '<th class="pb-2.5 pr-4 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Hrs %</th>'
-        +   '<th class="pb-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Completion</th>'
-        + '</tr></thead>'
-        + '<tbody>' + tableRows + '</tbody>'
-        + '<tfoot>' + footer + '</tfoot>'
-        + '</table>';
+    const cols = `<colgroup>
+        <col style="width:22%"><col style="width:7%"><col style="width:7%">
+        <col style="width:9%"><col style="width:9%"><col style="width:10%">
+        <col style="width:10%"><col style="width:26%">
+    </colgroup>`;
+
+    body.innerHTML = `<table class="w-full text-sm" style="table-layout:fixed">
+        ${cols}
+        <thead>
+            <tr class="text-left border-b-2 border-gray-100 bg-gray-50/50 sticky top-0 z-10">
+                <th class="px-4 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Member</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Tasks</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Done</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Estimate</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Logged</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Remaining</th>
+                <th class="px-3 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide text-center">Sprint Cap</th>
+                <th class="px-4 py-2.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Progress</th>
+            </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+    </table>`;
+
+    document.getElementById('cap-totals').innerHTML = `<table class="w-full text-sm" style="table-layout:fixed">
+        ${cols}
+        <tbody>${totalsRow}</tbody>
+    </table>`;
 }
 
 async function saveCapacityRow(ownerName, hoursStr) {
@@ -1126,11 +1341,11 @@ async function addCapacityRow() {
     const owner    = ownerSel.value.trim();
     const pts      = parseFloat(ptsFld.value);
     if (!owner) {
-        Swal.fire({ icon: 'warning', text: 'Select a team member.', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+        Swal.fire({ icon:'warning', text:'Select a team member.', toast:true, position:'top-end', timer:2000, showConfirmButton:false });
         return;
     }
     if (isNaN(pts) || pts < 0) {
-        Swal.fire({ icon: 'warning', text: 'Enter a valid capacity in hours.', toast: true, position: 'top-end', timer: 2200, showConfirmButton: false });
+        Swal.fire({ icon:'warning', text:'Enter a valid capacity in hours.', toast:true, position:'top-end', timer:2200, showConfirmButton:false });
         return;
     }
     await fetch('/Sprints/SaveCapacity', {

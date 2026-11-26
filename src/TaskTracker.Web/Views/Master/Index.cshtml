@@ -19,14 +19,11 @@
     <!-- Header -->
     <div class="page-hd">
         <div class="page-hd-left">
-            <h1>Master Files</h1>
             <p>@(activeTab == "columns" ? "Manage Kanban columns, colors, and WIP limits" : "Manage user accounts and roles")</p>
         </div>
         @if (activeTab == "columns")
         {
-            <button onclick="openMcCanvas('new-workstate', {})"
-                    class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                    style="background:#094f70;">
+            <button onclick="openMcCanvas('new-workstate', {})" class="btn-primary">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -35,9 +32,7 @@
         }
         else
         {
-            <button onclick="document.getElementById('newUserModal').classList.remove('hidden')"
-                    class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                    style="background:#094f70;">
+            <button onclick="document.getElementById('newUserModal').classList.remove('hidden')" class="btn-primary">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
@@ -62,7 +57,7 @@
 
     @* ── Users tab ─────────────────────────────────────────────── *@
     <div class="@(activeTab == "columns" ? "hidden" : "")"  id="tab-users">
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-table-wrap">
             <div class="px-5 py-3 border-b border-gray-100 bg-gray-50/50">
                 <p class="text-xs text-gray-500">Users are also task owners. Edit their username, display name, level and avatar color.</p>
             </div>
@@ -142,7 +137,7 @@
 
     @* ── Kanban Columns tab ─────────────────────────────────────── *@
     <div class="@(activeTab != "columns" ? "hidden" : "")" id="tab-columns">
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-table-wrap">
             <div class="px-5 py-3 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                 <p class="text-xs text-gray-500">Drag rows to reorder columns. Set a WIP limit to cap how many tasks can be in a column at once.</p>
                 <span class="text-xs text-gray-400">@workStates.Count column@(workStates.Count == 1 ? "" : "s")</span>
@@ -238,14 +233,13 @@
    ══════════════════════════════════════════════════════════ *@
 <div id="newUserModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
      onclick="if(event.target===this)this.classList.add('hidden')">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+    <div class="app-modal w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="app-modal-hd">
             <div>
-                <h2 class="font-semibold text-gray-900">Create New User</h2>
-                <p class="text-xs text-gray-400 mt-0.5">Account is created active — no approval needed</p>
+                <h3>Create New User</h3>
+                <p class="text-xs" style="color:var(--text-3)">Account is created active — no approval needed</p>
             </div>
-            <button onclick="document.getElementById('newUserModal').classList.add('hidden')"
-                    class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+            <button onclick="document.getElementById('newUserModal').classList.add('hidden')" class="app-modal-close">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -255,31 +249,31 @@
             @Html.AntiForgeryToken()
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Full Name <span class="text-red-500">*</span></label>
+                    <label class="form-label">Full Name <span class="text-red-500">*</span></label>
                     <input type="text" name="displayName" required placeholder="e.g. Kaviya S."
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                           class="form-input"/>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Username <span class="text-red-500">*</span></label>
+                    <label class="form-label">Username <span class="text-red-500">*</span></label>
                     <input type="text" name="username" required placeholder="e.g. kaviyas"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                           class="form-input"/>
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1.5">Email <span class="text-gray-400 font-normal">(optional)</span></label>
+                <label class="form-label">Email <span class="text-gray-400 font-normal">(optional)</span></label>
                 <input type="email" name="userEmail" placeholder="user@example.com"
-                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                       class="form-input"/>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Password <span class="text-red-500">*</span></label>
+                    <label class="form-label">Password <span class="text-red-500">*</span></label>
                     <input type="password" name="password" required placeholder="Min. 8 characters"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70]"/>
+                           class="form-input"/>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">System Role</label>
+                    <label class="form-label">System Role</label>
                     <select name="systemRole"
-                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70] bg-white">
+                            class="form-input">
                         <option value="Member">Member</option>
                         <option value="Admin">SysAdmin</option>
                     </select>
@@ -289,9 +283,9 @@
                 <p class="text-xs font-medium text-gray-700 mb-3">Assign to Team <span class="text-gray-400 font-normal">(optional)</span></p>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs text-gray-500 mb-1.5">Team</label>
+                        <label class="form-label">Team</label>
                         <select name="teamId" id="nu-team"
-                                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70] bg-white"
+                                class="form-input"
                                 onchange="document.getElementById('nu-teamrole').disabled = !this.value">
                             <option value="">— No team —</option>
                             @foreach (var t in activeTeams)
@@ -301,9 +295,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs text-gray-500 mb-1.5">Team Role</label>
+                        <label class="form-label">Team Role</label>
                         <select name="teamRole" id="nu-teamrole" disabled
-                                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#094f70] bg-white disabled:opacity-40">
+                                class="form-input disabled:opacity-40">
                             <option value="Member">Member</option>
                             <option value="TeamLead">Team Lead</option>
                             <option value="TeamAdmin">Team Admin</option>
@@ -312,7 +306,7 @@
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-2">Avatar Color</label>
+                <label class="form-label">Avatar Color</label>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var clr in palette)
                     {
@@ -325,14 +319,8 @@
             </div>
             <div class="flex gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('newUserModal').classList.add('hidden')"
-                        class="flex-1 py-2.5 rounded-lg text-sm font-medium border border-gray-200 text-gray-600 hover:bg-gray-50">
-                    Cancel
-                </button>
-                <button type="submit"
-                        class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white"
-                        style="background:#094f70;">
-                    Create User
-                </button>
+                        class="btn btn-sm btn-ghost flex-1 justify-center">Cancel</button>
+                <button type="submit" class="btn btn-sm btn-primary flex-1 justify-center">Create User</button>
             </div>
         </form>
     </div>
@@ -358,8 +346,7 @@ document.addEventListener('keydown', e => {
    OFF-CANVAS BACKDROP
    ══════════════════════════════════════════════════════════ *@
 <div id="mc-backdrop"
-     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"
-     onclick="closeMcCanvas()"></div>
+     class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
 @* ══════════════════════════════════════════════════════════
    OFF-CANVAS PANEL
@@ -368,12 +355,12 @@ document.addEventListener('keydown', e => {
      class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl z-50 translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
 
     <!-- Header -->
-    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+    <div class="app-canvas-hd">
         <div>
-            <h2 id="mc-title" class="text-lg font-semibold text-gray-900">Edit User</h2>
-            <p id="mc-subtitle" class="text-xs text-gray-400 mt-0.5 hidden"></p>
+            <h3 id="mc-title">Edit User</h3>
+            <p id="mc-subtitle" class="text-xs hidden" style="color:var(--text-3)"></p>
         </div>
-        <button onclick="closeMcCanvas()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+        <button onclick="closeMcCanvas()" class="app-modal-close">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -387,22 +374,22 @@ document.addEventListener('keydown', e => {
 
         @* ── Name (workstates) ── *@
         <div id="mc-field-name" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Column Name <span class="text-red-500">*</span></label>
+            <label class="form-label">Column Name <span class="text-red-500">*</span></label>
             <input type="text" name="name" id="mc-name" placeholder="e.g. In Review"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                   class="form-input" />
         </div>
 
         @* ── WIP Limit (workstates) ── *@
         <div id="mc-field-wipLimit" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">WIP Limit <span class="text-gray-400 font-normal">(optional)</span></label>
+            <label class="form-label">WIP Limit <span class="text-gray-400 font-normal">(optional)</span></label>
             <input type="number" name="wipLimit" id="mc-wipLimit" min="1" max="999" placeholder="Leave blank for no limit"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                   class="form-input" />
             <p class="text-xs text-gray-400 mt-1">When a column reaches this count the header turns amber/red.</p>
         </div>
 
         @* ── Item Types (workstates) ── *@
         <div id="mc-field-itemTypes" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Applies to item types</label>
+            <label class="form-label">Applies to item types</label>
             <div class="flex flex-wrap gap-2 p-3 border border-gray-200 rounded-lg bg-gray-50">
                 @foreach (var it in new[] { "Epic", "Feature", "Story", "Task", "Bug" })
                 {
@@ -418,23 +405,23 @@ document.addEventListener('keydown', e => {
 
         @* ── Username (users) ── *@
         <div id="mc-field-username" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Username</label>
+            <label class="form-label">Username</label>
             <input type="text" name="username" id="mc-username"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                   class="form-input" />
         </div>
 
         @* ── Display Name (users) ── *@
         <div id="mc-field-displayName" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Display Name</label>
+            <label class="form-label">Display Name</label>
             <input type="text" name="displayName" id="mc-displayName"
-                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                   class="form-input" />
         </div>
 
         @* ── Role (users) ── *@
         <div id="mc-field-role" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Level</label>
+            <label class="form-label">Level</label>
             <select name="role" id="mc-role"
-                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    class="form-input">
                 <option value="Member">Member</option>
                 <option value="Admin">Admin</option>
             </select>
@@ -442,7 +429,7 @@ document.addEventListener('keydown', e => {
 
         @* ── Color picker (all) ── *@
         <div id="mc-field-color">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">Color</label>
+            <label class="form-label">Color</label>
             <div class="flex flex-wrap gap-2.5 p-3 border border-gray-200 rounded-lg bg-gray-50">
                 @foreach (var clr in palette)
                 {
@@ -456,7 +443,7 @@ document.addEventListener('keydown', e => {
 
         @* ── Avatar preview (users) ── *@
         <div id="mc-field-avatar" class="hidden">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Preview</label>
+            <label class="form-label">Preview</label>
             <div class="flex items-center gap-3">
                 <div id="mc-avatar"
                      class="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-bold shadow"
@@ -470,15 +457,9 @@ document.addEventListener('keydown', e => {
     </form>
 
     <!-- Footer -->
-    <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
-        <button type="button" onclick="closeMcCanvas()"
-                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-            Cancel
-        </button>
-        <button type="button" id="mc-save-btn" onclick="submitMcCanvas()"
-                class="px-5 py-2 text-sm btn-primary rounded-lg">
-            Save
-        </button>
+    <div class="app-canvas-ft">
+        <button type="button" onclick="closeMcCanvas()" class="btn btn-sm btn-ghost">Cancel</button>
+        <button type="button" id="mc-save-btn" onclick="submitMcCanvas()" class="btn btn-sm btn-primary">Save</button>
     </div>
 </div>
 

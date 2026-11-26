@@ -7,84 +7,100 @@
 }
 
 <style>
-    /* ── Slack-style light theme (custom colours + dynamic markup styled via real CSS) ── */
-    .sk-shell   { background:#ffffff; }
-    .sk-head    { border-bottom:1px solid #e8e8e8; }
-    .sk-muted   { color:#616061; }
-    .sk-faint   { color:#9a9a9a; }
-    .sk-title   { color:#1d1c1d; }
-    .sk-txt     { color:#1d1c1d; }
+    /* ── Telegram/iMessage-inspired chat ── */
+    .sk-shell   { background:#edf2f7; }
+    .sk-head    { background:#fff; border-bottom:1px solid #e4e9ee; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .sk-muted   { color:#607080; }
+    .sk-faint   { color:#97aab5; }
+    .sk-title   { color:#1a2530; }
+    .sk-txt     { color:#1a2530; }
     .sk-accent  { color:#094f70; }
 
-    .sk-row       { transition:background .06s; }
-    .sk-row:hover { background:#f8f8f8; }
-    .sk-row:hover .sk-ts-hover { opacity:1; }
-    .sk-row:hover .sk-actions  { opacity:1; }
+    /* Chat messages area */
+    #chat-messages { background:#edf2f7; }
+
+    /* Message rows — no full-width hover, let bubble show actions */
+    .sk-row       { }
+    .sk-row:hover .sk-actions { opacity:1; }
     .sk-ts-hover  { opacity:0; }
-    .sk-name      { font-weight:800; }
-    .sk-link      { color:#1264a3; text-decoration:none; }
+    .sk-name      { font-weight:700; }
+    .sk-link      { color:#094f70; text-decoration:none; }
     .sk-link:hover{ text-decoration:underline; }
-    .sk-mention   { background:rgba(18,100,163,.12); color:#0b4f82; border-radius:3px; padding:0 2px; font-weight:600; }
-    .sk-edited    { color:#9a9a9a; font-size:11px; }
+    .sk-out .sk-link { color:rgba(255,255,255,.85); }
+    .sk-mention   { background:rgba(9,79,112,.13); color:#094f70; border-radius:4px; padding:1px 4px; font-weight:600; }
+    .sk-out .sk-mention { background:rgba(255,255,255,.25); color:#fff; }
+    .sk-edited    { color:#97aab5; font-size:11px; }
+    .sk-out .sk-edited { color:rgba(255,255,255,.55); }
 
-    /* left/right message bubbles (sent = right, received = left) */
-    .sk-bubble  { display:inline-block; max-width:min(72%,560px); padding:6px 11px 5px; position:relative; }
-    .sk-in      { background:#ffffff; border:1px solid #e6e8ea; box-shadow:0 1px 1px rgba(0,0,0,.04); border-radius:14px 14px 14px 4px; }
-    .sk-out     { background:#e3eef6; border:1px solid #cfe0ec; border-radius:14px 14px 4px 14px; }
-    .sk-grouped { border-radius:14px !important; }
-    .sk-bname   { font-size:13px; font-weight:700; margin-bottom:1px; }
-    .sk-bmeta   { font-size:10px; color:#8a9096; text-align:right; margin-top:2px; user-select:none; }
+    /* Bubbles */
+    .sk-bubble  { display:inline-block; max-width:min(70%,520px); padding:8px 12px 6px; position:relative; word-break:break-word; }
+    .sk-in      { background:#fff; border-radius:4px 18px 18px 18px; box-shadow:0 1px 3px rgba(0,0,0,.1); color:#1a2530; }
+    .sk-out     { background:#094f70; border-radius:18px 4px 18px 18px; color:#fff; }
+    .sk-grouped { border-radius:18px !important; }
+    .sk-bname   { font-size:12px; font-weight:700; margin-bottom:3px; }
+    .sk-bmeta   { font-size:10px; text-align:right; margin-top:3px; user-select:none; }
+    .sk-in  .sk-bmeta { color:#97aab5; }
+    .sk-out .sk-bmeta { color:rgba(255,255,255,.6); }
+    .sk-out .sk-txt   { color:#fff; }
 
-    .sk-day-line  { border-top:1px solid #e8e8e8; }
-    .sk-day-chip  { color:#616061; background:#fff; border:1px solid #e8e8e8; font-size:12px; font-weight:700; padding:2px 12px; border-radius:14px; }
+    /* Date chip — centered, no side lines */
+    .sk-day-line  { display:none; }
+    .sk-day-chip  { background:rgba(0,0,0,.08); color:#4a5a68; border:none; font-size:12px; font-weight:600; padding:4px 14px; border-radius:12px; }
 
-    .sk-react-chip { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius:12px; background:#f1f2f3; border:1px solid #e0e0e0; color:#3a3a3a; font-size:13px; line-height:20px; }
-    .sk-react-chip:hover { border-color:#b9bbbe; }
-    .sk-react-mine { background:#e3eef6; border-color:#094f70; color:#094f70; }
+    /* Reactions */
+    .sk-react-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:12px; background:rgba(255,255,255,.92); border:1px solid rgba(0,0,0,.08); color:#3a3a3a; font-size:13px; line-height:20px; }
+    .sk-react-chip:hover { border-color:#b0bbc4; }
+    .sk-react-mine { background:#deedf5; border-color:#094f70; color:#094f70; }
 
-    .sk-event-card { background:#f8fafc; border:1px solid #e8e8e8; border-left:3px solid #094f70; border-radius:6px; padding:8px 12px; }
-    .sk-event-body { color:#1d1c1d; font-size:14px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
-    .sk-event-meta { color:#616061; font-size:12px; margin-top:5px; }
+    /* System / activity events — full-width info card */
+    .sk-event-card { width:100%; }
+    .sk-event-body { background:rgba(0,0,0,.06); color:#3d4f5c; font-size:13.5px; line-height:1.7; padding:10px 18px; border-radius:12px; white-space:pre-wrap; word-break:break-word; width:100%; display:block; }
+    .sk-event-body .sk-link { font-weight:600; }
+    .sk-event-meta { display:none; }
 
-    .sk-edit-box  { background:#fff; color:#1d1c1d; border:1px solid #c9c9c9; outline:none; resize:vertical; min-height:40px; border-radius:6px; }
+    /* Edit box */
+    .sk-edit-box  { background:#fff; color:#1a2530; border:1px solid #c9d0d8; outline:none; resize:vertical; min-height:40px; border-radius:8px; }
 
-    .sk-actions   { opacity:0; background:#fff; border:1px solid #e0e0e0; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); transition:opacity .12s; }
-    .sk-actbtn    { padding:5px 7px; color:#616061; }
-    .sk-actbtn:hover     { background:#f1f2f3; color:#1d1c1d; }
+    /* Actions toolbar */
+    .sk-actions   { opacity:0; background:#fff; border:1px solid #e0e8ee; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.12); transition:opacity .15s; }
+    .sk-actbtn    { padding:5px 7px; color:#607080; }
+    .sk-actbtn:hover     { background:#f1f4f7; color:#1a2530; }
     .sk-actbtn-del:hover { color:#e01e5a; }
 
-    .sk-composer  { border:1px solid #b9bbbe; border-radius:10px; transition:border-color .15s, box-shadow .15s; }
-    .sk-composer:focus-within { border-color:#094f70; box-shadow:0 0 0 1px #094f70; }
-    .sk-input     { color:#1d1c1d; }
-    .sk-input::placeholder { color:#9a9a9a; }
-    .sk-iconbtn   { color:#616061; }
-    .sk-iconbtn:hover { color:#1d1c1d; background:#f1f2f3; }
-    .sk-send      { background:#094f70; color:#fff; transition:background .15s, transform .1s; }
-    .sk-send:hover{ background:#0b6088; }
-    .sk-send:active { transform:scale(.94); }
-    .sk-send:disabled { opacity:.45; cursor:default; }
+    /* Composer — WhatsApp/Telegram pill style */
+    .sk-composer  { background:#fff; border:none; border-radius:20px; box-shadow:0 1px 5px rgba(0,0,0,.14); transition:box-shadow .15s; overflow:hidden; }
+    .sk-composer:focus-within { box-shadow:0 1px 10px rgba(9,79,112,.22); }
+    .sk-input     { color:#1a2530; }
+    .sk-input::placeholder { color:#97aab5; }
+    .sk-iconbtn   { color:#607080; }
+    .sk-iconbtn:hover { color:#1a2530; background:#f1f4f7; }
+    .sk-send      { background:#094f70; color:#fff; transition:background .15s, transform .1s; border-radius:50% !important; width:34px; height:34px; display:flex; align-items:center; justify-content:center; padding:0 !important; flex-shrink:0; }
+    .sk-send:hover{ background:#0b6a96; }
+    .sk-send:active { transform:scale(.9); }
+    .sk-send:disabled { opacity:.4; cursor:default; }
 
-    .sk-jump      { background:#fff; color:#094f70; border:1px solid #d0d3d6; box-shadow:0 3px 10px rgba(0,0,0,.14); }
-    .sk-jump:hover{ background:#f4f6f8; }
+    /* Jump button — round */
+    .sk-jump      { background:#fff; color:#094f70; border:none; box-shadow:0 3px 14px rgba(0,0,0,.18); border-radius:50%; width:42px; height:42px; display:flex; align-items:center; justify-content:center; }
+    .sk-jump:hover{ background:#f0f5f8; }
 
-    .sk-pop       { position:fixed; z-index:9999; background:#fff; border:1px solid #e0e0e0; border-radius:10px; padding:6px; box-shadow:0 6px 22px rgba(0,0,0,.18); display:flex; gap:2px; flex-wrap:wrap; max-width:250px; }
-    .sk-pop-em    { font-size:20px; padding:4px 6px; border-radius:8px; }
-    .sk-pop-em:hover { background:#f1f2f3; }
+    .sk-pop       { position:fixed; z-index:9999; background:#fff; border:1px solid #e0e8ee; border-radius:14px; padding:8px; box-shadow:0 8px 28px rgba(0,0,0,.18); display:flex; gap:2px; flex-wrap:wrap; max-width:250px; }
+    .sk-pop-em    { font-size:20px; padding:5px 7px; border-radius:8px; }
+    .sk-pop-em:hover { background:#f1f4f7; }
 
-    .sk-mpop { background:#fff; border:1px solid #e0e0e0; border-radius:10px; box-shadow:0 6px 22px rgba(0,0,0,.18); overflow:hidden; max-height:236px; overflow-y:auto; width:260px; }
-    .sk-mrow { display:flex; align-items:center; gap:8px; padding:7px 10px; cursor:pointer; color:#1d1c1d; }
+    .sk-mpop { background:#fff; border:1px solid #e0e8ee; border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.16); overflow:hidden; max-height:240px; overflow-y:auto; width:260px; }
+    .sk-mrow { display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer; color:#1a2530; }
     .sk-mrow:hover, .sk-mrow.active { background:#f1f4f7; }
 
-    .sk-typing-dots { display:inline-flex; gap:2px; vertical-align:middle; margin-right:5px; }
-    .sk-typing-dots span { width:4px; height:4px; border-radius:50%; background:#616061; display:inline-block; animation:skblink 1.2s infinite; }
+    .sk-typing-dots { display:inline-flex; gap:3px; vertical-align:middle; margin-right:5px; }
+    .sk-typing-dots span { width:5px; height:5px; border-radius:50%; background:#607080; display:inline-block; animation:skblink 1.2s infinite; }
     .sk-typing-dots span:nth-child(2){ animation-delay:.2s; }
     .sk-typing-dots span:nth-child(3){ animation-delay:.4s; }
     @@keyframes skblink { 0%,60%,100%{opacity:.3} 30%{opacity:1} }
     @@keyframes skPop { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
     .sk-pop-in { animation:skPop .2s ease-out; }
 
-    .sk-scroll::-webkit-scrollbar       { width:10px; }
-    .sk-scroll::-webkit-scrollbar-thumb { background:#c9ccd0; border-radius:5px; border:2px solid #fff; }
+    .sk-scroll::-webkit-scrollbar       { width:6px; }
+    .sk-scroll::-webkit-scrollbar-thumb { background:#c0cdd8; border-radius:3px; }
     .sk-scroll::-webkit-scrollbar-track { background:transparent; }
 </style>
 
@@ -222,6 +238,7 @@ let   _chatOldestId = null;
 let   _chatPending   = [];
 const _chatSeen      = new Set();
 let   _chatLastKey   = null;
+let   _chatLastDate  = null;
 const _chatMembers   = new Map();
 const _chatReactState= new Map();
 let   _chatMemberNames = [];
@@ -236,15 +253,23 @@ function _esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/<
 function _reEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
 function _fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
 function _fmtTime(iso){ const d=new Date(iso); return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
-function _fmtDay(iso){ const d=new Date(iso); return d.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}); }
+function _fmtDay(iso){
+    const d=new Date(iso); const now=new Date();
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const msgDay=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    const diff=Math.round((today-msgDay)/(86400000));
+    if(diff===0) return 'Today';
+    if(diff===1) return 'Yesterday';
+    if(diff<7)   return d.toLocaleDateString([],{weekday:'long'});
+    return d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()!==now.getFullYear()?'numeric':undefined});
+}
 function _initials(name){ return (name||'?').split(/\s+/).map(w=>w[0]||'').join('').substring(0,2).toUpperCase(); }
 function _nearBottom(el){ return el.scrollHeight - el.scrollTop - el.clientHeight < 120; }
 function _muteKey(){ return 'chatMuted_' + ((typeof _chatTeamId!=='undefined')?_chatTeamId:''); }
 
-function _avatarInner(m, sq){
-    const cls = 'w-9 h-9 ' + (sq ? 'rounded-md' : 'rounded-md') + ' object-cover';
-    if (m.avatarImage) return `<img src="${_esc(m.avatarImage)}" class="${cls}" alt="">`;
-    return `<div class="w-9 h-9 rounded-md flex items-center justify-center text-white text-xs font-semibold" style="background:${_esc(m.avatarColor||'#094f70')}">${_esc(_initials(m.senderName))}</div>`;
+function _avatarInner(m){
+    if (m.avatarImage) return `<img src="${_esc(m.avatarImage)}" class="w-9 h-9 rounded-full object-cover" alt="">`;
+    return `<div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background:${_esc(m.avatarColor||'#094f70')}">${_esc(_initials(m.senderName))}</div>`;
 }
 
 // Escape, then linkify URLs + #task-refs, then highlight @@mentions.
@@ -336,30 +361,30 @@ function _bodyInner(m){
     return `${body}${atts}<div class="chat-reactions flex flex-wrap gap-1 mt-1.5" data-id="${m.id}"></div>`;
 }
 function _eventHtml(m){
-    const meta=m.meta||{}; const ico=meta.icon?`<span class="text-[18px]">${_esc(meta.icon)}</span>`:'';
+    const meta=m.meta||{}; const ico=meta.icon?`${_esc(meta.icon)} `:'';
     const link=meta.url?` · <a href="${_esc(meta.url)}" class="sk-link font-medium">${_esc(meta.link||'Open')} →</a>`:'';
-    return `<div class="sk-row chat-msg flex gap-3 px-5 py-1" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}" data-evtype="${_esc(meta.type||'')}">
-        <div class="w-9 shrink-0 flex justify-center pt-1">${ico}</div>
-        <div class="flex-1 min-w-0"><div class="sk-event-card">
-            <div class="sk-event-body">${_renderBody(m.body||'')}</div>
-            <div class="sk-event-meta">${_esc(m.senderName)} · ${_fmtTime(m.createdAt)}${link}</div>
-        </div></div></div>`;
+    return `<div class="chat-msg sk-event-card my-1.5 px-4" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}" data-evtype="${_esc(meta.type||'')}">
+        <div class="sk-event-body">${ico}${_renderBody(m.body||'')}${link}</div>
+    </div>`;
 }
 function _msgHtml(m, grouped){
-    if(m.kind==='event') return _eventHtml(m);   // activity posts stay full-width, not left/right
+    if(m.kind==='event') return _eventHtml(m);
     const mine = m.senderName === _chatMe;
-    const name = (!mine && !grouped) ? `<div class="sk-bname" style="color:${_esc(m.avatarColor||'#1d1c1d')}">${_esc(m.senderName)}</div>` : '';
+    const name = (!mine && !grouped) ? `<div class="sk-bname" style="color:${_esc(m.avatarColor||'#094f70')}">${_esc(m.senderName)}</div>` : '';
     const meta = m.deleted ? '' : `<div class="sk-bmeta">${_fmtTime(m.createdAt)}</div>`;
     const bubble = `<div class="sk-bubble ${mine?'sk-out':'sk-in'}${grouped?' sk-grouped':''}" data-mid="${m.id}">${name}${_bodyInner(m)}${meta}</div>`;
     if(mine)
-        return `<div class="sk-row chat-msg group flex items-end justify-end gap-2 px-5 ${grouped?'py-0.5':'py-1 mt-1'}" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}">
-            ${_actionsBar(m)}${bubble}</div>`;
-    return `<div class="sk-row chat-msg group flex items-end gap-2 px-5 ${grouped?'py-0.5':'py-1 mt-1'}" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}">
-        ${grouped ? '<div class="w-9 shrink-0"></div>' : `<div class="shrink-0">${_avatarInner(m, true)}</div>`}
-        ${bubble}${_actionsBar(m)}</div>`;
+        return `<div class="sk-row chat-msg flex items-end justify-end gap-2 px-4 ${grouped?'pt-0.5':'pt-1'}" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}">
+            ${_actionsBar(m)}${bubble}
+            <div class="w-9 shrink-0"></div>
+        </div>`;
+    return `<div class="sk-row chat-msg flex items-end gap-2 px-4 ${grouped?'pt-0.5':'pt-1'}" data-id="${m.id}" data-user="${_esc(m.senderName)}" data-ts="${_esc(m.createdAt)}">
+        ${grouped ? '<div class="w-9 shrink-0"></div>' : `<div class="shrink-0">${_avatarInner(m)}</div>`}
+        ${bubble}${_actionsBar(m)}
+    </div>`;
 }
 function _dayDivider(iso){
-    return `<div class="flex items-center gap-3 my-3 px-5"><div class="flex-1 sk-day-line"></div><span class="sk-day-chip">${_esc(_fmtDay(iso))}</span><div class="flex-1 sk-day-line"></div></div>`;
+    return `<div class="flex justify-center my-3 px-5"><span class="sk-day-chip">${_esc(_fmtDay(iso))}</span></div>`;
 }
 
 // ── Members ──────────────────────────────────────────────────────────────────
@@ -372,7 +397,7 @@ function _chatRenderMembers(){
     const box=document.getElementById('chat-members'); if(!box) return;
     box.innerHTML=roster.slice().sort((a,b)=>a.localeCompare(b)).map(name=>{
         const p=_chatMembers.get(name);
-        const av=p&&p.image?`<img src="${_esc(p.image)}" class="w-8 h-8 rounded-md object-cover" alt="">`:`<div class="w-8 h-8 rounded-md flex items-center justify-center text-white text-[11px] font-semibold" style="background:${_esc((p&&p.color)||'#094f70')}">${_esc(_initials(name))}</div>`;
+        const av=p&&p.image?`<img src="${_esc(p.image)}" class="w-8 h-8 rounded-full object-cover" alt="">`:`<div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-semibold" style="background:${_esc((p&&p.color)||'#094f70')}">${_esc(_initials(name))}</div>`;
         const me=name===_chatMe?' <span class="sk-faint text-[12px]">(you)</span>':'';
         return `<div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md hover:bg-gray-50 cursor-default"><div class="relative shrink-0">${av}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white" style="background:#2bac76"></span></div><span class="text-[15px] truncate sk-txt">${_esc(name)}${me}</span></div>`;
     }).join('');
@@ -452,16 +477,16 @@ function _appendMessage(m, scroll, animate){
     document.getElementById('chat-empty').classList.add('hidden'); document.getElementById('chat-welcome').classList.add('hidden');
     _chatTrackMember(m); _chatSeedReactions(m); _chatTypers.delete(m.senderName); _chatRenderTyping();
     const isEvent=m.kind==='event';
-    const prevKey=_chatLastKey;
-    const dayNew=!prevKey||(new Date(prevKey.ts).toDateString()!==new Date(m.createdAt).toDateString());
-    const grouped=!isEvent && !dayNew && prevKey && prevKey.user===m.senderName && (new Date(m.createdAt)-new Date(prevKey.ts))<5*60*1000;
-    if(dayNew) list.insertAdjacentHTML('beforeend', _dayDivider(m.createdAt));
+    const msgDateStr=new Date(m.createdAt).toDateString();
+    const dayNew=_chatLastDate!==msgDateStr;
+    const grouped=!isEvent && !dayNew && _chatLastKey && _chatLastKey.user===m.senderName && (new Date(m.createdAt)-new Date(_chatLastKey.ts))<5*60*1000;
+    if(dayNew){ list.insertAdjacentHTML('beforeend', _dayDivider(m.createdAt)); _chatLastDate=msgDateStr; }
     list.insertAdjacentHTML('beforeend', _msgHtml(m, grouped));
     const el=list.lastElementChild;
     if(animate) el?.classList.add('sk-pop-in');
     if(isEvent && _chatMuted[(m.meta&&m.meta.type)]) el.style.display='none';
     _chatRenderReactions(m.id);
-    _chatLastKey=isEvent?null:{ user:m.senderName, ts:m.createdAt };
+    if(!isEvent) _chatLastKey={ user:m.senderName, ts:m.createdAt };
     if(scroll){ if(animate) list.scrollTo({top:list.scrollHeight,behavior:'smooth'}); else list.scrollTop=list.scrollHeight; }
     else if(animate && el.style.display!=='none'){ _chatNewCount++; _chatShowJump(); }
 }
@@ -489,15 +514,16 @@ async function _chatLoadOlder(){
     const list=document.getElementById('chat-messages'); const prevH=list.scrollHeight;
     const r=await fetch('/Chat/Messages?before='+_chatOldestId); const msgs=await r.json();
     if(!msgs.length){ document.getElementById('chat-loadolder').classList.add('hidden'); return; }
-    const anchor=document.getElementById('chat-loadolder'); let prev=null; const frag=document.createElement('div'); const seeded=[];
+    const anchor=document.getElementById('chat-loadolder'); let prev=null; let prevDate=null; const frag=document.createElement('div'); const seeded=[];
     msgs.forEach(m=>{
         if(_chatSeen.has(m.id)) return; _chatSeen.add(m.id); _chatTrackMember(m); _chatSeedReactions(m); seeded.push(m.id);
         const isEvent=m.kind==='event';
-        const dayNew=!prev||(new Date(prev.ts).toDateString()!==new Date(m.createdAt).toDateString());
+        const msgDateStr=new Date(m.createdAt).toDateString();
+        const dayNew=prevDate!==msgDateStr;
         const grouped=!isEvent && !dayNew && prev && prev.user===m.senderName && (new Date(m.createdAt)-new Date(prev.ts))<5*60*1000;
-        if(dayNew) frag.insertAdjacentHTML('beforeend', _dayDivider(m.createdAt));
+        if(dayNew){ frag.insertAdjacentHTML('beforeend', _dayDivider(m.createdAt)); prevDate=msgDateStr; }
         frag.insertAdjacentHTML('beforeend', _msgHtml(m, grouped));
-        prev=isEvent?null:{ user:m.senderName, ts:m.createdAt };
+        if(!isEvent) prev={ user:m.senderName, ts:m.createdAt };
     });
     anchor.after(...frag.childNodes);
     seeded.forEach(id=>_chatRenderReactions(id)); _applyMuteVisibility();
@@ -556,7 +582,7 @@ function _chatMentionScan(){
 }
 function _chatMentionRender(){
     const pop=document.getElementById('chat-mention-pop');
-    pop.innerHTML=_chatMention.matches.map((n,i)=>`<div class="sk-mrow ${i===_chatMention.index?'active':''}" data-mention="${i}"><div class="w-6 h-6 rounded-md flex items-center justify-center text-white text-[10px] font-semibold shrink-0" style="background:#094f70">${_esc(_initials(n))}</div><span class="truncate text-[14px]">${_esc(n)}</span></div>`).join('');
+    pop.innerHTML=_chatMention.matches.map((n,i)=>`<div class="sk-mrow ${i===_chatMention.index?'active':''}" data-mention="${i}"><div class="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-semibold shrink-0" style="background:#094f70">${_esc(_initials(n))}</div><span class="truncate text-[14px]">${_esc(n)}</span></div>`).join('');
     pop.classList.remove('hidden');
 }
 function _chatMentionClose(){ _chatMention.open=false; document.getElementById('chat-mention-pop')?.classList.add('hidden'); }

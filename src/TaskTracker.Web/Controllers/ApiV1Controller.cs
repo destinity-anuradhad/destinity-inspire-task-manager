@@ -26,7 +26,7 @@ namespace TaskTracker.Controllers;
 [IgnoreAntiforgeryToken]   // replaces the app-wide auto-validation with the conditional filter below
 [ApiAntiforgery]           // enforces antiforgery for cookie callers only; API-key callers are exempt
 [ApiIdempotency]           // replays cached responses for API-key writes carrying Idempotency-Key
-public class ApiV1Controller(IProjectService projects, ITaskService tasks, IApiTaskQueryService queries) : AppControllerBase
+public class ApiV1Controller(IProjectService projects, ITaskService tasks, IApiTaskQueryService queries, IAttachmentStorage attachmentStorage) : AppControllerBase
 {
     private const int MaxTimeEntryRangeDays = 92;
 
@@ -284,6 +284,47 @@ public class ApiV1Controller(IProjectService projects, ITaskService tasks, IApiT
         return Ok(new { data = await tasks.GetAttachmentsAsync(id) });
     }
 
+    [HttpPost("tasks/{id:int}/attachments")]
+    [RequireApiScope(ApiScopes.TasksWrite)]
+    [RequestSizeLimit(11 * 1024 * 1024)]
+    public async Task<IActionResult> UploadAttachment(int id, IFormFile? file, CancellationToken cancellationToken)
+    {
+        if (!await queries.IsVisibleAsync(id, Caller(), cancellationToken)) return NotFound();
+
+        if (OwnTasksOnly())
+            return OwnTasksOnlyForbidden("upload attachments to other users' tasks");
+
+        if (file == null || file.Length == 0)
+            return BadRequest(new { error = "No file provided." });
+        if (file.Length > 10 * 1024 * 1024)
+            return BadRequest(new { error = "File exceeds the 10 MB limit." });
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!FileSignatureValidator.IsAllowedExtension(ext))
+            return BadRequest(new { error = "File type not allowed." });
+
+        await using var stream = file.OpenReadStream();
+        var header = new byte[FileSignatureValidator.HeaderLength];
+        var read = await ReadFullyAsync(stream, header, cancellationToken);
+        if (!FileSignatureValidator.ContentMatches(ext, header.AsSpan(0, read)))
+            return BadRequest(new { error = "File content does not match its declared type." });
+
+        var storedName = Guid.NewGuid().ToString("N") + ext;
+        await using (var storeStream = file.OpenReadStream())
+            await attachmentStorage.SaveAsync(id, storedName, storeStream, cancellationToken);
+
+        var displayName = User.FindFirst("DisplayName")?.Value ?? "";
+        var contentType = string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType;
+        var (ok, error) = await tasks.SaveAttachmentRecordAsync(id, file.FileName, storedName, file.Length, contentType, displayName);
+        if (!ok)
+        {
+            attachmentStorage.Delete(id, storedName);
+            return BadRequest(new { error });
+        }
+
+        return StatusCode(StatusCodes.Status201Created, new { fileName = file.FileName, size = file.Length, contentType });
+    }
+
     // ── helpers ─────────────────────────────────────────────────────────────
 
     private bool OwnTasksOnly() => User.HasClaim(ApiKeyDefaults.OwnTasksOnlyClaim, "true");
@@ -294,6 +335,18 @@ public class ApiV1Controller(IProjectService projects, ITaskService tasks, IApiT
         new(new { error = $"This API key is limited to its owner's tasks, so it cannot {what}." }) { StatusCode = StatusCodes.Status403Forbidden };
 
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..20].ToLowerInvariant();
+
+    private static async Task<int> ReadFullyAsync(Stream stream, byte[] buffer, CancellationToken ct)
+    {
+        var total = 0;
+        while (total < buffer.Length)
+        {
+            var n = await stream.ReadAsync(buffer.AsMemory(total), ct);
+            if (n == 0) break;
+            total += n;
+        }
+        return total;
+    }
 
     // ── request / response types ────────────────────────────────────────────
 

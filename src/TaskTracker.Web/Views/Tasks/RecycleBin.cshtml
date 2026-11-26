@@ -7,14 +7,12 @@
 <div class="space-y-4">
     <div class="page-hd">
         <div class="page-hd-left">
-            <h1>Recycle Bin</h1>
             <p>@Model.Count deleted task@(Model.Count != 1 ? "s" : "")</p>
         </div>
         <div class="flex items-center gap-2">
             @if (isAdmin && Model.Any())
             {
-                <button onclick="emptyBin()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition-colors">
+                <button onclick="emptyBin()" class="btn btn-sm btn-outline-danger">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -22,16 +20,13 @@
                     Empty Bin
                 </button>
             }
-            <a href="/Tasks"
-               class="inline-flex items-center gap-2 btn-primary text-sm px-4 py-1.5 rounded-lg transition-colors">
-                ← Back to Tasks
-            </a>
+            <a href="/Tasks" class="btn-primary">← Back to Tasks</a>
         </div>
     </div>
 
     @if (!Model.Any())
     {
-        <div class="bg-white border border-gray-200 rounded-xl p-16 text-center">
+        <div class="app-card p-16 text-center">
             <svg class="w-14 h-14 mx-auto text-gray-200 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                       d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -42,7 +37,7 @@
     }
     else
     {
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="app-table-wrap">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50">
@@ -77,7 +72,7 @@
                             <td class="px-4 py-3 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <button onclick="restoreTask(@task.Id, '@task.Goal?.Replace("'","\\'")')"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 transition-colors">
+                                            class="btn btn-xs btn-outline-success">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                   d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -87,7 +82,7 @@
                                     @if (isAdmin)
                                     {
                                         <button onclick="permanentDelete(@task.Id, '@task.Goal?.Replace("'","\\'")')"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors">
+                                                class="btn btn-xs btn-outline-danger">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                       d="M6 18L18 6M6 6l12 12"/>
@@ -118,7 +113,8 @@ async function restoreTask(id, name) {
         title: 'Restore task?',
         html: '<b>' + name + '</b> will be restored to the task list.',
         icon: 'question', showCancelButton: true,
-        confirmButtonText: 'Restore', confirmButtonColor: '#16a34a'
+        confirmButtonText: 'Restore', confirmButtonColor: '#16a34a',
+        allowOutsideClick: false
     });
     if (!isConfirmed) return;
     const fd = new FormData();
@@ -127,10 +123,10 @@ async function restoreTask(id, name) {
     const r = await fetch('/Tasks/RestoreTask', { method: 'POST', body: fd });
     const j = await r.json();
     if (j.success) {
-        Swal.fire({ icon: 'success', text: 'Task restored.', timer: 1400, showConfirmButton: false })
+        Swal.fire({ icon: 'success', text: 'Task restored.', timer: 1400, showConfirmButton: false, allowOutsideClick: false })
             .then(() => location.reload());
     } else {
-        Swal.fire({ icon: 'error', text: j.error || 'Could not restore task.' });
+        Swal.fire({ icon: 'error', text: j.error || 'Could not restore task.', allowOutsideClick: false });
     }
 }
 
@@ -139,7 +135,8 @@ async function permanentDelete(id, name) {
         title: 'Permanently delete?',
         html: '<b>' + name + '</b> will be <strong>permanently removed</strong> and cannot be recovered.',
         icon: 'warning', showCancelButton: true,
-        confirmButtonText: 'Delete forever', confirmButtonColor: '#dc2626'
+        confirmButtonText: 'Delete forever', confirmButtonColor: '#dc2626',
+        allowOutsideClick: false
     });
     if (!isConfirmed) return;
     const fd = new FormData();
@@ -148,10 +145,10 @@ async function permanentDelete(id, name) {
     const r = await fetch('/Tasks/PermanentDelete', { method: 'POST', body: fd });
     const j = await r.json();
     if (j.success) {
-        Swal.fire({ icon: 'success', text: 'Permanently deleted.', timer: 1400, showConfirmButton: false })
+        Swal.fire({ icon: 'success', text: 'Permanently deleted.', timer: 1400, showConfirmButton: false, allowOutsideClick: false })
             .then(() => location.reload());
     } else {
-        Swal.fire({ icon: 'error', text: j.error || 'Could not delete.' });
+        Swal.fire({ icon: 'error', text: j.error || 'Could not delete.', allowOutsideClick: false });
     }
 }
 
@@ -160,7 +157,8 @@ async function emptyBin() {
         title: 'Empty the Recycle Bin?',
         text: 'All deleted tasks will be permanently removed. This cannot be undone.',
         icon: 'warning', showCancelButton: true,
-        confirmButtonText: 'Empty Bin', confirmButtonColor: '#dc2626'
+        confirmButtonText: 'Empty Bin', confirmButtonColor: '#dc2626',
+        allowOutsideClick: false
     });
     if (!isConfirmed) return;
     const fd = new FormData();
@@ -168,10 +166,10 @@ async function emptyBin() {
     const r = await fetch('/Tasks/EmptyBin', { method: 'POST', body: fd });
     const j = await r.json();
     if (j.success) {
-        Swal.fire({ icon: 'success', text: j.count + ' task(s) permanently deleted.', timer: 1600, showConfirmButton: false })
+        Swal.fire({ icon: 'success', text: j.count + ' task(s) permanently deleted.', timer: 1600, showConfirmButton: false, allowOutsideClick: false })
             .then(() => location.reload());
     } else {
-        Swal.fire({ icon: 'error', text: 'Could not empty bin.' });
+        Swal.fire({ icon: 'error', text: 'Could not empty bin.', allowOutsideClick: false });
     }
 }
 </script>

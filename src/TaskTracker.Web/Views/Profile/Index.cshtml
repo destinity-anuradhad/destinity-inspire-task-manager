@@ -16,7 +16,7 @@
     </div>
 
     @* ── Activity stats ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-4">Activity Summary</h2>
         <div class="grid grid-cols-3 gap-4 text-center divide-x divide-gray-100">
             <div>
@@ -35,7 +35,7 @@
     </div>
 
     @* ── Profile info ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-5">Profile Photo &amp; Info</h2>
         <form method="post" action="/Profile/UpdateProfile" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
@@ -55,7 +55,7 @@
                     }
                 </div>
                 <div class="flex-1">
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Upload photo</label>
+                    <label class="form-label">Upload photo</label>
                     <input type="file" name="avatar" accept="image/*"
                            class="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
                     <p class="text-xs text-gray-400 mt-1">JPG, PNG, GIF or WebP · max 3 MB</p>
@@ -65,7 +65,7 @@
             @if (string.IsNullOrEmpty(imgPath))
             {
                 <div class="mb-5">
-                    <label class="block text-xs font-medium text-gray-500 mb-2">Avatar Color</label>
+                    <label class="form-label">Avatar Color</label>
                     <div class="flex gap-3 flex-wrap" id="colorSwatches">
                         @foreach (var swatch in new[] {
                             ("#3b82f6","Blue"), ("#8b5cf6","Purple"), ("#10b981","Green"),
@@ -86,73 +86,73 @@
             }
             <div class="grid grid-cols-2 gap-4 mb-5">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Username</label>
+                    <label class="form-label">Username</label>
                     <input type="text" value="@Model.Username" disabled
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500" />
+                           class="form-input bg-gray-50 text-gray-500" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Role</label>
+                    <label class="form-label">Role</label>
                     <input type="text" value="@Model.Role" disabled
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500" />
+                           class="form-input bg-gray-50 text-gray-500" />
                 </div>
                 <div class="col-span-2">
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Display Name <span class="text-gray-400">(shown in task owner field)</span></label>
+                    <label class="form-label">Display Name <span class="text-gray-400">(shown in task owner field)</span></label>
                     <input type="text" name="displayName" value="@Model.DisplayName" required
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div class="col-span-2">
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Email <span class="text-gray-400">(used for notifications)</span></label>
+                    <label class="form-label">Email <span class="text-gray-400">(used for notifications)</span></label>
                     <input type="email" name="email" value="@Model.Email" placeholder="you@example.com"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Job Title</label>
+                    <label class="form-label">Job Title</label>
                     <input type="text" name="jobTitle" value="@Model.JobTitle" placeholder="e.g. Senior Developer"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Department</label>
+                    <label class="form-label">Department</label>
                     <input type="text" name="department" value="@Model.Department" placeholder="e.g. Engineering"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Member since</label>
+                    <label class="form-label">Member since</label>
                     <input type="text" value="@Model.CreatedAt.ToString("d MMM yyyy")" disabled
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500" />
+                           class="form-input bg-gray-50 text-gray-500" />
                 </div>
             </div>
-            <button type="submit" class="btn-primary text-sm px-5 py-2 rounded-lg">Save Changes</button>
+            <button type="submit" class="btn-primary">Save Changes</button>
         </form>
     </div>
 
     @* ── Change password ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-5">Change Password</h2>
         <form method="post" action="/Profile/ChangePassword">
             @Html.AntiForgeryToken()
             <div class="space-y-4 mb-5">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Current Password</label>
+                    <label class="form-label">Current Password</label>
                     <input type="password" name="currentPassword" required autocomplete="current-password"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">New Password</label>
+                    <label class="form-label">New Password</label>
                     <input type="password" name="newPassword" required autocomplete="new-password"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Confirm New Password</label>
+                    <label class="form-label">Confirm New Password</label>
                     <input type="password" name="confirmPassword" required autocomplete="new-password"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                           class="form-input" />
                 </div>
             </div>
-            <button type="submit" class="btn-primary text-sm px-5 py-2 rounded-lg">Change Password</button>
+            <button type="submit" class="btn-primary">Change Password</button>
         </form>
     </div>
 
     @* ── Work preferences ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-5">Work Preferences</h2>
         <form method="post" action="/Profile/UpdateWorkPreferences">
             @Html.AntiForgeryToken()
@@ -163,15 +163,15 @@
             }
             <div class="space-y-5 mb-5">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Daily Capacity <span class="text-gray-400">(hours available per working day)</span></label>
+                    <label class="form-label">Daily Capacity <span class="text-gray-400">(hours available per working day)</span></label>
                     <div class="flex items-center gap-2">
                         <input type="number" name="dailyCapacityHours" value="@Model.DailyCapacityHours" step="0.5" min="1" max="24" placeholder="8"
-                               class="w-28 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                               class="form-input w-28" />
                         <span class="text-sm text-gray-500">hrs / day</span>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-2">Working Days</label>
+                    <label class="form-label">Working Days</label>
                     <div class="flex gap-2 flex-wrap">
                         @foreach (var day in new[] { "Mon","Tue","Wed","Thu","Fri","Sat","Sun" })
                         {
@@ -187,12 +187,12 @@
                     </div>
                 </div>
             </div>
-            <button type="submit" class="btn-primary text-sm px-5 py-2 rounded-lg">Save Preferences</button>
+            <button type="submit" class="btn-primary">Save Preferences</button>
         </form>
     </div>
 
     @* ── Time off ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-1">Time Off</h2>
         <p class="text-xs text-gray-500 mb-5">Approved time off reduces your effective sprint capacity on working days.</p>
         @if (TempData["TimeOffSuccess"] != null)
@@ -206,19 +206,19 @@
         <form method="post" action="/Profile/AddTimeOff" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
             @Html.AntiForgeryToken()
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Start date</label>
-                <input type="date" name="startDate" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                <label class="form-label">Start date</label>
+                <input type="date" name="startDate" required class="form-input" />
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">End date</label>
-                <input type="date" name="endDate" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                <label class="form-label">End date</label>
+                <input type="date" name="endDate" required class="form-input" />
             </div>
             <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-gray-500 mb-1">Reason <span class="text-gray-400">(optional)</span></label>
-                <input type="text" name="reason" maxlength="500" placeholder="e.g. Annual leave" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                <label class="form-label">Reason <span class="text-gray-400">(optional)</span></label>
+                <input type="text" name="reason" maxlength="500" placeholder="e.g. Annual leave" class="form-input" />
             </div>
             <div class="sm:col-span-2">
-                <button type="submit" class="btn-primary text-sm px-5 py-2 rounded-lg">Add Time Off</button>
+                <button type="submit" class="btn-primary">Add Time Off</button>
             </div>
         </form>
         @{
@@ -250,7 +250,7 @@
     </div>
 
     @* ── Notification preferences ── *@
-    <div class="bg-white border border-gray-200 rounded-xl p-6">
+    <div class="app-card p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-5">Notification Preferences</h2>
         <form method="post" action="/Profile/UpdateNotifications">
             @Html.AntiForgeryToken()
@@ -283,7 +283,7 @@
                     </div>
                 </label>
             </div>
-            <button type="submit" class="btn-primary text-sm px-5 py-2 rounded-lg">Save Preferences</button>
+            <button type="submit" class="btn-primary">Save Preferences</button>
         </form>
     </div>
 
