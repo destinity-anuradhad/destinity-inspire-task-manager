@@ -38,7 +38,7 @@
     else
     {
         <div class="app-table-wrap">
-            <table class="w-full text-sm">
+            <table class="w-full text-sm rtable">
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50">
                         <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide w-12">#</th>
@@ -55,21 +55,21 @@
                     @foreach (var task in Model)
                     {
                         <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                            <td class="px-4 py-3 text-gray-400 text-xs">@rn</td>
-                            <td class="px-4 py-3 max-w-xs">
+                            <td data-label="#" class="px-4 py-3 text-gray-400 text-xs">@rn</td>
+                            <td data-label="Title" class="px-4 py-3 max-w-xs">
                                 <span class="font-medium text-gray-700">@task.Goal</span>
                                 @if (!string.IsNullOrEmpty(task.ItemType))
                                 {
                                     <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-medium">@task.ItemType</span>
                                 }
                             </td>
-                            <td class="px-4 py-3 text-gray-500 text-xs">@task.Project</td>
-                            <td class="px-4 py-3 text-gray-500 text-xs">@task.Status</td>
-                            <td class="px-4 py-3 text-gray-500 text-xs">@task.DeletedBy</td>
-                            <td class="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
+                            <td data-label="Project" class="px-4 py-3 text-gray-500 text-xs">@task.Project</td>
+                            <td data-label="Status" class="px-4 py-3 text-gray-500 text-xs">@task.Status</td>
+                            <td data-label="Deleted by" class="px-4 py-3 text-gray-500 text-xs">@task.DeletedBy</td>
+                            <td data-label="Deleted at" class="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
                                 @task.DeletedAt?.ToString("dd MMM yyyy HH:mm")
                             </td>
-                            <td class="px-4 py-3 text-right">
+                            <td data-label="" class="px-4 py-3 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <button onclick="restoreTask(@task.Id, '@task.Goal?.Replace("'","\\'")')"
                                             class="btn btn-xs btn-outline-success">

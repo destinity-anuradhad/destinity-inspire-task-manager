@@ -6,10 +6,19 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Sign In – Team Destinity Inspire</title>
     <link rel="icon" type="image/x-icon" href="/assets/img/destinity-inspire.ico" />
+
+    @* PWA: expose installability on the first page a user sees (login is pre-auth) *@
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#094f70" />
+    <link rel="apple-touch-icon" href="/assets/img/pwa/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Task Manager" />
     <script src="https://cdn.tailwindcss.com"></script>
     @if (ViewBag.RecaptchaEnabled == true && !string.IsNullOrEmpty((string)ViewBag.RecaptchaSiteKey))
     {
@@ -418,7 +427,7 @@
             </form>
 
             <p class="text-center text-xs text-gray-400 mt-10">&copy; 2026 Team Destinity Inspire</p>
-            <p class="text-center text-[11px] text-gray-300 mt-1">v2.1.0</p>
+            <p class="text-center text-[11px] text-gray-300 mt-1">v2.2.0</p>
         </div>
     </div>
 

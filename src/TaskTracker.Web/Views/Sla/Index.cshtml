@@ -41,7 +41,7 @@
     <!-- Compliance report -->
     @if (report != null)
     {
-        <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
             <div class="app-card p-4 text-center">
                 <div class="text-2xl font-bold text-green-600">@report.OnTrack</div>
                 <div class="text-xs text-gray-500 mt-1">On track</div>
@@ -67,7 +67,7 @@
             else
             {
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="w-full text-sm rtable">
                         <thead>
                             <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                                 <th class="px-6 py-3 font-medium">Task</th>
@@ -82,17 +82,17 @@
                             {
                                 var b = Badge(i.SlaStatus);
                                 <tr class="border-b border-gray-50">
-                                    <td class="px-6 py-3">
+                                    <td data-label="Task" class="px-6 py-3">
                                         <div class="font-medium text-gray-900">#@i.TaskId @i.Goal</div>
                                         <div class="text-xs text-gray-400">@i.ItemType · @i.Priority</div>
                                     </td>
-                                    <td class="px-4 py-3 text-gray-600">@i.PolicyName <span class="text-gray-400">(@i.TargetHours h)</span></td>
-                                    <td class="px-4 py-3 text-gray-500">@(string.IsNullOrEmpty(i.Owner) ? "—" : i.Owner)</td>
-                                    <td class="px-4 py-3 text-xs text-gray-500">
+                                    <td data-label="Policy" class="px-4 py-3 text-gray-600">@i.PolicyName <span class="text-gray-400">(@i.TargetHours h)</span></td>
+                                    <td data-label="Owner" class="px-4 py-3 text-gray-500">@(string.IsNullOrEmpty(i.Owner) ? "—" : i.Owner)</td>
+                                    <td data-label="Deadline" class="px-4 py-3 text-xs text-gray-500">
                                         @i.Deadline.ToString("yyyy-MM-dd HH:mm")
                                         <div class="text-gray-400">@Remaining(i.HoursRemaining)</div>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td data-label="Status" class="px-4 py-3">
                                         <span class="inline-block @b.bg @b.text rounded-full px-2 py-0.5 text-xs font-medium">@b.label</span>
                                     </td>
                                 </tr>
@@ -154,7 +154,7 @@
         else
         {
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm rtable">
                     <thead>
                         <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                             <th class="px-6 py-3 font-medium">Policy</th>
@@ -169,13 +169,13 @@
                         {
                             var scope = (p.AppliesToItemType ?? "any type") + " · " + (p.AppliesToPriority ?? "any priority");
                             <tr class="border-b border-gray-50 @(p.IsEnabled ? "" : "opacity-60")">
-                                <td class="px-6 py-3">
+                                <td class="px-6 py-3" data-label="Policy">
                                     <div class="font-medium text-gray-900">@p.Name</div>
                                     <div class="text-xs text-gray-400">by @(p.CreatedBy ?? "—") · @p.CreatedAt.ToString("yyyy-MM-dd")</div>
                                 </td>
-                                <td class="px-4 py-3 text-gray-600">@scope</td>
-                                <td class="px-4 py-3 text-gray-600">@p.TargetHours h</td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-gray-600" data-label="Applies to">@scope</td>
+                                <td class="px-4 py-3 text-gray-600" data-label="Target">@p.TargetHours h</td>
+                                <td class="px-4 py-3" data-label="Status">
                                     @if (p.IsEnabled)
                                     {
                                         <span class="inline-block bg-green-50 text-green-600 rounded-full px-2 py-0.5 text-xs font-medium">Enabled</span>
@@ -185,7 +185,7 @@
                                         <span class="inline-block bg-gray-100 text-gray-500 rounded-full px-2 py-0.5 text-xs font-medium">Disabled</span>
                                     }
                                 </td>
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td class="px-4 py-3 text-right whitespace-nowrap" data-label="">
                                     <form method="post" action="/Sla/Toggle" class="inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@p.Id" />

@@ -193,7 +193,7 @@
                     <span class="text-xs text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">@otherSprints.Count sprint@(otherSprints.Count == 1 ? "" : "s")</span>
                 </div>
                 <div class="app-table-wrap overflow-x-auto">
-                    <table data-other-sprints-table class="w-full min-w-[1000px] text-sm">
+                    <table data-other-sprints-table class="w-full min-w-[1000px] text-sm rtable">
                         <thead>
                             <tr class="text-left bg-gray-50 border-b border-gray-200 text-[11px] uppercase tracking-wide text-gray-500">
                                 <th class="px-4 py-3 font-semibold">Sprint</th>
@@ -219,7 +219,7 @@
                                 var vel = velocityHours.GetValueOrDefault(sprint.Id, 0);
                                 var spillover = spilloverCounts.GetValueOrDefault(sprint.Id, 0);
                                 <tr data-other-sprint-row class="border-b border-gray-100 last:border-0 hover:bg-blue-50/30 transition-colors">
-                                    <td class="px-4 py-3 max-w-sm">
+                                    <td data-label="Sprint" class="px-4 py-3 max-w-sm">
                                         <div class="font-semibold text-gray-800">@sprint.Name</div>
                                         @if (!string.IsNullOrWhiteSpace(sprint.Goal))
                                         {
@@ -230,11 +230,11 @@
                                             <div class="text-[11px] text-gray-400 mt-1">Created by @sprint.CreatedBy</div>
                                         }
                                     </td>
-                                    <td class="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
+                                    <td data-label="Dates" class="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
                                         @(sprint.StartDate?.ToString("yyyy-MM-dd") ?? "—")<br>
                                         <span class="text-gray-400">to @(sprint.EndDate?.ToString("yyyy-MM-dd") ?? "—")</span>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td data-label="Status" class="px-4 py-3">
                                         @if (sprint.CompletedAt.HasValue)
                                         {
                                             <span class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600">Completed</span>
@@ -244,16 +244,16 @@
                                             <span class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">Planned</span>
                                         }
                                     </td>
-                                    <td class="px-4 py-3 text-right text-gray-700">@cnt</td>
-                                    <td class="px-4 py-3 text-right font-medium text-gray-700 whitespace-nowrap">@OtherFmtH(estH)</td>
-                                    <td class="px-4 py-3 text-right font-medium @(actH > 0 ? "text-blue-600" : "text-gray-400") whitespace-nowrap">@OtherFmtH(actH)</td>
-                                    <td class="px-4 py-3 text-right text-gray-700 whitespace-nowrap">@OtherFmtH(capH)</td>
-                                    <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td data-label="Tasks" class="px-4 py-3 text-right text-gray-700">@cnt</td>
+                                    <td data-label="Estimate" class="px-4 py-3 text-right font-medium text-gray-700 whitespace-nowrap">@OtherFmtH(estH)</td>
+                                    <td data-label="Actual" class="px-4 py-3 text-right font-medium @(actH > 0 ? "text-blue-600" : "text-gray-400") whitespace-nowrap">@OtherFmtH(actH)</td>
+                                    <td data-label="Capacity" class="px-4 py-3 text-right text-gray-700 whitespace-nowrap">@OtherFmtH(capH)</td>
+                                    <td data-label="Details" class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
                                         @if (vel > 0) { <div class="text-emerald-600 font-medium">@vel.ToString("0.##")h done</div> }
                                         @if (spillover > 0) { <div class="text-amber-600">@spillover carried forward</div> }
                                         @if (vel <= 0 && spillover <= 0) { <span>—</span> }
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td data-label="" class="px-4 py-3">
                                         <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                                             @if (canManage && !sprint.CompletedAt.HasValue)
                                             {
@@ -440,7 +440,7 @@
                    class="form-input" />
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="form-label">Start Date</label>
                 <input id="sp-start" name="StartDate" type="date"

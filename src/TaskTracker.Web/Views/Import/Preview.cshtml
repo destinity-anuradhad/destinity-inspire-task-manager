@@ -64,7 +64,7 @@
     <!-- Rows -->
     <div class="app-card overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="w-full text-sm rtable">
                 <thead>
                     <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                         <th class="px-4 py-3 font-medium">#</th>
@@ -80,18 +80,18 @@
                     @foreach (var r in Model.Rows)
                     {
                         <tr class="border-b border-gray-50">
-                            <td class="px-4 py-2.5 text-gray-400">@r.RowNumber</td>
-                            <td class="px-6 py-2.5">
+                            <td data-label="#" class="px-4 py-2.5 text-gray-400">@r.RowNumber</td>
+                            <td data-label="Goal" class="px-6 py-2.5">
                                 <span class="text-gray-900">@r.Goal</span>
                                 @if (r.CreatedTaskId != null) { <span class="text-xs text-gray-400"> → #@r.CreatedTaskId</span> }
                             </td>
-                            <td class="px-4 py-2.5 text-gray-600 font-mono text-xs">@r.ItemType</td>
-                            <td class="px-4 py-2.5 text-gray-600 text-xs">@r.Status</td>
-                            <td class="px-4 py-2.5 text-gray-500 font-mono text-xs">@(r.ExternalKey ?? "")</td>
-                            <td class="px-4 py-2.5">
+                            <td data-label="Type" class="px-4 py-2.5 text-gray-600 font-mono text-xs">@r.ItemType</td>
+                            <td data-label="Status" class="px-4 py-2.5 text-gray-600 text-xs">@r.Status</td>
+                            <td data-label="Key" class="px-4 py-2.5 text-gray-500 font-mono text-xs">@(r.ExternalKey ?? "")</td>
+                            <td data-label="Row" class="px-4 py-2.5">
                                 <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium @RowBadge(r.RowStatus)">@r.RowStatus</span>
                             </td>
-                            <td class="px-4 py-2.5 text-xs text-red-500 max-w-[240px] truncate" title="@r.Message">@r.Message</td>
+                            <td data-label="Note" class="px-4 py-2.5 text-xs text-red-500 max-w-[240px] truncate" title="@r.Message">@r.Message</td>
                         </tr>
                     }
                 </tbody>

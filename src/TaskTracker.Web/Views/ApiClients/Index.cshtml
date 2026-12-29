@@ -97,7 +97,7 @@
         else
         {
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm rtable">
                     <thead>
                         <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                             <th class="px-6 py-3 font-medium">Name</th>
@@ -117,12 +117,12 @@
                         {
                             var expired = c.RevokedAt == null && c.ExpiresAt != null && c.ExpiresAt <= DateTime.UtcNow;
                             <tr class="border-b border-gray-50 @(c.IsActive ? "" : "opacity-60")">
-                                <td class="px-6 py-3">
+                                <td data-label="Name" class="px-6 py-3">
                                     <div class="font-medium text-gray-900">@c.Name</div>
                                     <div class="text-xs text-gray-400">by @c.OwnerDisplayName · @c.CreatedAt.ToString("yyyy-MM-dd")</div>
                                 </td>
-                                <td class="px-4 py-3 font-mono text-xs text-gray-600">@c.KeyPrefix</td>
-                                <td class="px-4 py-3">
+                                <td data-label="Prefix" class="px-4 py-3 font-mono text-xs text-gray-600">@c.KeyPrefix</td>
+                                <td data-label="Scopes" class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1">
                                         @foreach (var s in ApiScopes.Parse(c.Scopes))
                                         {
@@ -136,12 +136,12 @@
                                 </td>
                                 @if (isSysAdmin)
                                 {
-                                    <td class="px-4 py-3 text-gray-600">@(c.TeamName ?? "— global —")</td>
+                                    <td data-label="Team" class="px-4 py-3 text-gray-600">@(c.TeamName ?? "— global —")</td>
                                 }
-                                <td class="px-4 py-3 text-xs text-gray-500">
+                                <td data-label="Last used" class="px-4 py-3 text-xs text-gray-500">
                                     @(c.LastUsedAt?.ToString("yyyy-MM-dd HH:mm") ?? "never")
                                 </td>
-                                <td class="px-4 py-3">
+                                <td data-label="Status" class="px-4 py-3">
                                     @if (c.RevokedAt != null)
                                     {
                                         <span class="inline-block bg-red-50 text-red-600 rounded-full px-2 py-0.5 text-xs font-medium">Revoked</span>
@@ -155,7 +155,7 @@
                                         <span class="inline-block bg-green-50 text-green-600 rounded-full px-2 py-0.5 text-xs font-medium">Active</span>
                                     }
                                 </td>
-                                <td class="px-4 py-3 text-right">
+                                <td data-label="" class="px-4 py-3 text-right">
                                     @if (c.RevokedAt == null)
                                     {
                                         <form method="post" action="/ApiClients/Revoke" onsubmit="return confirm('Revoke this key? Clients using it will stop working immediately.');">

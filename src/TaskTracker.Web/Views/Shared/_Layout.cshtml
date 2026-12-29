@@ -6,9 +6,24 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – " : "")Task Tracker</title>
     <link rel="icon" type="image/x-icon" href="/assets/img/destinity-inspire.ico" />
+
+    @* ── PWA: installability + iOS home-screen support ── *@
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#094f70" />
+    <meta name="application-name" content="Task Manager" />
+    <link rel="apple-touch-icon" href="/assets/img/pwa/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Task Manager" />
+    @* iOS launch (splash) screens — common iPhone portrait resolutions *@
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-1290x2796.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-1170x2532.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-828x1792.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-750x1334.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <environment include="Development">
@@ -637,7 +652,9 @@
 
     // ── Sidebar collapse ─────────────────────────────────────────────────
     (function() {
-        const collapsed = localStorage.getItem('sbCollapsed') === '1';
+        // The collapsed-rail state is a desktop-only preference. On phones the sidebar is a
+        // full-width drawer, so never apply it there (it would push content right by 64px).
+        const collapsed = localStorage.getItem('sbCollapsed') === '1' && window.innerWidth > 767;
         if (collapsed) {
             document.getElementById('appSidebar')?.classList.add('sb-collapsed');
             document.getElementById('appMain')?.classList.add('sb-collapsed');
@@ -828,6 +845,81 @@
         }, 120);
     }
     function sbFlyoutKeep() { clearTimeout(_sbFlyoutTimer); }
+    </script>
+
+    <script>
+    // ── PWA: service worker registration + update prompt + install prompt ──
+    (function () {
+        function _ttToastStack() { return document.getElementById('_appToastStack'); }
+
+        // "A new version is available — Refresh" toast (shown when a new SW is waiting).
+        function _ttShowUpdateToast(reg) {
+            const stack = _ttToastStack();
+            if (!stack || document.getElementById('_ttUpdateToast')) return;
+            const el = document.createElement('div');
+            el.id = '_ttUpdateToast'; el.className = '_appToast';
+            el.style.cssText = 'background:#eff6ff;border:1px solid #93c5fd';
+            el.innerHTML =
+                '<span style="flex:1;font-size:13px;font-weight:500;color:#1d4ed8;line-height:1.4">A new version is available.</span>' +
+                '<button type="button" style="background:#094f70;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Refresh</button>' +
+                '<button type="button" class="_appToast-close" style="color:#1d4ed8" title="Dismiss">×</button>';
+            stack.appendChild(el);
+            el.querySelector('button').onclick = () => { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); };
+            el.querySelector('._appToast-close').onclick = () => el.remove();
+        }
+
+        if ('serviceWorker' in navigator &&
+            (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            // When the freshly-activated SW takes control, reload once to pick up the new shell.
+            let _ttReloading = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (_ttReloading) return; _ttReloading = true; location.reload();
+            });
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    if (reg.waiting && navigator.serviceWorker.controller) _ttShowUpdateToast(reg);
+                    reg.addEventListener('updatefound', () => {
+                        const nw = reg.installing;
+                        if (!nw) return;
+                        nw.addEventListener('statechange', () => {
+                            if (nw.state === 'installed' && navigator.serviceWorker.controller) _ttShowUpdateToast(reg);
+                        });
+                    });
+                }).catch(() => { /* best-effort; app works without it */ });
+            });
+        }
+
+        // ── Install prompt (Chrome/Android). iOS uses Share → Add to Home Screen. ──
+        let _ttInstallEvent = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            _ttInstallEvent = e;
+            if (sessionStorage.getItem('_ttInstallDismissed')) return;
+            const stack = _ttToastStack();
+            if (!stack || document.getElementById('_ttInstallToast')) return;
+            const el = document.createElement('div');
+            el.id = '_ttInstallToast'; el.className = '_appToast';
+            el.style.cssText = 'background:#fff;border:1px solid #e2e8f0';
+            el.innerHTML =
+                '<img src="/assets/img/pwa/icon-192.png" alt="" style="width:28px;height:28px;border-radius:7px;flex-shrink:0" />' +
+                '<span style="flex:1;font-size:13px;font-weight:500;color:#0f172a;line-height:1.4">Install Task Manager for quick access</span>' +
+                '<button type="button" style="background:#094f70;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Install</button>' +
+                '<button type="button" class="_appToast-close" style="color:#64748b" title="Not now">×</button>';
+            stack.appendChild(el);
+            el.querySelector('button[style*="094f70"]').onclick = async () => {
+                el.remove();
+                if (!_ttInstallEvent) return;
+                _ttInstallEvent.prompt();
+                await _ttInstallEvent.userChoice;
+                _ttInstallEvent = null;
+            };
+            el.querySelector('._appToast-close').onclick = () => { el.remove(); sessionStorage.setItem('_ttInstallDismissed', '1'); };
+        });
+        window.addEventListener('appinstalled', () => {
+            _ttInstallEvent = null;
+            document.getElementById('_ttInstallToast')?.remove();
+        });
+    })();
     </script>
 </body>
 </html>

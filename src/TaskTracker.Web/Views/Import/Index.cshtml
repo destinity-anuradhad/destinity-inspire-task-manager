@@ -55,7 +55,7 @@ Fix logout bug,Bug,To Do,Medium,,,3,auth,IMP-002</code>
         }
         else
         {
-            <table class="w-full text-sm">
+            <table class="w-full text-sm rtable">
                 <thead>
                     <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                         <th class="px-6 py-3 font-medium">File</th>
@@ -70,20 +70,20 @@ Fix logout bug,Bug,To Do,Medium,,,3,auth,IMP-002</code>
                     @foreach (var j in jobs)
                     {
                         <tr class="border-b border-gray-50">
-                            <td class="px-6 py-3">
+                            <td class="px-6 py-3" data-label="File">
                                 <div class="font-medium text-gray-900 truncate max-w-[220px]">@j.FileName</div>
                                 <div class="text-xs text-gray-400">by @j.CreatedBy</div>
                             </td>
-                            <td class="px-4 py-3 text-gray-600">@j.TotalRows <span class="text-xs text-gray-400">(@j.ValidRows ok, @j.ErrorRows err)</span></td>
-                            <td class="px-4 py-3 text-xs text-gray-500">
+                            <td class="px-4 py-3 text-gray-600" data-label="Rows">@j.TotalRows <span class="text-xs text-gray-400">(@j.ValidRows ok, @j.ErrorRows err)</span></td>
+                            <td class="px-4 py-3 text-xs text-gray-500" data-label="Result">
                                 @if (j.Status == "Applied") { <span>@j.CreatedRows created · @j.SkippedRows skipped · @j.FailedRows failed</span> }
                                 else { <span>—</span> }
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-3" data-label="State">
                                 <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium @(j.Status == "Applied" ? "bg-green-50 text-green-600" : "bg-amber-50 text-amber-600")">@j.Status</span>
                             </td>
-                            <td class="px-4 py-3 text-xs text-gray-500">@j.CreatedAt.ToString("MM-dd HH:mm")</td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-xs text-gray-500" data-label="When">@j.CreatedAt.ToString("MM-dd HH:mm")</td>
+                            <td class="px-4 py-3 text-right" data-label="">
                                 <a href="/Import/Preview/@j.Id" class="text-xs text-[#094f70] hover:underline font-medium">@(j.Status == "Applied" ? "View" : "Review")</a>
                             </td>
                         </tr>

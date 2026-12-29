@@ -83,9 +83,11 @@
                     </span>
                 }
             </div>
-            <div style="overflow-x:auto;padding-bottom:8px">
+            <div class="hidden md:block" style="overflow-x:auto;padding-bottom:8px">
                 <div id="tl2-scroll" style="min-height:160px"></div>
             </div>
+            @* Mobile agenda — per-developer task list replacing the wide grid below md *@
+            <div id="tl2-agenda" class="md:hidden"></div>
         </div>
 
         <script>
@@ -194,7 +196,35 @@
                 if(nowMin>=START&&nowMin<=END){var pct=(nowMin-START)/TOTAL*100;var cells=document.querySelectorAll('.tl2-days-cell');for(var ti=0;ti<cells.length;ti++){var ln=document.createElement('div');ln.className='tl2-now-line';ln.style.left=pct+'%';cells[ti].appendChild(ln);}}
             }
             window.tl2Apply=function(){var f=document.getElementById('tl2-from').value,t=document.getElementById('tl2-to').value;if(f&&t)window.location='/Tasks?view=team&tlfrom='+f+'&tlto='+t;};
+            // ── Mobile agenda: per-developer task list (the wide grid is hidden below md) ──
+            function _tlEsc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+            function renderAgenda(){
+                var el=document.getElementById('tl2-agenda'); if(!el) return;
+                var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                var html='';
+                TL2_OWNERS.forEach(function(owner){
+                    var tasks=TL2_TASKS.filter(function(t){return ownerMatch(t.owner,owner);});
+                    if(!tasks.length) return;
+                    tasks.sort(function(a,b){var da=pd(a.startDate)||pd(a.endDate),db=pd(b.startDate)||pd(b.endDate);return (da?da.getTime():0)-(db?db.getTime():0);});
+                    var owImg=(typeof CV_IMAGES!=='undefined'&&CV_IMAGES)?CV_IMAGES[owner]:null;
+                    var ini=(owner.split(/\s+/).map(function(w){return w.charAt(0)||'';}).join('').substring(0,2).toUpperCase())||'?';
+                    var av=owImg?'<img src="'+_tlEsc(owImg)+'" class="w-7 h-7 rounded-lg object-cover" />':'<div class="w-7 h-7 rounded-lg bg-[#094f70] text-white text-[11px] font-bold flex items-center justify-center">'+ini+'</div>';
+                    html+='<div class="px-4 py-2 bg-gray-50 border-y border-gray-100 flex items-center gap-2">'+av+'<span class="text-sm font-semibold text-gray-700">'+_tlEsc(owner)+'</span><span class="text-xs text-gray-400">'+tasks.length+'</span></div>';
+                    tasks.forEach(function(t){
+                        var sclr=SC[t.status]||'#094f70';
+                        var ts=pd(t.startDate)||pd(t.endDate),te=pd(t.endDate)||pd(t.startDate);
+                        var dstr=ts?(mo[ts.getMonth()]+' '+ts.getDate()+(te&&!sameDay(ts,te)?' – '+mo[te.getMonth()]+' '+te.getDate():'')):'No date';
+                        var tj=JSON.stringify(t).replace(/"/g,'&quot;');
+                        html+='<button type="button" data-task="'+tj+'" onclick="openCanvas(JSON.parse(this.dataset.task))" class="w-full flex items-stretch gap-3 px-4 py-2.5 text-left border-b border-gray-50 hover:bg-gray-50 active:bg-gray-100">';
+                        html+='<span class="w-1.5 rounded-full shrink-0" style="background:'+sclr+'"></span>';
+                        html+='<div class="min-w-0 flex-1"><div class="text-sm font-medium text-gray-800 truncate">'+_tlEsc(t.goal)+'</div>';
+                        html+='<div class="text-[11px] text-gray-500 mt-0.5">'+dstr+(t.status?' · '+_tlEsc(t.status):'')+'</div></div></button>';
+                    });
+                });
+                el.innerHTML=html||'<div class="text-center py-10 text-gray-400 text-sm">No team tasks in range</div>';
+            }
             if(TL2_MODE==='today')renderDay();else renderWeek();
+            renderAgenda();
         })();
         </script>
     }

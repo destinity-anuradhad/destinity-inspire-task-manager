@@ -74,7 +74,7 @@
                 </p>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm rtable">
                     <thead>
                         <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                             <th class="px-6 py-3 font-medium">Sprint</th>
@@ -88,11 +88,11 @@
                         @foreach (var p in Model.History)
                         {
                             <tr class="border-b border-gray-50">
-                                <td class="px-6 py-3 text-gray-800">@p.SprintName</td>
-                                <td class="px-4 py-3 text-xs text-gray-500">@(p.CompletedAt?.ToString("yyyy-MM-dd") ?? "—")</td>
-                                <td class="px-4 py-3 font-medium text-gray-900">@p.CompletedEstimate</td>
-                                <td class="px-4 py-3 text-gray-700">@p.ActualHours</td>
-                                <td class="px-4 py-3 text-gray-500">@Acc(p.CompletedEstimate, p.ActualHours)</td>
+                                <td class="px-6 py-3 text-gray-800" data-label="Sprint">@p.SprintName</td>
+                                <td class="px-4 py-3 text-xs text-gray-500" data-label="Completed">@(p.CompletedAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+                                <td class="px-4 py-3 font-medium text-gray-900" data-label="Est. delivered (hrs)">@p.CompletedEstimate</td>
+                                <td class="px-4 py-3 text-gray-700" data-label="Actual (hrs)">@p.ActualHours</td>
+                                <td class="px-4 py-3 text-gray-500" data-label="Accuracy">@Acc(p.CompletedEstimate, p.ActualHours)</td>
                             </tr>
                         }
                     </tbody>

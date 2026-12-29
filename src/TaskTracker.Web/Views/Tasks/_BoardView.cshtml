@@ -77,7 +77,7 @@
                 </div>
             </div>
 
-            <div class="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1" style="min-height:420px">
+            <div class="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1 snap-cols" style="min-height:420px">
                 <div class="flex-1 min-w-[260px] flex flex-col" id="bd-col-todo" data-col="todo">
                     <div class="flex items-center justify-between px-3 py-2 rounded-t-xl bg-gray-50 border border-gray-200 border-b-0">
                         <div class="flex items-center gap-2">
@@ -433,5 +433,86 @@
         };
 
         _bdLoad();
+        </script>
+
+        <script>
+        (function () {
+            // ── Touch drag-and-drop for Sprint Board cards ──
+            // Desktop uses native HTML5 DnD (untouched). On touch, long-press a card,
+            // drag over a column, release to move. Reuses _bdDrop() so all rules apply.
+            let card = null, clone = null, sx = 0, sy = 0, hold = null, dragging = false, zone = null, endedAt = 0;
+            const HOLD = 180, CANCEL = 10;
+            const hi   = z => z.classList.add('ring-2','ring-blue-400','ring-inset');
+            const unhi = z => z.classList.remove('ring-2','ring-blue-400','ring-inset');
+
+            function reset() {
+                if (hold) { clearTimeout(hold); hold = null; }
+                if (clone) { clone.remove(); clone = null; }
+                if (card) card.classList.remove('opacity-50');
+                if (zone) unhi(zone);
+                document.body.style.userSelect = '';
+                card = null; dragging = false; zone = null;
+            }
+
+            document.addEventListener('touchstart', e => {
+                if (e.touches.length !== 1) return;
+                const c = e.target.closest('.bd-card');
+                if (!c) return;
+                card = c; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                hold = setTimeout(() => {
+                    dragging = true;
+                    document.body.style.userSelect = 'none';
+                    card.classList.add('opacity-50');
+                    const r = card.getBoundingClientRect();
+                    clone = card.cloneNode(true);
+                    clone.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;width:' +
+                        r.width + 'px;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.28);transform:translate(' +
+                        r.left + 'px,' + r.top + 'px) rotate(2deg)';
+                    document.body.appendChild(clone);
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }, HOLD);
+            }, { passive: true });
+
+            document.addEventListener('touchmove', e => {
+                if (!card) return;
+                const t = e.touches[0];
+                if (!dragging) {
+                    if (Math.abs(t.clientX - sx) > CANCEL || Math.abs(t.clientY - sy) > CANCEL) {
+                        clearTimeout(hold); hold = null; card = null;
+                    }
+                    return;
+                }
+                e.preventDefault();
+                if (clone) clone.style.transform = 'translate(' + (t.clientX - 24) + 'px,' + (t.clientY - 24) + 'px) rotate(2deg)';
+                const under = document.elementFromPoint(t.clientX, t.clientY);
+                const z = under ? under.closest('.bd-dropzone') : null;
+                if (z !== zone) { if (zone) unhi(zone); if (z) hi(z); zone = z; }
+            }, { passive: false });
+
+            document.addEventListener('touchend', () => {
+                if (!card || !dragging) { reset(); return; }
+                const theCard = card, dropZone = zone;
+                if (clone) { clone.remove(); clone = null; }
+                theCard.classList.remove('opacity-50');
+                if (zone) unhi(zone);
+                document.body.style.userSelect = '';
+                card = null; dragging = false; zone = null;
+                endedAt = Date.now();
+                const col = dropZone ? dropZone.closest('[data-col]') : null;
+                if (col && typeof _bdDrop === 'function') {
+                    _bdDragging = parseInt(theCard.dataset.taskId);
+                    _bdDrop({ preventDefault() {}, currentTarget: dropZone }, col.dataset.col);
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchcancel', reset, { passive: true });
+
+            // Swallow the click a touch fires after a drag so the card doesn't also open the editor.
+            document.addEventListener('click', e => {
+                if (Date.now() - endedAt < 400 && e.target.closest('.bd-card')) {
+                    e.stopPropagation(); e.preventDefault();
+                }
+            }, true);
+        })();
         </script>
     }

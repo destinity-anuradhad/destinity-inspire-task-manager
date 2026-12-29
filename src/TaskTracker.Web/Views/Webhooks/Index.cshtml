@@ -86,7 +86,7 @@
         else
         {
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm rtable">
                     <thead>
                         <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                             <th class="px-6 py-3 font-medium">Name / URL</th>
@@ -100,11 +100,11 @@
                         @foreach (var s in Model)
                         {
                             <tr class="border-b border-gray-50 @(s.IsActive ? "" : "opacity-60")">
-                                <td class="px-6 py-3">
+                                <td data-label="Name / URL" class="px-6 py-3">
                                     <div class="font-medium text-gray-900">@s.Name</div>
                                     <div class="text-xs text-gray-400 font-mono break-all">@s.Url</div>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td data-label="Events" class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1">
                                         @foreach (var ev in WebhookEvents.Parse(s.EventTypes))
                                         {
@@ -112,7 +112,7 @@
                                         }
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-gray-500">
+                                <td data-label="Last" class="px-4 py-3 text-xs text-gray-500">
                                     @if (s.LastDeliveryAt != null)
                                     {
                                         <span class="inline-block rounded-full px-2 py-0.5 font-medium @Badge(s.LastStatus ?? "")">@s.LastStatus</span>
@@ -120,12 +120,12 @@
                                     }
                                     else { <span>—</span> }
                                 </td>
-                                <td class="px-4 py-3">
+                                <td data-label="State" class="px-4 py-3">
                                     <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium @(s.IsActive ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-500")">
                                         @(s.IsActive ? "Active" : "Paused")
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td data-label="" class="px-4 py-3 text-right whitespace-nowrap">
                                     <form method="post" action="/Webhooks/ToggleActive" class="inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@s.Id" />
@@ -157,7 +157,7 @@
         else
         {
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-sm rtable">
                     <thead>
                         <tr class="text-left text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                             <th class="px-6 py-3 font-medium">Event</th>
@@ -173,21 +173,21 @@
                         @foreach (var d in deliveries)
                         {
                             <tr class="border-b border-gray-50">
-                                <td class="px-6 py-3 font-mono text-xs text-gray-700">@d.EventType</td>
-                                <td class="px-4 py-3 text-gray-600">@d.SubscriptionName</td>
-                                <td class="px-4 py-3">
+                                <td data-label="Event" class="px-6 py-3 font-mono text-xs text-gray-700">@d.EventType</td>
+                                <td data-label="Endpoint" class="px-4 py-3 text-gray-600">@d.SubscriptionName</td>
+                                <td data-label="Status" class="px-4 py-3">
                                     <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium @Badge(d.Status)">@d.Status</span>
                                 </td>
-                                <td class="px-4 py-3 text-gray-500">@d.AttemptCount</td>
-                                <td class="px-4 py-3 text-xs text-gray-500">
+                                <td data-label="Attempts" class="px-4 py-3 text-gray-500">@d.AttemptCount</td>
+                                <td data-label="Response" class="px-4 py-3 text-xs text-gray-500">
                                     @(d.ResponseStatusCode?.ToString() ?? "—")
                                     @if (!string.IsNullOrEmpty(d.LastError))
                                     {
                                         <span class="block text-red-500 truncate max-w-[220px]" title="@d.LastError">@d.LastError</span>
                                     }
                                 </td>
-                                <td class="px-4 py-3 text-xs text-gray-500">@d.CreatedAt.ToString("MM-dd HH:mm")</td>
-                                <td class="px-4 py-3 text-right">
+                                <td data-label="When" class="px-4 py-3 text-xs text-gray-500">@d.CreatedAt.ToString("MM-dd HH:mm")</td>
+                                <td data-label="" class="px-4 py-3 text-right">
                                     @if (d.Status is "DeadLetter" or "Canceled")
                                     {
                                         <form method="post" action="/Webhooks/Replay" class="inline">

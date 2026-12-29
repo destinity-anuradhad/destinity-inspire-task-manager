@@ -18,19 +18,19 @@
         <div class="app-card p-4"><p class="text-xs text-gray-500">Dead letters</p><p class="text-2xl font-bold @(deadLetters > 0 ? "text-red-600" : "text-gray-800")">@deadLetters</p></div>
     </div>
     <div class="app-table-wrap overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="min-w-full text-sm rtable">
             <thead class="bg-gray-50 text-left text-xs text-gray-500"><tr><th class="px-4 py-3">Created</th><th class="px-4 py-3">Recipient</th><th class="px-4 py-3">Subject</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Attempts</th><th class="px-4 py-3">Last error</th><th class="px-4 py-3"></th></tr></thead>
             <tbody class="divide-y divide-gray-100">
             @foreach (var message in Model)
             {
                 <tr>
-                    <td class="px-4 py-3 whitespace-nowrap text-gray-600">@message.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
-                    <td class="px-4 py-3"><div class="font-medium text-gray-800">@message.ToName</div><div class="text-xs text-gray-500">@message.ToEmail</div></td>
-                    <td class="px-4 py-3 text-gray-700 max-w-xs truncate">@message.Subject</td>
-                    <td class="px-4 py-3"><span class="text-xs font-semibold @(message.Status == "DeadLetter" ? "text-red-700" : message.Status == "Sent" ? "text-green-700" : "text-amber-700")">@message.Status</span></td>
-                    <td class="px-4 py-3 text-gray-600">@message.AttemptCount</td>
-                    <td class="px-4 py-3 text-xs text-red-600 max-w-xs truncate" title="@message.LastError">@message.LastError</td>
-                    <td class="px-4 py-3">@if (message.Status == "DeadLetter") { <form method="post" action="/EmailOutbox/Replay">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@message.Id" /><button class="btn btn-xs btn-ghost">Replay</button></form> }</td>
+                    <td data-label="Created" class="px-4 py-3 whitespace-nowrap text-gray-600">@message.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                    <td data-label="Recipient" class="px-4 py-3"><div class="font-medium text-gray-800">@message.ToName</div><div class="text-xs text-gray-500">@message.ToEmail</div></td>
+                    <td data-label="Subject" class="px-4 py-3 text-gray-700 max-w-xs truncate">@message.Subject</td>
+                    <td data-label="Status" class="px-4 py-3"><span class="text-xs font-semibold @(message.Status == "DeadLetter" ? "text-red-700" : message.Status == "Sent" ? "text-green-700" : "text-amber-700")">@message.Status</span></td>
+                    <td data-label="Attempts" class="px-4 py-3 text-gray-600">@message.AttemptCount</td>
+                    <td data-label="Last error" class="px-4 py-3 text-xs text-red-600 max-w-xs truncate" title="@message.LastError">@message.LastError</td>
+                    <td data-label="" class="px-4 py-3">@if (message.Status == "DeadLetter") { <form method="post" action="/EmailOutbox/Replay">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@message.Id" /><button class="btn btn-xs btn-ghost">Replay</button></form> }</td>
                 </tr>
             }
             </tbody>

@@ -11,7 +11,7 @@
     {
         bool kIsAdmin    = User.IsInRole("Admin");
         string kCurDisplay = User.FindFirst("DisplayName")?.Value ?? "";
-        <div class="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1" style="height:calc(100vh - 260px);min-height:400px">
+        <div class="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1 snap-cols" style="height:calc(100vh - 260px);min-height:400px">
             @for (int ci = 0; ci < Model.WorkStates.Count; ci++)
             {
                 var colWs     = Model.WorkStates[ci];
@@ -176,5 +176,88 @@
                 </div>
             }
         </div>
-        <p class="text-xs text-gray-500 text-center">Drag cards between swimlane zones or columns &nbsp;·&nbsp; Click to edit &nbsp;·&nbsp; @Model.TotalCount tasks</p>
+        <p class="text-xs text-gray-500 text-center">Drag cards between zones or columns <span class="hidden md:inline">·</span><span class="md:hidden">(long-press on touch)</span>&nbsp;·&nbsp; Tap to edit &nbsp;·&nbsp; @Model.TotalCount tasks</p>
+
+        <script>
+        (function () {
+            // ── Touch drag-and-drop for Kanban cards ──
+            // Desktop uses native HTML5 DnD (untouched). On touch, long-press a card to
+            // pick it up, drag over a column's drop zone, release to move. Reuses the
+            // existing handleKanbanDrop() so every flow/WIP/confirm rule still applies.
+            let card = null, clone = null, sx = 0, sy = 0, hold = null, dragging = false, zone = null, endedAt = 0;
+            const HOLD = 180, CANCEL = 10;
+            const hi   = z => z.classList.add('ring-2','ring-inset','ring-blue-400','bg-blue-50/40');
+            const unhi = z => z.classList.remove('ring-2','ring-inset','ring-blue-400','bg-blue-50/40');
+
+            function reset() {
+                if (hold) { clearTimeout(hold); hold = null; }
+                if (clone) { clone.remove(); clone = null; }
+                if (card) card.classList.remove('opacity-40');
+                if (zone) unhi(zone);
+                document.body.style.userSelect = '';
+                card = null; dragging = false; zone = null;
+            }
+
+            document.addEventListener('touchstart', e => {
+                if (e.touches.length !== 1) return;
+                const c = e.target.closest('.kanban-card');
+                if (!c || !c.classList.contains('cursor-grab')) return;   // only editable cards
+                card = c; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                hold = setTimeout(() => {
+                    dragging = true;
+                    document.body.style.userSelect = 'none';
+                    card.classList.add('opacity-40');
+                    const r = card.getBoundingClientRect();
+                    clone = card.cloneNode(true);
+                    clone.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;width:' +
+                        r.width + 'px;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.28);transform:translate(' +
+                        r.left + 'px,' + r.top + 'px) rotate(2deg)';
+                    document.body.appendChild(clone);
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }, HOLD);
+            }, { passive: true });
+
+            document.addEventListener('touchmove', e => {
+                if (!card) return;
+                const t = e.touches[0];
+                if (!dragging) {   // moved before the long-press fired → user is scrolling
+                    if (Math.abs(t.clientX - sx) > CANCEL || Math.abs(t.clientY - sy) > CANCEL) {
+                        clearTimeout(hold); hold = null; card = null;
+                    }
+                    return;
+                }
+                e.preventDefault();   // we own the gesture now
+                if (clone) clone.style.transform = 'translate(' + (t.clientX - 24) + 'px,' + (t.clientY - 24) + 'px) rotate(2deg)';
+                const under = document.elementFromPoint(t.clientX, t.clientY);
+                const z = under ? under.closest('.swimlane-drop') : null;
+                if (z !== zone) { if (zone) unhi(zone); if (z) hi(z); zone = z; }
+            }, { passive: false });
+
+            document.addEventListener('touchend', () => {
+                if (!card || !dragging) { reset(); return; }
+                const theCard = card, dropZone = zone;
+                if (clone) { clone.remove(); clone = null; }
+                theCard.classList.remove('opacity-40');
+                if (zone) unhi(zone);
+                document.body.style.userSelect = '';
+                card = null; dragging = false; zone = null;
+                endedAt = Date.now();
+                if (dropZone && typeof handleKanbanDrop === 'function') {
+                    _kDragCard = theCard;
+                    _kDragId   = theCard.dataset.taskId;
+                    handleKanbanDrop({ preventDefault() {} }, dropZone,
+                        dropZone.dataset.colStatus || '', dropZone.dataset.swimlane || 'Default');
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchcancel', reset, { passive: true });
+
+            // Swallow the click a touch fires right after a drag so the card doesn't also open the editor.
+            document.addEventListener('click', e => {
+                if (Date.now() - endedAt < 400 && e.target.closest('.kanban-card')) {
+                    e.stopPropagation(); e.preventDefault();
+                }
+            }, true);
+        })();
+        </script>
     }

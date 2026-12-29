@@ -247,7 +247,7 @@
         </div>
         <form method="post" action="/Master/CreateUser" class="p-6 space-y-4">
             @Html.AntiForgeryToken()
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">Full Name <span class="text-red-500">*</span></label>
                     <input type="text" name="displayName" required placeholder="e.g. Kaviya S."
@@ -264,7 +264,7 @@
                 <input type="email" name="userEmail" placeholder="user@example.com"
                        class="form-input"/>
             </div>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">Password <span class="text-red-500">*</span></label>
                     <input type="password" name="password" required placeholder="Min. 8 characters"
@@ -281,7 +281,7 @@
             </div>
             <div class="border-t border-gray-100 pt-4">
                 <p class="text-xs font-medium text-gray-700 mb-3">Assign to Team <span class="text-gray-400 font-normal">(optional)</span></p>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="form-label">Team</label>
                         <select name="teamId" id="nu-team"

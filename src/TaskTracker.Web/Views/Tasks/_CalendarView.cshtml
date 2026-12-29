@@ -65,7 +65,7 @@
                 </a>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto hidden md:block">
                 <div style="min-width:@(260 + dim * colW)px">
 
                     <div class="flex border-b border-gray-200 bg-gray-50">
@@ -144,6 +144,49 @@
                     }
 
                 </div>
+            </div>
+
+            @* Mobile agenda — vertical list replacing the wide Gantt below md *@
+            <div class="md:hidden divide-y divide-gray-100">
+                @if (!tlEntries.Any())
+                {
+                    <div class="text-center py-12 text-gray-500 text-sm px-4">
+                        No tasks with dates in @fd.ToString("MMMM yyyy")
+                    </div>
+                }
+                @foreach (var ag in tlEntries.OrderBy(x => x.S).ThenBy(x => x.E))
+                {
+                    var aT    = ag.T;
+                    var aJ    = TaskDataJson(aT);
+                    var aClr  = aT.Status switch {
+                        "Done" => "#16a34a", "On track" => "#2563eb", "Delayed" => "#dc2626",
+                        "On hold" => "#f59e0b", "Rejected" => "#ef4444", "Testing" => "#d97706",
+                        "Not Started" => "#7c3aed", _ => "#094f70" };
+                    var aStart = aT.StartDate ?? aT.EndDate ?? aT.TargetDate;
+                    var aEnd   = aT.EndDate ?? aT.TargetDate ?? aT.StartDate;
+                    var aOw    = SplitOwners(aT.Owner).FirstOrDefault() ?? "";
+                    <button type="button" data-task="@aJ" onclick="openCanvas(JSON.parse(this.dataset.task))"
+                            class="w-full flex items-stretch gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100">
+                        <span class="w-1.5 rounded-full shrink-0" style="background:@aClr"></span>
+                        <div class="min-w-0 flex-1 py-0.5">
+                            <div class="flex items-center gap-2">
+                                @if (!string.IsNullOrEmpty(aT.Priority))
+                                {
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 @PriorityBadge(aT.Priority)">@aT.Priority</span>
+                                }
+                                <span class="text-sm font-medium text-gray-800 truncate">@aT.Goal</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500 mt-0.5">
+                                @(aStart?.ToString("MMM d"))@(aEnd.HasValue && aEnd != aStart ? " – " + aEnd.Value.ToString("MMM d") : "")
+                                @if (!string.IsNullOrEmpty(aT.Status)) { <span class="text-gray-400">· @aT.Status</span> }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(aOw))
+                        {
+                            <div class="self-center shrink-0">@Html.Raw(AvatarEl(aOw, ownerColorMap, ownerImageMap))</div>
+                        }
+                    </button>
+                }
             </div>
 
             <div class="px-4 py-3 border-t border-gray-100 bg-gray-50/50 flex flex-wrap items-center gap-3">
