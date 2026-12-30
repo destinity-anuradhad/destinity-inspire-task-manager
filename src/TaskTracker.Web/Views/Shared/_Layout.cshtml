@@ -848,6 +848,15 @@
     </script>
 
     <script>
+    // Off-canvas panels (#task-canvas, #imp-drawer) are rendered inside #main-content
+    // by Razor. Move them to <body> so position:fixed is always viewport-relative and
+    // they're never trapped in a stacking context from #main-content's animation.
+    ['task-canvas','imp-drawer'].forEach(function(id){
+        var el = document.getElementById(id); if (el) document.body.appendChild(el);
+    });
+    </script>
+
+    <script>
     // ── PWA: service worker registration + update prompt + install prompt ──
     (function () {
         function _ttToastStack() { return document.getElementById('_appToastStack'); }
