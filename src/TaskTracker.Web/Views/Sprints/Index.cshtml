@@ -1365,7 +1365,7 @@ async function addCapacityRow() {
 document.addEventListener('DOMContentLoaded', function () {
     try {
         var p = new URLSearchParams(location.search);
-        if (p.get('new') === '1' && typeof openSprintPanel === 'function') { openSprintPanel(null); }
+        if (p.get('new') === '1' && CAP_CAN_MANAGE && typeof openSprintPanel === 'function') { openSprintPanel(null); }
     } catch (e) {}
 });
 </script>
