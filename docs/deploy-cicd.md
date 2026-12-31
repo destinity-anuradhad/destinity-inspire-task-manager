@@ -144,7 +144,10 @@ Variables). If a Variable isn't set, the default baked into the `env:` block of
 ## How a deploy works
 
 1. Checkout the tagged commit.
-2. `npm ci` → `dotnet test` (the deploy **stops here if tests fail**).
+2. `npm ci` → `dotnet test` — **non-blocking**: results show in the log but a
+   failing suite does **not** stop the deploy (`continue-on-error`). The suite has
+   known pre-existing failures; remove `continue-on-error` to re-enable the gate
+   once it's green.
 3. `dotnet publish -c Release -p:Version=<tag without the "v">` → `publish-out`.
    The Release build also minifies Tailwind CSS and regenerates the brand/PWA
    images (the `.csproj` targets).
