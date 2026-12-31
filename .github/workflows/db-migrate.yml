@@ -44,11 +44,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up .NET 10 SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
+      # .NET 10 SDK must be PRE-INSTALLED on the runner (see docs/deploy-cicd.md) —
+      # setup-dotnet can't write to C:\Program Files\dotnet as the service account.
       - name: Install EF Core tools
         run: dotnet tool update --global dotnet-ef --version 10.0.*
 
@@ -78,11 +75,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up .NET 10 SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
+      # .NET 10 SDK must be PRE-INSTALLED on the runner (see docs/deploy-cicd.md) —
+      # setup-dotnet can't write to C:\Program Files\dotnet as the service account.
       - name: Install EF Core tools
         run: dotnet tool update --global dotnet-ef --version 10.0.*
 

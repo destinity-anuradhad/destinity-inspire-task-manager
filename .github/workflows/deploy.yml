@@ -46,15 +46,20 @@ jobs:
       - name: Checkout the tagged commit
         uses: actions/checkout@v4
 
-      - name: Set up .NET 10 SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Set up Node.js (for Tailwind + image build)
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+      # NOTE: the .NET 10 SDK and Node.js must be PRE-INSTALLED on the runner
+      # (system-wide, on the service account's PATH). We don't use
+      # actions/setup-dotnet / setup-node because they install into
+      # C:\Program Files\dotnet, which the runner's non-admin service account
+      # can't write to. See docs/deploy-cicd.md.
+      - name: Verify toolchain is installed on the runner
+        shell: powershell
+        run: |
+          foreach ($t in 'dotnet','node','npm') {
+            if (-not (Get-Command $t -ErrorAction SilentlyContinue)) {
+              throw "'$t' is not on PATH. Install the .NET 10 SDK and Node.js (system-wide) on the runner and restart the runner service. See docs/deploy-cicd.md."
+            }
+          }
+          Write-Host "dotnet $(dotnet --version)  |  node $(node --version)  |  npm $(npm --version)"
 
       - name: Restore npm packages
         working-directory: src/TaskTracker.Web

@@ -96,10 +96,24 @@ dotnet --list-runtimes          # expect a line: Microsoft.AspNetCore.App 10.0.x
 
 Other prerequisites:
 
-- **Git for Windows** on the server (the `actions/checkout` step needs `git` on PATH).
-- **.NET 10 SDK** and **Node.js** are installed automatically per run by the
-  workflow (`actions/setup-dotnet` / `actions/setup-node`); pre-installing them
-  only makes runs faster.
+- **Git for Windows** on the server — `actions/checkout` needs `git` ≥ 2.18 on
+  PATH, otherwise it falls back to a ZIP download that breaks on long Windows
+  paths. After installing, **restart the runner service** so it picks up PATH.
+- **.NET 10 SDK** (to build) and **Node.js LTS** (Tailwind + image build),
+  installed **system-wide** and on the runner service account's PATH. The
+  workflow does **not** auto-install them — `actions/setup-dotnet` can't write to
+  `C:\Program Files\dotnet` as a non-admin service account. Install both once
+  (direct installers: <https://dotnet.microsoft.com/download/dotnet/10.0> → SDK,
+  and <https://nodejs.org>), then **restart the runner service**.
+
+> After installing Git / the SDK / Node, always **restart the runner service**
+> (`./svc.cmd stop; ./svc.cmd start`) — a running service keeps the PATH it had
+> at startup.
+>
+> **Keep the runner OUT of `C:\inetpub\wwwroot`.** If the runner's work folder is
+> under the web root, every build checks out the repo (including
+> `appsettings.json` secrets) into a web-served folder. Install the runner under
+> e.g. `C:\actions-runner`.
 - An IIS **site + application pool** already pointing at `IIS_SITE_PATH`.
 - Outbound **HTTPS (443)** to github.com. No inbound ports are required.
 
