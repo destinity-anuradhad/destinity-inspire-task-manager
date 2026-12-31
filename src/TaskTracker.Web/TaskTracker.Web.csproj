@@ -14,6 +14,7 @@
   <!-- Exclude orphaned / source-only assets that are not served to browsers (#70) -->
   <ItemGroup>
     <Content Remove="wwwroot\assets\img\destinity-inspire-login-bg.png" />
+    <Content Remove="wwwroot\assets\img\destinity-glass-source.png" />
   </ItemGroup>
   <ItemGroup>
     <!-- OpenAPI document for the v1 integration API (/api/v1/openapi.json) -->
@@ -29,7 +30,7 @@
     <Exec Command="npm run css:build" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
-  <!-- Regenerate WebP logo from PNG source at publish time (#70).
+  <!-- Generate glass brand variants from the supplied PNG at publish time.
        Run 'npm install' once in src/TaskTracker.Web/ to install sharp-cli. -->
   <Target Name="OptimiseImages" AfterTargets="BuildTailwind" Condition="'$(Configuration)' == 'Release'">
     <Exec Command="npm run img:optimize" WorkingDirectory="$(MSBuildProjectDirectory)" ContinueOnError="true" />

@@ -1,0 +1,20 @@
+@model TaskTracker.Models.TaskItem
+@{
+    var overdue = Model.EndDate.HasValue && Model.EndDate.Value.Date < DateTime.Today;
+    var dueToday = Model.EndDate.HasValue && Model.EndDate.Value.Date == DateTime.Today;
+    var tone = Model.Status switch { "Blocked" => "rose", "In Progress" or "Active" => "sky", "In QA" => "lilac", _ => "neutral" };
+    var typeTone = Model.ItemType switch { "Bug" => "rose", "Feature" => "sky", "Story" => "mint", "Epic" => "lilac", _ => "teal" };
+}
+<a href="/Tasks?highlight=@Model.Id" class="pd-task-row" data-task-id="@Model.Id">
+    <span class="pd-task-main">
+        <span class="pd-task-type pd-tone-@typeTone" aria-hidden="true">@(string.IsNullOrEmpty(Model.ItemType) ? "T" : Model.ItemType[..1])</span>
+        <span class="pd-task-copy"><strong title="@Model.Goal">@Model.Goal</strong><span><span>#@Model.Id</span><span>@(string.IsNullOrEmpty(Model.Property) ? Model.Project : Model.Property)</span>@if (!string.IsNullOrEmpty(Model.Priority)) { <span class="pd-priority @(Model.Priority is "Critical" or "High" ? "is-high" : "")">@Model.Priority</span> }</span></span>
+    </span>
+    <span class="pd-task-due @(overdue ? "is-overdue" : dueToday ? "is-today" : "")">
+        @if (Model.EndDate.HasValue) { <time datetime="@Model.EndDate.Value.ToString("yyyy-MM-dd")">@(dueToday ? "Today" : Model.EndDate.Value.ToString("dd MMM"))</time> }
+        else { <span>No due date</span> }
+        @if (overdue) { <span>Overdue</span> }
+    </span>
+    <span class="pd-task-hours">@(Model.Weight?.ToString("0.##") ?? "—")<span> / @(Model.ActualHours?.ToString("0.##") ?? "—")h</span></span>
+    <span class="pd-task-status pd-tone-@tone" title="@Model.Status">@Model.Status</span>
+</a>

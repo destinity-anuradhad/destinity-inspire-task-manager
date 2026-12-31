@@ -6,17 +6,16 @@
     if (initials.Length > 2) initials = initials[..2];
 }
 
-<div class="max-w-2xl mx-auto space-y-6">
+<div class="profile-screen w-full space-y-6">
 
     <div class="page-hd">
         <div class="page-hd-left">
-            <h1>My Profile</h1>
             <p>Manage your account settings</p>
         </div>
     </div>
 
     @* ── Activity stats ── *@
-    <div class="app-card p-6">
+    <div class="app-card profile-summary p-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-4">Activity Summary</h2>
         <div class="grid grid-cols-3 gap-4 text-center divide-x divide-gray-100">
             <div>

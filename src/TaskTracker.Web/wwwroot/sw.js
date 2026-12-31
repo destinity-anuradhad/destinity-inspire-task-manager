@@ -1,40 +1,40 @@
-/* Destinity Inspire Task Manager — service worker.
+/* Destinity Inspire Task Manager â€” service worker.
  *
  * Scope: installable app shell with ONLINE data. We deliberately never cache
- * authenticated HTML or data — pages carry per-user content and antiforgery
+ * authenticated HTML or data â€” pages carry per-user content and antiforgery
  * tokens, so reusing them across sessions would be both stale and unsafe.
  *
- *   • Static assets (css/js/img/fonts) → cache-first (fast, offline-capable).
- *   • Page navigations               → network-first, fall back to /offline.html.
- *   • /api/*, /hubs/*, /Account/*, /health/* → never intercepted (always network).
+ *   â€¢ Stylesheets + app JS (/css/*, /js/*)   â†’ network-first (UI changes always
+ *                                               show when online; cache offline).
+ *   â€¢ Other static (images/fonts/vendor libs) â†’ cache-first (fast, offline-ready).
+ *   â€¢ Page navigations                        â†’ network-first, fall back to /offline.html.
+ *   â€¢ /api/*, /hubs/*, /Account/*, /health/*  â†’ never intercepted (always network).
  *
- * Bump CACHE_VERSION on each deploy that changes the precached shell so old
- * caches are purged on activate.
+ * The SW calls skipWaiting()/clients.claim() so a new version takes over on the
+ * next load automatically (the page reloads once on controllerchange). No
+ * "clear site data" dance needed. Bump CACHE_VERSION on each shell change.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v6-glass';
 const STATIC_CACHE  = `tt-static-${CACHE_VERSION}`;
 
-// Minimal shell that should be available offline. Versioned assets (app.css via
-// asp-append-version) are added to the cache on first fetch by cacheFirst().
+// Minimal shell for offline. NOTE: brand.css / app JS are intentionally NOT
+// precached â€” they change often and are served fresh (network-first) so the UI
+// is never stuck on a stale copy.
 const PRECACHE = [
   '/offline.html',
-  '/css/brand.css',
-  '/js/tasks.js',
-  '/js/tt-select.js',
-  '/assets/img/destinity-inspire.svg',
-  '/assets/img/pwa/icon-192.png',
+  '/assets/img/destinity-glass.png',
+  '/assets/img/pwa/glass-icon-192.png',
 ];
 
-const STATIC_RE = /\.(?:css|js|mjs|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
+const STATIC_RE = /\.(?:svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|otf)$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
       // Don't let one missing asset abort the whole install.
       .then((cache) => Promise.allSettled(PRECACHE.map((u) => cache.add(u))))
+      .then(() => self.skipWaiting())   // take over ASAP â€” no manual "Refresh" needed
   );
-  // Note: no skipWaiting() here — a new SW stays "waiting" so the page can show
-  // an update toast and activate it on the user's "Refresh" (see _Layout).
 });
 
 self.addEventListener('activate', (event) => {
@@ -45,7 +45,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Let the page tell a waiting SW to take over immediately (see registration script).
+// Back-compat: a page can still ask a waiting SW to activate.
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
@@ -65,14 +65,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets → cache-first.
-  if (STATIC_RE.test(p) || p.startsWith('/assets/') || p.startsWith('/css/') ||
-      p.startsWith('/js/') || p.startsWith('/lib/')) {
+  // Stylesheets + app JS â†’ network-first so UI/behaviour changes always show.
+  if (p.endsWith('.css') || p.startsWith('/css/') || p.startsWith('/js/')) {
+    event.respondWith(networkFirst(req));
+    return;
+  }
+
+  // Other static assets (images, fonts, vendor libs) â†’ cache-first.
+  if (STATIC_RE.test(p) || p.startsWith('/assets/') || p.startsWith('/lib/')) {
     event.respondWith(cacheFirst(req));
     return;
   }
 
-  // HTML page loads → network-first, offline fallback. Never cached (per-user + CSRF).
+  // HTML page loads â†’ network-first, offline fallback. Never cached (per-user + CSRF).
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() => caches.match('/offline.html', { ignoreSearch: true }))
@@ -80,6 +85,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 });
+
+async function networkFirst(req) {
+  try {
+    const res = await fetch(req);
+    if (res && res.ok && res.type === 'basic') {
+      const cache = await caches.open(STATIC_CACHE);
+      cache.put(req, res.clone());
+    }
+    return res;
+  } catch (err) {
+    return (await caches.match(req, { ignoreVary: true })) || Response.error();
+  }
+}
 
 async function cacheFirst(req) {
   const cached = await caches.match(req, { ignoreVary: true });

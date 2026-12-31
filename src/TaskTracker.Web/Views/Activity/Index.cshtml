@@ -109,9 +109,9 @@
                     ? (fTeam.HasValue && teamNames.TryGetValue(fTeam.Value, out var _tn) ? $" · {_tn}" : " · All teams")
                     : "";
             }
-            <p>@totalCount @(hasFilter ? "matching" : "total") entries@teamLabel</p>
+            <p>@totalCount @(hasFilter ? "matching" : "total") entries@(teamLabel)</p>
         </div>
-        <div class="page-hd-right flex items-center gap-2">
+        <div class="page-hd-right activity-actions flex items-center gap-2">
             @{
                 var exportQs = new System.Text.StringBuilder("?");
                 if (fCategory != "") exportQs.Append($"category={Uri.EscapeDataString(fCategory)}&");
@@ -123,12 +123,12 @@
             <a href="/Activity/Export@(exportQs.ToString().TrimEnd('&','?'))" class="btn btn-sm btn-ghost">
                 Export CSV
             </a>
-            <form method="post" action="/Activity/Purge" class="flex items-center gap-2"
+            <form method="post" action="/Activity/Purge" class="activity-purge-form flex items-center gap-2"
                   onsubmit="return confirm('Permanently delete audit entries older than the retention window? This cannot be undone.');">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="confirm" value="true" />
-                <label class="text-xs text-gray-500">Retain</label>
-                <input type="number" name="retainDays" min="1" value="365"
+                <label for="activity-retain-days" class="text-xs text-gray-500">Retain</label>
+                <input type="number" id="activity-retain-days" name="retainDays" min="1" value="365"
                        class="w-20 border border-gray-200 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <span class="text-xs text-gray-500">days</span>
                 <button type="submit" class="px-3 py-2 text-sm text-red-600 hover:underline font-medium">Purge older</button>

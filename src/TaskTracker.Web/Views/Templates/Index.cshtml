@@ -19,7 +19,8 @@
     @if (TempData["Error"] != null) { <div class="alert alert-error mb-4">@TempData["Error"]</div> }
     @if (canManage)
     {
-        <form method="post" action="/Templates/Save" class="app-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <details class="app-composer" data-app-composer><summary><span class="app-composer-icon" aria-hidden="true">＋</span><span><strong>New template</strong><small>A head start for the work you do often.</small></span><span class="app-composer-arrow" aria-hidden="true">↗</span></summary>
+<form method="post" action="/Templates/Save" class="app-compose-form p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
             @Html.AntiForgeryToken()
             <div class="form-group"><label class="form-label">Template name</label><input name="name" required maxlength="200" class="form-input" /></div>
             <div class="form-group"><label class="form-label">Work item type</label><select name="itemType" class="form-input">@foreach (var type in new[] { "Task", "Bug", "Story" }) { <option value="@type">@type</option> }</select></div>
@@ -30,10 +31,11 @@
             <div class="form-group md:col-span-3"><label class="form-label">Checklist seeds <span class="text-gray-400">(one per line)</span></label><textarea name="checklistText" rows="3" class="form-input" placeholder="Take backup&#10;Run smoke tests"></textarea></div>
             <div><button class="btn-primary">Create Template</button></div>
         </form>
+</details>
     }
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     @foreach (var template in Model)
-    { <div class="app-card p-5"><div class="flex justify-between gap-3"><div><h2 class="font-semibold text-gray-800">@template.Name</h2><p class="text-xs text-gray-500 mt-1">@template.ItemType · @EstimateLabel(template.Estimate)</p></div>@if (canManage) { <form method="post" action="/Templates/Delete">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@template.Id" /><button class="btn btn-xs btn-outline-danger">Delete</button></form> }</div>@if (!string.IsNullOrWhiteSpace(template.Notes)) { <p class="text-sm text-gray-600 mt-3">@template.Notes</p> }@if (!string.IsNullOrWhiteSpace(template.Labels)) { <p class="text-xs mt-3" style="color:var(--brand)">@template.Labels</p> }</div> }
+    { <div class="app-card app-record-card p-5"><span class="app-record-icon" aria-hidden="true"><svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 3h8l4 4v13H4V3h4zm0 7h8M8 14h8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="flex justify-between gap-3"><div><h2 class="font-semibold text-gray-800">@template.Name</h2><p class="text-xs text-gray-500 mt-1">@template.ItemType · @EstimateLabel(template.Estimate)</p></div>@if (canManage) { <form method="post" action="/Templates/Delete">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@template.Id" /><button class="btn btn-xs btn-outline-danger">Delete</button></form> }</div>@if (!string.IsNullOrWhiteSpace(template.Notes)) { <p class="text-sm text-gray-600 mt-3">@template.Notes</p> }@if (!string.IsNullOrWhiteSpace(template.Labels)) { <p class="text-xs mt-3" style="color:var(--brand)">@template.Labels</p> }</div> }
     </div>
-    @if (Model.Count == 0) { <p class="text-sm text-gray-500">No templates for this team yet.</p> }
+    @if (Model.Count == 0) { <div class="app-card app-empty-state"><span class="app-empty-symbol" aria-hidden="true">▤</span><h2>Make room for repeatable work</h2><p>Your team’s templates will appear here. Create one to get started.</p></div> }
 </div>

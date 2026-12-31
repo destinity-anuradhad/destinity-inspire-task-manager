@@ -8,8 +8,8 @@
 
 <style>
     /* ── Telegram/iMessage-inspired chat ── */
-    .sk-shell   { background:#edf2f7; }
-    .sk-head    { background:#fff; border-bottom:1px solid #e4e9ee; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .sk-shell   { background:#f3f6fa; }
+    .sk-head    { background:#fff; border-bottom:1px solid #e8edf2; box-shadow:0 1px 3px rgba(16,24,40,.05); }
     .sk-muted   { color:#607080; }
     .sk-faint   { color:#97aab5; }
     .sk-title   { color:#1a2530; }
@@ -17,7 +17,7 @@
     .sk-accent  { color:#094f70; }
 
     /* Chat messages area */
-    #chat-messages { background:#edf2f7; }
+    #chat-messages { background:#f3f6fa; }
 
     /* Message rows — no full-width hover, let bubble show actions */
     .sk-row       { }
@@ -33,9 +33,9 @@
     .sk-out .sk-edited { color:rgba(255,255,255,.55); }
 
     /* Bubbles */
-    .sk-bubble  { display:inline-block; max-width:min(70%,520px); padding:8px 12px 6px; position:relative; word-break:break-word; }
-    .sk-in      { background:#fff; border-radius:4px 18px 18px 18px; box-shadow:0 1px 3px rgba(0,0,0,.1); color:#1a2530; }
-    .sk-out     { background:#094f70; border-radius:18px 4px 18px 18px; color:#fff; }
+    .sk-bubble  { display:inline-block; max-width:min(70%,520px); padding:9px 13px 7px; position:relative; word-break:break-word; }
+    .sk-in      { background:#fff; border-radius:6px 18px 18px 18px; box-shadow:0 1px 2px rgba(16,24,40,.09),0 1px 1px rgba(16,24,40,.04); color:#1a2530; }
+    .sk-out     { background:linear-gradient(135deg,#0b6a96 0%,#094f70 100%); border-radius:18px 6px 18px 18px; color:#fff; box-shadow:0 1px 3px rgba(9,79,112,.28); }
     .sk-grouped { border-radius:18px !important; }
     .sk-bname   { font-size:12px; font-weight:700; margin-bottom:3px; }
     .sk-bmeta   { font-size:10px; text-align:right; margin-top:3px; user-select:none; }
@@ -45,7 +45,7 @@
 
     /* Date chip — centered, no side lines */
     .sk-day-line  { display:none; }
-    .sk-day-chip  { background:rgba(0,0,0,.08); color:#4a5a68; border:none; font-size:12px; font-weight:600; padding:4px 14px; border-radius:12px; }
+    .sk-day-chip  { background:#fff; color:#55697a; border:1px solid #e6ebf1; box-shadow:0 1px 2px rgba(16,24,40,.06); font-size:12px; font-weight:600; padding:4px 14px; border-radius:12px; }
 
     /* Reactions */
     .sk-react-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:12px; background:rgba(255,255,255,.92); border:1px solid rgba(0,0,0,.08); color:#3a3a3a; font-size:13px; line-height:20px; }
@@ -54,7 +54,7 @@
 
     /* System / activity events — full-width info card */
     .sk-event-card { width:100%; }
-    .sk-event-body { background:rgba(0,0,0,.06); color:#3d4f5c; font-size:13.5px; line-height:1.7; padding:10px 18px; border-radius:12px; white-space:pre-wrap; word-break:break-word; width:100%; display:block; }
+    .sk-event-body { background:#eef3f8; color:#45586a; border:1px solid #e3ebf2; font-size:13.5px; line-height:1.7; padding:10px 18px; border-radius:12px; white-space:pre-wrap; word-break:break-word; width:100%; display:block; }
     .sk-event-body .sk-link { font-weight:600; }
     .sk-event-meta { display:none; }
 
@@ -68,14 +68,14 @@
     .sk-actbtn-del:hover { color:#e01e5a; }
 
     /* Composer — WhatsApp/Telegram pill style */
-    .sk-composer  { background:#fff; border:none; border-radius:20px; box-shadow:0 1px 5px rgba(0,0,0,.14); transition:box-shadow .15s; overflow:hidden; }
-    .sk-composer:focus-within { box-shadow:0 1px 10px rgba(9,79,112,.22); }
+    .sk-composer  { background:#fff; border:1px solid #e6ebf1; border-radius:22px; box-shadow:0 2px 10px rgba(16,24,40,.07); transition:box-shadow .15s, border-color .15s; overflow:hidden; }
+    .sk-composer:focus-within { border-color:#094f70; box-shadow:0 2px 14px rgba(9,79,112,.16); }
     .sk-input     { color:#1a2530; }
     .sk-input::placeholder { color:#97aab5; }
     .sk-iconbtn   { color:#607080; }
     .sk-iconbtn:hover { color:#1a2530; background:#f1f4f7; }
-    .sk-send      { background:#094f70; color:#fff; transition:background .15s, transform .1s; border-radius:50% !important; width:34px; height:34px; display:flex; align-items:center; justify-content:center; padding:0 !important; flex-shrink:0; }
-    .sk-send:hover{ background:#0b6a96; }
+    .sk-send      { background:linear-gradient(135deg,#0b6a96,#094f70); color:#fff; transition:background .15s, transform .1s; border-radius:50% !important; width:36px; height:36px; display:flex; align-items:center; justify-content:center; padding:0 !important; flex-shrink:0; box-shadow:0 2px 8px -1px rgba(9,79,112,.4); }
+    .sk-send:hover{ background:linear-gradient(135deg,#0d7aad,#0a5c83); }
     .sk-send:active { transform:scale(.9); }
     .sk-send:disabled { opacity:.4; cursor:default; }
 
@@ -124,10 +124,11 @@
 
     <!-- header -->
     <div class="sk-head h-14 px-5 flex items-center gap-2 shrink-0">
-        <span class="text-xl font-extrabold sk-title leading-none">#</span>
-        <span class="sk-title font-extrabold text-[17px]">@channel</span>
-        <span class="w-px h-5 bg-gray-200 mx-2 hidden sm:block"></span>
-        <span class="sk-muted text-[13px] truncate hidden sm:block">Team chat — everyone in @teamName can post</span>
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-lg font-extrabold shrink-0" style="background:linear-gradient(135deg,#0b6a96,#094f70);box-shadow:0 2px 8px -1px rgba(9,79,112,.4)">#</div>
+        <div class="flex flex-col leading-tight min-w-0">
+            <span class="sk-title font-extrabold text-[16px] truncate">@channel</span>
+            <span class="sk-muted text-[12px] truncate hidden sm:block">Team chat · everyone in @teamName can post</span>
+        </div>
         <div class="ml-auto flex items-center gap-1">
             <span id="chat-conn" class="sk-muted text-[11px] mr-2">connecting…</span>
             <button onclick="_chatToggleFiles()" title="Shared files" class="sk-iconbtn p-1.5 rounded-md transition-colors">
@@ -167,13 +168,13 @@
             </button>
 
             <!-- composer -->
-            <div class="px-5 pb-5 pt-1 shrink-0 relative">
+            <div class="chat-composer-wrap px-5 pb-5 pt-1 shrink-0 relative">
                 @Html.AntiForgeryToken()
                 <div id="chat-mention-pop" class="sk-mpop hidden absolute left-7 bottom-full mb-2 z-30"></div>
-                <div id="chat-typing" class="h-5 px-1 text-[12px] sk-muted flex items-center"></div>
+                <div id="chat-typing" class="h-5 px-1 text-[12px] sk-muted flex items-center" aria-live="polite"></div>
                 <div id="chat-files" class="hidden flex flex-wrap gap-2 mb-2"></div>
                 <div class="sk-composer">
-                    <textarea id="chat-input" rows="1" placeholder="Message #@channel" maxlength="4000"
+                    <textarea id="chat-input" rows="1" placeholder="Message #@channel" maxlength="4000" aria-label="Message #@channel" aria-describedby="chat-composer-help"
                               class="sk-input w-full resize-none border-0 focus:outline-none text-[15px] px-3 pt-2.5 bg-transparent max-h-40 sk-scroll"
                               oninput="_chatOnInput(this)" onkeydown="_chatKeydown(event)"></textarea>
                     <div class="flex items-center gap-1 px-2 py-1.5">
@@ -189,7 +190,7 @@
                         </button>
                     </div>
                 </div>
-                <p class="sk-faint text-[11px] mt-1.5 px-1"><b>Enter</b> to send · <b>Shift+Enter</b> newline · <b>@@</b> to mention · <b>#123</b> links a task · attach/paste/drop files (10 MB)</p>
+                <p id="chat-composer-help" class="sk-faint text-[11px] mt-1.5 px-1"><b>Enter</b> to send · <b>Shift+Enter</b> newline · <b>@@</b> to mention · <b>#123</b> links a task · attach/paste/drop files (10 MB)</p>
             </div>
         </div>
 

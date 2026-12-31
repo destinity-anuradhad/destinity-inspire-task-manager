@@ -9,22 +9,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Sign In – Team Destinity Inspire</title>
-    <link rel="icon" type="image/x-icon" href="/assets/img/destinity-inspire.ico" />
+    @await Html.PartialAsync("_BrandIcons")
 
     @* PWA: expose installability on the first page a user sees (login is pre-auth) *@
-    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#094f70" />
-    <link rel="apple-touch-icon" href="/assets/img/pwa/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Task Manager" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     @if (ViewBag.RecaptchaEnabled == true && !string.IsNullOrEmpty((string)ViewBag.RecaptchaSiteKey))
     {
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     }
     <style>
+        /* ── Typography: Inter (body + headings) ── */
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
         /* ── Left panel base ── */
         .login-left {
             background: #042233;
@@ -114,8 +119,9 @@
         .km-chip  { height:22px; border-radius:5px; margin-bottom:4px; }
 
     </style>
+    <link rel="stylesheet" href="/css/workspace.css" asp-append-version="true" />
 </head>
-<body class="min-h-screen flex">
+<body class="auth-page auth-login min-h-screen flex">
 
     <!-- ── Left panel ── -->
     <div class="hidden lg:flex lg:w-3/5 xl:w-2/3 relative login-left">
@@ -326,7 +332,7 @@
         <!-- Brand overlay at bottom -->
         <div class="absolute bottom-0 left-0 right-0 z-10 px-10 pb-10 pt-24"
              style="background:linear-gradient(to top, rgba(4,34,51,0.95) 0%, transparent 100%)">
-            <img src="/assets/img/destinity-inspire-full.png" alt="Destinity Inspire"
+            <img src="/assets/img/destinity-glass.png" alt="Destinity Inspire"
                  class="h-12 w-auto mb-4 drop-shadow-xl" onerror="this.style.display='none'" />
             <h1 class="text-2xl font-bold text-white tracking-tight">Team Destinity Inspire</h1>
             <p class="text-sm text-white/50 mt-1">Task management for hotel software teams</p>
@@ -334,10 +340,10 @@
     </div>
 
     <!-- ── Right panel ── -->
-    <div class="w-full lg:w-2/5 xl:w-1/3 flex items-center justify-center bg-white px-8 py-12 relative">
+    <div class="login-form-panel w-full lg:w-2/5 xl:w-1/3 flex items-center justify-center bg-white px-8 py-12 relative">
 
         <div class="absolute top-6 left-8 lg:hidden flex items-center gap-2">
-            <img src="/assets/img/destinity-inspire.svg" alt="" class="h-7 w-auto"
+            <img src="/assets/img/destinity-glass.png" alt="" class="h-7 w-auto"
                  onerror="this.style.display='none'" />
             <span class="font-bold text-[#094f70] text-sm">Team Destinity Inspire</span>
         </div>
@@ -371,8 +377,8 @@
                 @Html.AntiForgeryToken()
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Username</label>
-                        <input type="text" name="username" required autofocus autocomplete="username"
+                        <label for="loginUsername" class="block text-sm font-medium text-gray-700 mb-1.5">Username</label>
+                        <input id="loginUsername" type="text" name="username" required autofocus autocomplete="username"
                                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm
                                       focus:outline-none bg-gray-50 transition-all placeholder-gray-400"
                                onfocus="this.style.borderColor='#094f70';this.style.boxShadow='0 0 0 3px rgba(9,79,112,0.15)'"
@@ -380,8 +386,8 @@
                                placeholder="Enter your username" />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-                        <input type="password" name="password" required autocomplete="current-password"
+                        <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+                        <input id="loginPassword" type="password" name="password" required autocomplete="current-password"
                                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm
                                       focus:outline-none bg-gray-50 transition-all placeholder-gray-400"
                                onfocus="this.style.borderColor='#094f70';this.style.boxShadow='0 0 0 3px rgba(9,79,112,0.15)'"

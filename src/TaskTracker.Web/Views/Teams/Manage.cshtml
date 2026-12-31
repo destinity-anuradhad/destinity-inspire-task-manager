@@ -18,7 +18,7 @@
 
 <div class="page-hd">
     <div class="page-hd-left">
-        <h1>@Model.Name</h1>
+        <h2 class="text-lg font-semibold">@Model.Name</h2>
         <p>
             <a href="/Teams" class="hover:underline">Teams</a>
             <span class="mx-1">›</span>
@@ -27,7 +27,7 @@
     </div>
 </div>
 
-<div class="grid gap-6 lg:grid-cols-3">
+<div class="team-manage-grid grid gap-6 lg:grid-cols-3">
 
     <!-- Team Info -->
     <div class="app-card p-6">
@@ -81,7 +81,7 @@
         {
             <div class="app-card p-5">
                 <h3 class="font-semibold text-gray-900 mb-4 text-sm">Add Member</h3>
-                <form method="post" action="/Teams/AddMember" class="flex gap-3 flex-wrap">
+                <form method="post" action="/Teams/AddMember" class="team-add-member-form flex gap-3 flex-wrap">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="teamId" value="@Model.Id"/>
                     <select name="userId" class="form-input flex-1 min-w-[160px]">
@@ -113,7 +113,7 @@
                     <form method="post" action="/Teams/CreateUser" class="space-y-3">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="teamId" value="@Model.Id"/>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="form-label">Full Name <span class="text-red-400">*</span></label>
                                 <input type="text" name="displayName" required placeholder="e.g. Kaviya S."
@@ -125,7 +125,7 @@
                                        class="form-input"/>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="form-label">Email <span class="text-gray-300">(optional)</span></label>
                                 <input type="email" name="userEmail" placeholder="user@example.com"
@@ -137,7 +137,7 @@
                                        class="form-input"/>
                             </div>
                         </div>
-                        <div class="flex items-end gap-3">
+                        <div class="flex flex-wrap items-end gap-3">
                             <div class="flex-1">
                                 <label class="form-label">Team Role</label>
                                 <select name="teamRole"
@@ -181,23 +181,23 @@
                 <div class="divide-y divide-gray-50">
                     @foreach (var m in members)
                     {
-                        <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50/50">
+                        <div class="team-member-row flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50/50">
                             @if (!string.IsNullOrEmpty(m.ImagePath))
                             {
-                                <img src="@m.ImagePath" class="w-9 h-9 rounded-full object-cover flex-shrink-0"/>
+                                <img src="@m.ImagePath" alt="" class="w-9 h-9 rounded-full object-cover flex-shrink-0"/>
                             }
                             else
                             {
                                 <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
                                      style="background:@(m.Color ?? "#3b82f6")">@Initials(m.DisplayName)</div>
                             }
-                            <div class="flex-1 min-w-0">
+                            <div class="team-member-identity flex-1 min-w-0">
                                 <p class="text-sm font-medium text-gray-900 truncate">@m.DisplayName</p>
                                 <p class="text-xs text-gray-400">@m.Username · Joined @m.JoinedAt.ToString("dd MMM yyyy")</p>
                             </div>
                             @if (m.SystemRole == "Admin")
                             {
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">SysAdmin</span>
+                                <span class="team-member-badge text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">SysAdmin</span>
                             }
                             @{
                                 var canEditMember = isSysAdmin || m.SystemRole != "Admin";
@@ -205,11 +205,11 @@
                             <!-- Role change — locked for SysAdmin rows unless viewer is SysAdmin -->
                             @if (canEditMember)
                             {
-                                <form method="post" action="/Teams/UpdateRole" class="flex-shrink-0">
+                                <form method="post" action="/Teams/UpdateRole" class="team-member-role flex-shrink-0">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="teamId" value="@Model.Id"/>
                                     <input type="hidden" name="userId" value="@m.UserId"/>
-                                    <select name="teamRole" onchange="this.form.submit()"
+                                    <select name="teamRole" aria-label="Role for @m.DisplayName" onchange="this.form.submit()"
                                             class="text-xs border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#094f70] @RoleBadge(m.TeamRole)">
                                         @Html.Raw($"<option value='Member'{(m.TeamRole=="Member" ? " selected" : "")}>Member</option>")
                                         @Html.Raw($"<option value='TeamLead'{(m.TeamRole=="TeamLead" ? " selected" : "")}>Team Lead</option>")
@@ -217,12 +217,12 @@
                                     </select>
                                 </form>
                                 <!-- Remove -->
-                                <form method="post" action="/Teams/RemoveMember"
+                                <form method="post" action="/Teams/RemoveMember" class="team-member-remove"
                                       onsubmit="return confirm('Remove @m.DisplayName from this team?')">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="teamId" value="@Model.Id"/>
                                     <input type="hidden" name="userId" value="@m.UserId"/>
-                                    <button type="submit"
+                                    <button type="submit" aria-label="Remove @m.DisplayName from team"
                                             class="p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -232,7 +232,7 @@
                             }
                             else
                             {
-                                <span class="text-[10px] text-gray-400 italic px-2">protected</span>
+                                <span class="team-member-protected text-[10px] text-gray-400 italic px-2">protected</span>
                             }
                         </div>
                     }

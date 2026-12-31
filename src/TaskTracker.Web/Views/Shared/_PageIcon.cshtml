@@ -1,0 +1,22 @@
+@model string
+@{
+    var path = Model switch
+    {
+        "Tasks" or "Templates" => "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5V3h6v4H9V5zm0 8h6m-6 4h4",
+        "Projects" => "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z",
+        "Sprints" => "M13 3 4 14h7v7l9-11h-7V3z",
+        "Recurrence" => "M3 11a9 9 0 0115-6l3 3m0-5v5h-5M21 13a9 9 0 01-15 6l-3-3m0 5v-5h5",
+        "Charts" or "Forecast" => "M4 20V11h4v9H4zm6 0V7h4v13h-4zm6 0V3h4v17h-4z",
+        "Queries" => "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-4-7 4V5z",
+        "Teams" => "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m20 0v-2a4 4 0 00-3-3.87M13 3a4 4 0 010 8M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+        "Profile" => "M20 21v-2a7 7 0 00-14 0v2M16 7a4 4 0 11-8 0 4 4 0 018 0z",
+        "MyApiKeys" or "ApiClients" => "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.7 5.7L11 17H9v2H7v2H4v-3l6-6a6 6 0 1111-3z",
+        "EmailOutbox" => "M3 5h18v14H3V5zm0 1 9 7 9-7",
+        "Import" => "M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5",
+        "Activity" => "M3 12h4l3-9 4 18 3-9h4",
+        "Sla" => "M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7l-9-4zm-4 9 3 3 5-6",
+        "Webhooks" or "Automations" => "M9 15 15 9m-6 8-2 2a4 4 0 01-6-6l4-4a4 4 0 016 0m2-2 2-2a4 4 0 016 6l-4 4a4 4 0 01-6 0",
+        _ => "M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"
+    };
+}
+<svg width="23" height="23" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="@path"/></svg>

@@ -13,7 +13,9 @@
     @if (TempData["Error"] != null) { <div class="alert alert-error mb-4">@TempData["Error"]</div> }
     @if (canManage)
     {
-        <form method="post" action="/Projects/Save" class="app-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <details class="app-card project-create-card app-composer" data-app-composer>
+            <summary><span class="project-create-icon" aria-hidden="true">＋</span><span><strong>Create a project</strong><small>Give your team’s next big idea a home.</small></span><span class="project-create-toggle" aria-hidden="true">⌄</span></summary>
+        <form method="post" action="/Projects/Save" class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
             @Html.AntiForgeryToken()
             <div class="form-group"><label class="form-label">Project name</label><input name="name" required maxlength="200" class="form-input" /></div>
             <div class="form-group"><label class="form-label">Lead</label><select name="leadUserId" class="form-input"><option value="">Unassigned</option>@foreach (var user in members) { <option value="@user.Id">@user.DisplayName</option> }</select></div>
@@ -21,11 +23,12 @@
             <div class="form-group md:col-span-2"><label class="form-label">Description</label><input name="description" maxlength="2000" class="form-input" /></div>
             <div class="flex items-end"><button class="btn-primary">Create Project</button></div>
         </form>
+        </details>
     }
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     @foreach (var project in Model)
     {
-        <div class="app-card p-5"><div class="flex justify-between gap-3"><div><h2 class="font-semibold text-gray-800">@project.Name</h2><p class="text-xs text-gray-500 mt-1">Lead: @(project.LeadUserId.HasValue && leads.TryGetValue(project.LeadUserId.Value, out var lead) ? lead : "Unassigned")</p></div><span class="text-xs font-semibold text-green-700">@project.Status</span></div>
+        <div class="app-card project-workspace-card p-5"><span class="project-folder-icon" aria-hidden="true"><svg width="23" height="23" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div class="flex justify-between gap-3"><div><h2 class="font-semibold text-gray-800">@project.Name</h2><p class="text-xs text-gray-500 mt-1">Lead: @(project.LeadUserId.HasValue && leads.TryGetValue(project.LeadUserId.Value, out var lead) ? lead : "Unassigned")</p></div><span class="project-status text-xs font-semibold text-green-700">@project.Status</span></div>
             @if (!string.IsNullOrWhiteSpace(project.Description)) { <p class="text-sm text-gray-600 mt-3">@project.Description</p> }
             @if (project.TargetDate.HasValue) { <p class="text-xs text-gray-500 mt-3">Target: @project.TargetDate.Value.ToString("d MMM yyyy")</p> }
             @if (releases.TryGetValue(project.Id, out var projectReleases) && projectReleases.Count > 0)
@@ -47,5 +50,8 @@
         </div>
     }
     </div>
-    @if (Model.Count == 0) { <p class="text-sm text-gray-500">No active projects for this team.</p> }
+    @if (Model.Count == 0)
+    {
+        <div class="app-card workspace-empty-state"><span class="project-folder-icon" aria-hidden="true"><svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke-width="1.6" stroke-linejoin="round"/></svg></span><h2>A fresh space for your next project</h2><p>No active projects for this team yet.</p></div>
+    }
 </div>

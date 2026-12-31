@@ -30,7 +30,7 @@ public class TasksController(ITaskService tasks, ITeamService teams, IProjectSer
         string[]? owner = null, string[]? status = null, string[]? priority = null,
         string? ownerFilterSet = null, string sprint = "",
         string dateFrom = "", string dateTo = "",
-        int page = 1, int pageSize = 20,
+        int page = 1, int pageSize = 50,
         string sort = "", string sortDir = "desc",
         string view = "table", int calYear = 0, int calMonth = 0,
         string? tlfrom = null, string? tlto = null, string? tlmode = null)

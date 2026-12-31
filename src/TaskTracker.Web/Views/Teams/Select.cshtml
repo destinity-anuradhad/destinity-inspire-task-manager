@@ -36,7 +36,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
     <title>Select Team – Scienter Task Manager</title>
-    <link rel="icon" type="image/x-icon" href="/assets/img/destinity-inspire.ico"/>
+    @await Html.PartialAsync("_BrandIcons")
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/brand.css"/>
     <style>
@@ -50,15 +50,16 @@
         .global-btn { transition: box-shadow .15s, border-color .15s, background .15s; }
         .global-btn:hover { box-shadow: 0 4px 16px rgba(9,79,112,.1); background: #f0f7ff !important; border-color: #094f70 !important; }
     </style>
+    <link rel="stylesheet" href="/css/workspace.css" asp-append-version="true" />
 </head>
-<body>
+<body class="auth-page">
 
 <div style="max-width:540px;margin:0 auto;padding:52px 24px 36px">
 
     <!-- Logo + heading -->
     <div style="text-align:center;margin-bottom:36px">
-        <div style="width:56px;height:56px;border-radius:18px;background:#094f70;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(9,79,112,.32)">
-            <img src="/assets/img/destinity-inspire.svg" alt="" style="width:32px;height:32px;filter:brightness(0) invert(1)"
+        <div style="width:56px;height:56px;border-radius:18px;background:#fff;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(9,79,112,.1)">
+            <img src="/assets/img/destinity-glass.png" alt="" class="theme-logo" style="width:42px;height:46px"
                  onerror="this.style.display='none'"/>
         </div>
         <h1 style="font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-.5px;margin:0 0 6px">Select your team</h1>

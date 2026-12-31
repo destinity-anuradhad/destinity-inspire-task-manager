@@ -64,7 +64,7 @@
         var dir = Model.Sort == col && Model.SortDir == "asc" ? "desc" : "asc";
         return Url.Action("Index", new {
             search=Model.Search, project=Model.Project, property=Model.Property,
-            owner=Model.Owner, status=Model.Status, priority=Model.Priority,
+            owner=string.IsNullOrEmpty(Model.Owner) ? "__all__" : Model.Owner, status=Model.Status, priority=Model.Priority,
             sprint=Model.Sprint,
             dateFrom=Model.DateFrom, dateTo=Model.DateTo,
             page=1, pageSize=Model.PageSize, sort=col, sortDir=dir,
@@ -124,7 +124,14 @@
 
 @if (Model.ViewMode == "table")
 {
-    <div class="app-table-wrap overflow-x-auto hidden md:block">
+    <div class="task-results-meta">
+        <span><strong>@Model.TotalCount.ToString("N0")</strong> tasks<span class="task-results-query">@(string.IsNullOrEmpty(Model.Search) ? "" : " matching your search")</span></span>
+        <div class="task-hours-summary">
+            <span>Estimated <strong>@($"{Model.TotalEstimateHours:0.##}h")</strong></span>
+            <span>Actual <strong>@($"{Model.TotalActualHours:0.##}h")</strong></span>
+        </div>
+    </div>
+    <div class="app-table-wrap task-table-surface overflow-x-auto hidden md:block">
         <table data-task-table class="w-full text-xs min-w-[860px] task-stripe-table">
             <thead>
                 <tr class="border-b border-gray-100 bg-gray-50/80">
@@ -216,9 +223,9 @@
                             }
                         </td>
 
-                        <td class="px-3 py-0" title="@task.Goal">
-                            <div class="flex items-center flex-wrap gap-1">
-                                <span class="text-gray-900 text-xs">@task.Goal</span>
+                        <td class="task-title-cell px-3 py-0" title="@task.Goal">
+                            <div class="task-title-line flex items-center gap-1">
+                                <span class="task-title text-gray-900 text-xs">@task.Goal</span>
                                 @if (!string.IsNullOrEmpty(task.Labels))
                                 {
                                     @foreach (var lbl in task.Labels.Split(',').Select(l => l.Trim()).Where(l => l.Length > 0).Take(3))
@@ -377,7 +384,7 @@
     </div>
 
     @* ── Mobile card list — replaces the wide table below the md breakpoint ── *@
-    <div class="md:hidden space-y-2 task-card-list">
+    <div class="md:hidden task-card-list">
         @if (!Model.Tasks.Any())
         {
             <div class="app-card text-center py-12 text-gray-500">
@@ -388,7 +395,6 @@
         @{
             bool mAdmin = User.IsInRole("Admin");
             string mMe  = User.FindFirst("DisplayName")?.Value ?? "";
-            int mRow    = (Model.Page - 1) * Model.PageSize;
         }
         @foreach (var task in Model.Tasks)
         {
@@ -399,80 +405,87 @@
             var mFirst   = mOwners.FirstOrDefault() ?? "";
             var mClr     = mFirst.Length > 0 ? ownerColorMap.GetValueOrDefault(mFirst, "#64748b") : "#94a3b8";
             var mCmt     = Model.CommentCounts.GetValueOrDefault(task.Id, 0);
-            mRow++;
+            var mCanEdit = mAdmin || mOwners.Count == 0 || mOwners.Contains(mMe)
+                || task.Reporter == mMe || task.CreatedBy == mMe;
+            var mSprintName = task.SprintId.HasValue && sprintById.TryGetValue(task.SprintId.Value, out var mSprint)
+                ? mSprint.Name : "Backlog";
 
-            <div class="app-card p-3 @(mOverdue ? "border-l-2 border-l-red-400" : "")"
-                 data-task="@mJson" onclick="openCanvas(JSON.parse(this.dataset.task))">
-                <div class="flex items-start gap-2">
-                    <input type="checkbox" class="bl-row-check w-4 h-4 mt-0.5 rounded accent-blue-600 cursor-pointer shrink-0"
-                           data-id="@task.Id" onclick="event.stopPropagation()" onchange="bulkCheckChange(event)">
-                    <span class="text-[10px] text-gray-400 tabular-nums mt-1 shrink-0">@mRow</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            @if (!string.IsNullOrEmpty(task.ItemType))
+            <article class="task-mobile-card" data-task="@mJson" data-overdue="@mOverdue.ToString().ToLower()">
+                <label class="task-mobile-select">
+                    <input type="checkbox" class="bl-row-check" data-id="@task.Id"
+                           aria-label="Select task: @task.Goal" onchange="bulkCheckChange(event)" />
+                </label>
+                <details class="task-card-disclosure" name="mobile-task-details">
+                    <summary class="task-mobile-summary">
+                        <span class="task-mobile-heading">
+                            <span class="task-mobile-title">@task.Goal</span>
+                            <svg class="task-mobile-chevron" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                        </span>
+                        <span class="task-mobile-meta">
+                            <span class="task-mobile-status @StatusBadge(task.Status)" title="@task.Status">@task.Status</span>
+                            <span class="task-mobile-assignee" title="@(mOwners.Count > 0 ? string.Join(", ", mOwners) : "Unassigned")">
+                            @if (ownerImageMap.TryGetValue(mFirst, out var mImg))
                             {
-                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold border @ItemTypeBadge(task.ItemType)">@task.ItemType</span>
+                                <img src="@mImg" alt="" class="task-mobile-avatar" loading="lazy" />
                             }
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border @StatusBadge(task.Status)">@task.Status</span>
-                        </div>
-                        <p class="text-sm text-gray-900 font-medium mt-1 leading-snug break-words">@task.Goal</p>
-
-                        <div class="flex items-center flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-500">
-                            @if (!string.IsNullOrEmpty(task.Priority))
+                            else if (mOwners.Count > 0)
                             {
-                                <span class="inline-flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full @PriorityDotCls(task.Priority)"></span>@task.Priority
+                                <span class="task-mobile-avatar" style="background:@mClr" aria-hidden="true">@Initials(mFirst)</span>
+                            }
+                            <span>@(mOwners.Count > 0 ? mFirst : "Unassigned")@(mOwners.Count > 1 ? $" +{mOwners.Count - 1}" : "")</span>
+                            </span>
+                            @if (task.EndDate.HasValue)
+                            {
+                                <span class="task-mobile-due @(mOverdue ? "is-overdue" : "")" title="@(mOverdue ? "Overdue · " : "Due · ")@task.EndDate.Value.ToString("dd MMM yyyy")">
+                                    @if (mOverdue) { <span class="task-mobile-overdue-dot" aria-hidden="true"></span><span class="sr-only">Overdue: </span> }
+                                    <time datetime="@task.EndDate.Value.ToString("yyyy-MM-dd")">@task.EndDate.Value.ToString("MMM d")</time>
                                 </span>
-                            }
-                            @if (task.SprintId.HasValue && sprintById.TryGetValue(task.SprintId.Value, out var mSprint))
-                            {
-                                var hue = SprintHue(mSprint.Id);
-                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium"
-                                      style="background-color:hsl(@hue 75% 93%);color:hsl(@hue 55% 30%)">@mSprint.Name</span>
                             }
                             else
                             {
-                                <span class="text-gray-400">Backlog</span>
+                                <span class="task-mobile-due">No due date</span>
                             }
-                            @if (!string.IsNullOrEmpty(task.Project))
+                        </span>
+                    </summary>
+                    <div class="task-mobile-content">
+                        <dl class="task-mobile-fields">
+                            <div><dt>Sprint</dt><dd>@mSprintName</dd></div>
+                            <div><dt>Priority</dt><dd>@(string.IsNullOrEmpty(task.Priority) ? "Not set" : task.Priority)</dd></div>
+                            <div><dt>Estimated</dt><dd>@FormatH(task.Weight)</dd></div>
+                            <div><dt>Actual</dt><dd class="@(mOver ? "is-overdue" : "")">@FormatH(task.ActualHours)</dd></div>
+                            <div><dt>Module</dt><dd>@(string.IsNullOrEmpty(task.Project) ? "Not set" : task.Project)</dd></div>
+                            <div><dt>Client</dt><dd>@(string.IsNullOrEmpty(task.Property) ? "Not set" : task.Property)</dd></div>
+                            <div><dt>Type</dt><dd>@(string.IsNullOrEmpty(task.ItemType) ? "Task" : task.ItemType)</dd></div>
+                            <div><dt>Comments</dt><dd>@mCmt</dd></div>
+                            @if (mOwners.Count > 1)
                             {
-                                <span class="truncate max-w-[120px]">@task.Project</span>
+                                <div class="task-mobile-field-wide"><dt>Assignees</dt><dd>@string.Join(", ", mOwners)</dd></div>
                             }
-                            @if (task.Weight is > 0 || task.ActualHours is > 0)
+                            @if (!string.IsNullOrWhiteSpace(task.Labels))
                             {
-                                <span class="font-mono tabular-nums">
-                                    <span class="text-blue-600">@FormatH(task.Weight)</span>
-                                    <span class="text-gray-300">/</span>
-                                    <span class="@(mOver ? "text-red-600 font-bold" : "")">@FormatH(task.ActualHours)</span>
-                                </span>
+                                <div class="task-mobile-field-wide"><dt>Labels</dt><dd class="task-mobile-labels">
+                                    @foreach (var label in task.Labels.Split(',').Select(l => l.Trim()).Where(l => l.Length > 0))
+                                    {
+                                        <span>@label</span>
+                                    }
+                                </dd></div>
                             }
-                            @if (task.EndDate.HasValue)
+                        </dl>
+                        <div class="task-mobile-actions">
+                            <button type="button" class="btn btn-primary" onclick="openCanvas(JSON.parse(this.closest('[data-task]').dataset.task))">Open task</button>
+                            @if (mCanEdit)
                             {
-                                <span class="@(mOverdue ? "text-red-500 font-semibold" : "")">@task.EndDate?.ToString("MMM d")</span>
-                            }
-                            @if (mCmt > 0)
-                            {
-                                <span class="inline-flex items-center gap-0.5">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>@mCmt
-                                </span>
+                                <form method="post" action="/Tasks/Delete/@task.Id" id="mobile-del-task-@task.Id">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="task-mobile-delete" onclick="swalDelete(this.form, null)" aria-label="Delete task: @task.Goal" title="Delete task">
+                                        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    </button>
+                                </form>
                             }
                         </div>
                     </div>
-                    @if (mOwners.Count > 0)
-                    {
-                        <div class="shrink-0">
-                            @if (ownerImageMap.TryGetValue(mFirst, out var mImg))
-                            {
-                                <img src="@mImg" alt="@mFirst" title="@mFirst" class="w-7 h-7 rounded-full object-cover border border-gray-200" />
-                            }
-                            else
-                            {
-                                <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white" style="background:@mClr" title="@mFirst">@Initials(mFirst)</span>
-                            }
-                        </div>
-                    }
-                </div>
-            </div>
+                </details>
+            </article>
         }
     </div>
 
@@ -485,7 +498,9 @@
                     <input type="hidden" name="search"   value="@Model.Search" />
                     <input type="hidden" name="project"  value="@Model.Project" />
                     <input type="hidden" name="property" value="@Model.Property" />
-                    <input type="hidden" name="owner"    value="@Model.Owner" />
+                    <input type="hidden" name="owner" value="@(string.IsNullOrEmpty(Model.Owner) ? "__all__" : Model.Owner)" />
+                    <input type="hidden" name="sprint" value="@Model.Sprint" />
+                    <input type="hidden" name="view" value="@Model.ViewMode" />
                     <input type="hidden" name="status"   value="@Model.Status" />
                     <input type="hidden" name="priority" value="@Model.Priority" />
                     <input type="hidden" name="dateFrom" value="@Model.DateFrom" />
@@ -503,8 +518,9 @@
                 @{
                     string PageUrl(int p) => Url.Action("Index", new {
                         search=Model.Search, project=Model.Project, property=Model.Property,
-                        owner=Model.Owner, status=Model.Status, priority=Model.Priority,
+                        owner=string.IsNullOrEmpty(Model.Owner) ? "__all__" : Model.Owner, status=Model.Status, priority=Model.Priority,
                         dateFrom=Model.DateFrom, dateTo=Model.DateTo,
+                        sprint=Model.Sprint, view=Model.ViewMode,
                         page=p, pageSize=Model.PageSize, sort=Model.Sort, sortDir=Model.SortDir
                     }) ?? "#";
                     int sp2 = Math.Max(1, Model.Page-2);
@@ -523,50 +539,7 @@
     }
 }
 
-<script>
-(() => {
-    const table = document.querySelector('[data-task-table]');
-    if (!table) return;
 
-    const storageKey = 'task-table-hidden-columns-v2';
-    const defaultHidden = ['created', 'due', 'comments'];
-    const controls = [...document.querySelectorAll('[data-table-column-toggle]')];
-    let hidden = [...defaultHidden];
-    try {
-        const saved = JSON.parse(localStorage.getItem(storageKey));
-        if (Array.isArray(saved)) hidden = saved.filter(v => typeof v === 'string');
-    } catch { }
-
-    const apply = () => {
-        for (const cell of table.querySelectorAll('[data-table-column]')) {
-            cell.hidden = hidden.includes(cell.dataset.tableColumn);
-        }
-        const visibleCount = table.querySelectorAll('thead th:not([data-table-column]), thead th[data-table-column]:not([hidden])').length;
-        for (const cell of table.querySelectorAll('[data-table-adjust-colspan]')) {
-            cell.colSpan = visibleCount;
-        }
-    };
-
-    for (const control of controls) {
-        control.checked = !hidden.includes(control.dataset.tableColumnToggle);
-        control.addEventListener('change', () => {
-            const key = control.dataset.tableColumnToggle;
-            hidden = control.checked ? hidden.filter(v => v !== key) : [...new Set([...hidden, key])];
-            try { localStorage.setItem(storageKey, JSON.stringify(hidden)); } catch { }
-            apply();
-        });
-    }
-
-    document.querySelector('[data-table-columns-reset]')?.addEventListener('click', () => {
-        hidden = [...defaultHidden];
-        try { localStorage.setItem(storageKey, JSON.stringify(hidden)); } catch { }
-        for (const control of controls) control.checked = !defaultHidden.includes(control.dataset.tableColumnToggle);
-        apply();
-    });
-
-    apply();
-})();
-</script>
 
 @* Bulk action bar *@
 <form id="tbl-aft" style="display:none">@Html.AntiForgeryToken()</form>

@@ -128,13 +128,6 @@
     }
     string SortIcon(string col) => Model.Sort != col ? "⇅" : Model.SortDir == "asc" ? "↑" : "↓";
 
-    string ViewUrl(string v) => Url.Action("Index", new {
-        search=Model.Search, project=Model.Project, property=Model.Property,
-        owner=ownerParam, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint,
-        dateFrom=Model.DateFrom, dateTo=Model.DateTo,
-        pageSize=Model.PageSize, view=v, calYear=Model.CalYear, calMonth=Model.CalMonth
-    }) ?? "#";
-
     // Resets every filter but keeps the current view (owner falls back to "my tasks" default).
     string resetUrl = Url.Action("Index", new { view=Model.ViewMode }) ?? "/Tasks";
 
@@ -355,26 +348,17 @@
     </script>
 
     <!-- ── Smart toolbar: search + scope toggle + filter chips ── -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div class="tasks-toolbar" data-task-toolbar>
 
         <!-- Search -->
-        <div style="flex:1;min-width:200px;max-width:400px;position:relative;">
+        <div class="task-search" data-task-search>
             <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#94a3b8;pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-            <input id="tb-search" type="text" value="@Model.Search" placeholder="Search tasks…"
-                   style="width:100%;padding:6px 32px 6px 32px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;color:#0f172a;background:#fafcff;outline:none;transition:border-color .15s,box-shadow .15s;"
-                   onfocus="this.style.borderColor='#3b82f6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,.1)'"
-                   onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow=''"
-                   onkeydown="if(event.key==='Enter')tbSearch()" />
-            @if (!string.IsNullOrEmpty(Model.Search))
-            {
-                <button type="button" onclick="tbClearFilter('search')"
-                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:#94a3b8;color:#fff;border:none;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;"
-                        title="Clear search">×</button>
-            }
+            <input id="tb-search" aria-label="Search tasks" type="search" value="@Model.Search" placeholder="Search tasks…" autocomplete="off" aria-controls="task-results" />
+            <button type="button" class="task-search-clear" aria-label="Clear search" hidden="@(string.IsNullOrEmpty(Model.Search) ? "hidden" : null)">×</button>
         </div>
 
         <!-- My / All scope toggle -->
-        <div style="display:flex;border:1.5px solid #e2e8f0;border-radius:8px;overflow:hidden;flex-shrink:0;background:#f8fafc;">
+        <div class="task-scope" aria-label="Task scope">
             <a href="@Url.Action("Index", new { owner=myDisplayName, search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode })"
                style="display:block;padding:6px 14px;font-size:12px;font-weight:600;text-decoration:none;@(isMine?"background:#094f70;color:#fff;":"color:#64748b;")">My Tasks</a>
             <a href="@Url.Action("Index", new { owner="__all__", search=Model.Search, project=Model.Project, property=Model.Property, status=Model.Status, priority=Model.Priority, sprint=Model.Sprint, dateFrom=Model.DateFrom, dateTo=Model.DateTo, pageSize=Model.PageSize, view=Model.ViewMode })"
@@ -382,7 +366,7 @@
         </div>
 
         <!-- Advanced filters toggle -->
-        <button onclick="toggleFilterBar()" id="tb-adv-btn"
+        <button onclick="toggleFilterBar()" id="tb-adv-btn" type="button" aria-controls="filter-bar-wrap" aria-expanded="false"
                 style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid @(advFilterCount>0?"#3b82f6":"#e2e8f0");border-radius:8px;font-size:12px;font-weight:600;color:@(advFilterCount>0?"#1d4ed8":"#374151");background:@(advFilterCount>0?"#eff6ff":"#fff");cursor:pointer;flex-shrink:0;">
             <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
             Filters
@@ -392,25 +376,8 @@
             }
         </button>
 
-        <!-- Est / Actual summary pills (table view only) -->
-        @if (Model.ViewMode == "table")
-        {
-            @if (Model.TotalEstimateHours > 0)
-            {
-                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold tabular-nums flex-shrink-0">
-                    Est: @($"{Model.TotalEstimateHours:0.##}h")
-                </span>
-            }
-            @if (Model.TotalActualHours > 0)
-            {
-                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold tabular-nums flex-shrink-0">
-                    Actual: @($"{Model.TotalActualHours:0.##}h")
-                </span>
-            }
-        }
-
         <!-- Action buttons -->
-        <div style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;">
+        <div class="task-toolbar-actions">
             @if (User.IsInRole("Admin") || User.FindFirst("TeamRole")?.Value is "TeamAdmin" or "TeamLead")
             {
                 <button type="button" onclick="impOpen()" title="Import tasks from CSV / Excel"
@@ -459,13 +426,7 @@
         </div>
 
         <!-- Active filter chips -->
-        @if (!string.IsNullOrEmpty(Model.Search))
-        {
-            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;color:#334155;font-weight:500;">
-                "<b style="font-weight:700;">@Model.Search</b>"
-                <button type="button" onclick="tbClearFilter('search')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#94a3b8;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
-            </span>
-        }
+        <div class="task-filter-chips">
         @if (!string.IsNullOrEmpty(Model.Project))
         {
             <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11px;color:#1d4ed8;font-weight:500;">
@@ -513,10 +474,11 @@
                 <button type="button" onclick="tbClearFilter('date')" style="margin-left:2px;width:15px;height:15px;border-radius:50%;background:#7dd3fc;color:#0c4a6e;border:none;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">×</button>
             </span>
         }
-        @if (advFilterCount > 0 || !string.IsNullOrEmpty(Model.Search))
+        @if (advFilterCount > 0)
         {
             <a href="@resetUrl" style="font-size:11px;color:#ef4444;text-decoration:none;padding:4px 6px;flex-shrink:0;white-space:nowrap;font-weight:500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" title="Clear all filters">Clear all ×</a>
         }
+        </div>
     </div>
 
     <!-- ── Collapsible advanced filters ── -->
@@ -678,8 +640,10 @@
     function toggleFilterBar() {
         const wrap = document.getElementById('filter-bar-wrap');
         wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+        document.getElementById('tb-adv-btn').setAttribute('aria-expanded', wrap.style.display !== 'none');
     }
     function tbSearch() {
+        if (window.taskSearch) { window.taskSearch(); return; }
         const q = (document.getElementById('tb-search').value || '').trim();
         const p = new URLSearchParams(location.search);
         if (q) p.set('search', q); else p.delete('search');
@@ -687,20 +651,17 @@
         location.href = '/Tasks?' + p.toString();
     }
     function tbClearFilter(key) {
+        if (key === 'search' && window.taskSearch) {
+            document.getElementById('tb-search').value = '';
+            window.taskSearch();
+            return;
+        }
         const p = new URLSearchParams(location.search);
         if (key === 'date') { p.delete('dateFrom'); p.delete('dateTo'); }
         else p.delete(key);
         p.set('page', '1');
         location.href = '/Tasks?' + p.toString();
     }
-    // Auto-open filter panel if any advanced filter is active
-    (function() {
-        const p = new URLSearchParams(location.search);
-        if (['project','property','owner','status','priority','sprint','dateFrom','dateTo'].some(k => p.get(k))) {
-            document.getElementById('filter-bar-wrap').style.display = 'block';
-        }
-    })();
-
     async function saveCurrentQuery() {
         const { value: val } = await Swal.fire({
             title: 'Save as Query',
@@ -761,7 +722,10 @@
     </script>
 
     @* ════════════════════ TABLE VIEW ════════════════════ *@
-    @await Html.PartialAsync("_TableView", Model)
+    <p id="task-search-status" class="task-search-status" role="status" aria-live="polite" hidden></p>
+    <div id="task-results" data-view="@Model.ViewMode">
+        @await Html.PartialAsync("_TableView", Model)
+    </div>
 
     @* ════════════════════ KANBAN VIEW ════════════════════ *@
     @if (Model.ViewMode == "kanban")
@@ -2930,6 +2894,7 @@ function _allowedNext(itemType, from) {
      class="fixed z-[9999] hidden bg-white border border-gray-200 rounded-xl shadow-lg py-1" style="width:190px;"></div>
 
 @section Scripts {
+<script src="~/js/task-list.js" asp-append-version="true" defer></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css"
       integrity="sha384-uqD/OYCNfagd1EgXMgl5QedTD5K+B3e9b8GYo/41t7+Serf7CBxvl+tU1gHd+qd1"
       crossorigin="anonymous" />
@@ -4616,7 +4581,7 @@ async function submitCanvas() {
     finally { btn.disabled = false; sp.classList.add('hidden'); }
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCanvas(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !window.Swal?.isVisible()) closeCanvas(); });
 
 // ─── Watchers ────────────────────────────────────────────────────────────────
 let _watchState = { watching: false, count: 0 };
@@ -5387,6 +5352,7 @@ function _bulkUpdateBar() {
 
 function bulkClearSelection() {
     _bulkSelected.clear();
+    _bulkLastIdx = -1;
     document.querySelectorAll('.bl-row-check').forEach(c => c.checked = false);
     const selAll = document.getElementById('bl-select-all');
     if (selAll) selAll.checked = false;
@@ -5493,6 +5459,14 @@ async function bulkChangePriority(priority) {
         else { showToast(j.error || 'Failed.', 'error'); if (sel) sel.selectedIndex = 0; }
     } catch { showToast('Failed.', 'error'); if (sel) sel.selectedIndex = 0; }
 }
+
+// Auto-open the "New Task" panel when arriving from the mobile create (+) action
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var p = new URLSearchParams(location.search);
+        if (p.get('new') === '1' && typeof openCanvas === 'function') { openCanvas(null); }
+    } catch (e) {}
+});
 // ─────────────────────────────────────────────────────────────────────────────
 </script>
 }

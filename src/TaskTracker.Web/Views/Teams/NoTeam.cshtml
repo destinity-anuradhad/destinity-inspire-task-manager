@@ -4,10 +4,12 @@
 <head>
     <meta charset="utf-8"/>
     <title>No Team – Team Destinity Inspire</title>
+    @await Html.PartialAsync("_BrandIcons")
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/brand.css"/>
+    <link rel="stylesheet" href="/css/workspace.css" asp-append-version="true" />
 </head>
-<body class="min-h-screen flex items-center justify-center" style="background:#f1f5f9;">
+<body class="auth-page min-h-screen flex items-center justify-center" style="background:#f1f5f9;">
 <div class="text-center max-w-sm mx-auto px-6">
     <div class="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-6">
         <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

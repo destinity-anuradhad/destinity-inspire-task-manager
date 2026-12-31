@@ -1,0 +1,34 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string ?? "";
+    var role = User.FindFirst("TeamRole")?.Value ?? "";
+    var isAdmin = User.IsInRole("Admin");
+    var isLead = isAdmin || role is "TeamAdmin" or "TeamLead";
+    var tabs = new List<(string Controller, string Label, string Url)>();
+    if (controller is "Projects" or "Sprints" or "Templates" or "Recurrence")
+    {
+        tabs.AddRange(new[] { ("Projects", "Projects", "/Projects"), ("Sprints", "Sprints", "/Sprints"), ("Templates", "Templates", "/Templates"), ("Recurrence", "Recurring", "/Recurrence") });
+    }
+    else if (controller is "Charts" or "Forecast" or "Activity" or "Queries" or "Sla" or "Portfolio")
+    {
+        tabs.Add(("Charts", "Insights", "/Charts"));
+        tabs.Add(("Queries", "Saved views", "/Queries"));
+        if (isLead) tabs.Add(("Forecast", "Forecast", "/Forecast"));
+        if (isAdmin) tabs.Add(("Activity", "Activity", "/Activity"));
+        if (isLead) tabs.Add(("Sla", "Service levels", "/Sla"));
+    }
+    else if (controller is "Teams" or "Master" or "ApiClients" or "Automations" or "Webhooks" or "EmailOutbox")
+    {
+        if (isAdmin) tabs.AddRange(new[] { ("Teams", "Teams", "/Teams"), ("Master", "People", "/Master") });
+        if (isAdmin || role == "TeamAdmin") tabs.AddRange(new[] { ("Automations", "Automation", "/Automations"), ("Webhooks", "Webhooks", "/Webhooks"), ("ApiClients", "API keys", "/ApiClients") });
+        if (isAdmin) tabs.Add(("EmailOutbox", "Email", "/EmailOutbox"));
+    }
+}
+@if (tabs.Count > 0)
+{
+    <nav class="app-section-tabs" aria-label="Related pages">
+        @foreach (var tab in tabs)
+        {
+            <a href="@tab.Url" class="@(controller == tab.Controller ? "is-current" : "")" aria-current="@(controller == tab.Controller ? "page" : null)">@tab.Label</a>
+        }
+    </nav>
+}

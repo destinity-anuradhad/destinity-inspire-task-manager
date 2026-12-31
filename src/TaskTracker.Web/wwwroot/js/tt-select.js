@@ -48,6 +48,10 @@
         // ── Trigger button ───────────────────────────────────────────────────
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.className = 'tt-select-trigger';
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', select.getAttribute('aria-label') || select.closest('div')?.querySelector('.form-label')?.textContent.trim() || select.name || 'Select option');
         btn.style.cssText = [
             'display:flex',
             'align-items:center',
@@ -94,6 +98,7 @@
 
         // ── Panel ────────────────────────────────────────────────────────────
         const panel = document.createElement('div');
+        panel.className = 'tt-select-panel';
         panel.style.cssText = [
             'display:none',
             'position:absolute',
@@ -109,7 +114,7 @@
             'box-sizing:border-box',
             'overflow:hidden',
         ].join(';');
-        wrap.appendChild(panel);
+        document.body.appendChild(panel);
 
         // Search input row
         const searchWrap = document.createElement('div');
@@ -137,7 +142,7 @@
         searchInput.addEventListener('blur',  () => { searchInput.style.borderColor = '#e2e8f0'; searchInput.style.boxShadow = ''; });
         searchInput.addEventListener('input', () => renderList(searchInput.value));
         searchInput.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { closePanel(); btn.focus(); }
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); btn.focus(); }
         });
         searchWrap.appendChild(searchInput);
 
@@ -289,41 +294,55 @@
                         select.dispatchEvent(new Event('change', { bubbles: true }));
                         refreshLabel();
                         closePanel();
+                        btn.focus({ preventScroll: true });
                     }
                 });
                 list.appendChild(li);
             });
         }
 
+        function positionPanel() {
+            if (!isOpen) return;
+            const viewport = window.visualViewport;
+            const margin = 8;
+            const topEdge = viewport?.offsetTop || 0;
+            const leftEdge = viewport?.offsetLeft || 0;
+            const viewportHeight = viewport?.height || window.innerHeight;
+            const viewportWidth = viewport?.width || window.innerWidth;
+            const rect = btn.getBoundingClientRect();
+            const below = Math.max(0, topEdge + viewportHeight - rect.bottom - margin);
+            const above = Math.max(0, rect.top - topEdge - margin);
+            const flip = below < 200 && above > below;
+            let available = Math.max(80, Math.min(320, (flip ? above : below) - 4));
+            if (available < 160) available = Math.min(320, viewportHeight - margin * 2);
+            panel.style.position = 'fixed';
+            panel.style.flexDirection = 'column';
+            panel.style.minWidth = '0';
+            panel.style.width = Math.min(Math.max(rect.width, 220), viewportWidth - margin * 2) + 'px';
+            panel.style.maxWidth = (viewportWidth - margin * 2) + 'px';
+            panel.style.maxHeight = available + 'px';
+            panel.style.margin = '0';
+            panel.style.bottom = 'auto';
+            list.style.maxHeight = Math.max(32, available - (searchWrap.offsetHeight || 0) - (isMulti ? 45 : 0)) + 'px';
+            const height = panel.getBoundingClientRect().height;
+            panel.style.left = Math.max(leftEdge + margin, Math.min(rect.left, leftEdge + viewportWidth - panel.offsetWidth - margin)) + 'px';
+            panel.style.top = Math.max(topEdge + margin, Math.min(flip ? rect.top - height - 4 : rect.bottom + 4, topEdge + viewportHeight - height - margin)) + 'px';
+        }
+
         function openPanel() {
             if (select.disabled) return;
             isOpen = true;
 
-            // Flip above if not enough space below
-            const rect       = wrap.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const spaceAbove = rect.top;
-            const estH       = Math.min(opts().length * 36 + 68, 290);
-
-            if (spaceBelow < estH && spaceAbove > spaceBelow) {
-                panel.style.bottom      = '100%';
-                panel.style.top         = 'auto';
-                panel.style.marginBottom = '3px';
-                panel.style.marginTop    = '';
-            } else {
-                panel.style.top          = '100%';
-                panel.style.bottom       = 'auto';
-                panel.style.marginTop    = '3px';
-                panel.style.marginBottom = '';
-            }
-
-            panel.style.display    = 'block';
+            panel.style.display    = 'flex';
+            panel.dataset.open = 'true';
+            btn.setAttribute('aria-expanded', 'true');
             chevron.style.transform = 'rotate(180deg)';
             btn.style.borderColor  = '#93c5fd';
             btn.style.boxShadow    = '0 0 0 3px rgba(147,197,253,.35)';
 
             searchInput.value = '';
             renderList('');
+            positionPanel();
 
             requestAnimationFrame(() => {
                 if (searchWrap.style.display !== 'none') {
@@ -338,6 +357,8 @@
         function closePanel() {
             isOpen = false;
             panel.style.display     = 'none';
+            panel.dataset.open = 'false';
+            btn.setAttribute('aria-expanded', 'false');
             chevron.style.transform  = '';
             btn.style.borderColor   = '';
             btn.style.boxShadow     = '';
@@ -350,8 +371,24 @@
         });
 
         document.addEventListener('click', e => {
-            if (isOpen && !wrap.contains(e.target)) closePanel();
+            if (isOpen && !wrap.contains(e.target) && !panel.contains(e.target)) closePanel();
         }, true);
+        document.addEventListener('keydown', e => {
+            if (!isOpen) return;
+            if (e.key === 'Tab') {
+                closePanel();
+                btn.focus({ preventScroll: true });
+                return;
+            }
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closePanel();
+            btn.focus({ preventScroll: true });
+        }, true);
+        window.addEventListener('resize', positionPanel);
+        window.visualViewport?.addEventListener('resize', positionPanel);
+        document.addEventListener('scroll', e => { if (!panel.contains(e.target)) positionPanel(); }, true);
 
         // Watch for option changes (dynamic loading)
         new MutationObserver(() => {

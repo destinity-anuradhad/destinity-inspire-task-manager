@@ -245,8 +245,9 @@
                 </svg>
             </button>
         </div>
-        <form method="post" action="/Master/CreateUser" class="p-6 space-y-4">
+        <form method="post" action="/Master/CreateUser" class="app-dialog-form">
             @Html.AntiForgeryToken()
+            <div class="app-modal-body space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">Full Name <span class="text-red-500">*</span></label>
@@ -317,7 +318,8 @@
                 </div>
                 <input type="hidden" name="color" id="nu-color" value="#3b82f6"/>
             </div>
-            <div class="flex gap-3 pt-2">
+            </div>
+            <div class="app-modal-ft flex gap-3">
                 <button type="button" onclick="document.getElementById('newUserModal').classList.add('hidden')"
                         class="btn btn-sm btn-ghost flex-1 justify-center">Cancel</button>
                 <button type="submit" class="btn btn-sm btn-primary flex-1 justify-center">Create User</button>

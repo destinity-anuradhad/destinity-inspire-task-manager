@@ -8,31 +8,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – " : "")Task Tracker</title>
-    <link rel="icon" type="image/x-icon" href="/assets/img/destinity-inspire.ico" />
+    @await Html.PartialAsync("_BrandIcons")
 
     @* ── PWA: installability + iOS home-screen support ── *@
-    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#094f70" />
     <meta name="application-name" content="Task Manager" />
-    <link rel="apple-touch-icon" href="/assets/img/pwa/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Task Manager" />
     @* iOS launch (splash) screens — common iPhone portrait resolutions *@
-    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-1290x2796.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-1170x2532.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-828x1792.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/assets/img/pwa/splash-750x1334.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/glass-splash-1290x2796.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/glass-splash-1170x2532.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/glass-splash-828x1792.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/img/pwa/glass-splash-750x1334.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
     <environment include="Development">
         <script src="https://cdn.tailwindcss.com"></script>
     </environment>
     <environment exclude="Development">
         <link rel="stylesheet" href="/css/app.css" asp-append-version="true" />
     </environment>
-    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/brand.css" asp-append-version="true" />
     <script src="/js/tt-select.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"
             integrity="sha384-YB/DdIkloKoRpclWB8bNcYXWakt57USgtQPDzvnIDHYU0lasD5eWlXVo1S4ODukY"
@@ -41,22 +40,26 @@
             integrity="sha384-mU1xC5yC2LldSW74Rj1Ax8wPiLw/28V5eh51uKJMlBbRVsOtUYd4xyzNsgIAJARB"
             crossorigin="anonymous"></script>
     <style>
-        .swal2-popup { font-family: 'Inter', sans-serif !important; border-radius: 1rem !important; }
+        .swal2-popup { font-family: 'Inter', -apple-system, sans-serif !important; border-radius: 1rem !important; }
         .swal2-title  { font-size: 1.05rem !important; font-weight: 700 !important; color: #0f172a !important; }
         .swal2-html-container { font-size: .875rem !important; color: #475569 !important; }
-        .swal2-confirm { font-family: 'Inter', sans-serif !important; font-weight: 600 !important; border-radius: .5rem !important; }
-        .swal2-cancel  { font-family: 'Inter', sans-serif !important; font-weight: 500 !important; border-radius: .5rem !important; }
+        .swal2-confirm { font-family: 'Inter', -apple-system, sans-serif !important; font-weight: 600 !important; border-radius: .5rem !important; }
+        .swal2-cancel  { font-family: 'Inter', -apple-system, sans-serif !important; font-weight: 500 !important; border-radius: .5rem !important; }
         /* ── App toast stack (replaces Swal toasts — never closes open dialogs) ── */
         #_appToastStack { position:fixed;top:1rem;right:1rem;z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:22rem;width:calc(100vw - 2rem) }
-        ._appToast { pointer-events:all;border-radius:12px;padding:10px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.12);font-family:'Inter',sans-serif;animation:_tIn .22s ease }
+        ._appToast { pointer-events:all;border-radius:12px;padding:10px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.12);font-family:'Inter',-apple-system,sans-serif;animation:_tIn .22s ease }
         ._appToast-close { background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:18px;flex-shrink:0;opacity:.45;transition:opacity .15s }
         ._appToast-close:hover { opacity:.85 }
         @@keyframes _tIn  { from { opacity:0;transform:translateX(14px) } to { opacity:1;transform:translateX(0) } }
         @@keyframes _tOut { from { opacity:1;transform:translateX(0) }    to { opacity:0;transform:translateX(14px) } }
     </style>
     <style>[x-cloak] { display: none !important; }</style>
+    <link rel="stylesheet" href="/css/workspace.css" asp-append-version="true" />
+    <script src="/js/workspace.js" defer></script>
+    <script src="/js/workspace-overlays.js" defer></script>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body class="workspace @(fullBleed ? "workspace-full" : "")" data-page="@ViewContext.RouteData.Values["controller"]">
 <div id="_appToastStack"></div>
 
     <!-- Skip to content -->
@@ -89,14 +92,14 @@
         <!-- Brand -->
         <div class="sb-brand-wrap">
             <a href="/Dashboard" class="sb-brand">
-                <img src="/assets/img/destinity-inspire.svg" alt="Destinity Inspire"
-                     class="h-8 w-auto flex-shrink-0" onerror="this.style.display='none'" />
+                <img src="/assets/img/destinity-glass.png" alt="Destinity Inspire"
+                     class="theme-logo h-8 w-auto flex-shrink-0" onerror="this.style.display='none'" />
                 <div class="sb-brand-text">
                     <div class="sb-brand-name">Task Tracker</div>
                     <div class="sb-brand-sub">Destinity Inspire</div>
                 </div>
             </a>
-            <button class="sb-collapse-btn" id="sbCollapseBtn" onclick="sbCollapseToggle()" title="Collapse sidebar">
+            <button class="sb-collapse-btn" id="sbCollapseBtn" onclick="sbCollapseToggle()" title="Collapse sidebar" aria-label="Toggle sidebar">
                 <svg id="sbCollapseIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
@@ -105,6 +108,8 @@
 
         <!-- ── Main Navigation ── -->
         <nav class="sb-nav">
+
+            <div class="sb-section-label">Workspace</div>
 
             <!-- Dashboard -->
             <button class="sb-grp-btn @(activeNav is "Dashboard" or "Team" ? "open active" : "")"
@@ -289,6 +294,17 @@
             }
         </nav>
 
+        <div class="sb-workspace-note">
+            <span class="sb-note-icon" aria-hidden="true">✦</span>
+            <strong>A little focus. A lot of progress.</strong>
+            <p>Make room for your best work.</p>
+            <a href="/Tasks?view=table&new=1">Create a task <span aria-hidden="true">↗</span></a>
+        </div>
+        <a href="/Profile/Index" class="sb-profile-link">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21v-2a7 7 0 0114 0v2H5z"/></svg>
+            <span>My account</span><span aria-hidden="true">↗</span>
+        </a>
+
     </aside>
 
     <!-- ── Main content area ──────────────────────────────────────────── -->
@@ -303,8 +319,19 @@
                 </svg>
             </button>
 
-            <!-- Page title -->
-            <h1 class="text-base font-bold truncate" style="color:var(--brand)">@(ViewData["Title"] as string ?? "Task Tracker")</h1>
+            <a href="/Dashboard" class="mobile-app-brand" aria-label="Task Tracker home"><img src="/assets/img/destinity-glass.png" alt="" /><span>Destinity<span>Task Tracker</span></span></a>
+
+            <div id="topbarPageHeading" class="topbar-page-heading">
+                @if (fullBleed || ((ViewContext.RouteData.Values["controller"] as string) == "Dashboard" && (ViewContext.RouteData.Values["action"] as string) != "Index"))
+                {
+                    @await Html.PartialAsync("_PageHeading")
+                }
+            </div>
+            <form action="/Tasks" method="get" class="workspace-search" role="search">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke-width="1.7"/><path d="m16 16 4 4" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <input type="search" name="search" aria-label="Search tasks" placeholder="Search your tasks…" />
+                <kbd aria-hidden="true">/</kbd>
+            </form>
 
             <!-- Team switcher -->
             @if (!string.IsNullOrEmpty(activeTeamName) || User.IsInRole("Admin"))
@@ -448,6 +475,11 @@
 
         <!-- Page content -->
         <main id="main-content" class="@(fullBleed ? "flex-1 min-h-0" : "flex-1 w-full px-4 sm:px-6 pt-3 pb-4")">
+            @if (!fullBleed && (ViewContext.RouteData.Values["controller"] as string) != "Dashboard")
+            {
+                @await Html.PartialAsync("_PageHeading")
+                @await Html.PartialAsync("_WorkspaceTabs")
+            }
             @RenderBody()
         </main>
 
@@ -457,7 +489,7 @@
             <footer class="mt-auto border-t border-gray-100" style="background:rgba(255,255,255,0.7);backdrop-filter:blur(8px)">
                 <div class="w-full px-4 sm:px-6 py-3 flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <img src="/assets/img/destinity-inspire.svg" alt="" class="h-4 w-auto opacity-40"
+                        <img src="/assets/img/destinity-glass.png" alt="" class="theme-logo h-5 w-auto opacity-80"
                              onerror="this.style.display='none'" />
                         <p class="text-[11px] text-gray-400 font-medium">Team Destinity Inspire &copy; 2026</p>
                     </div>
@@ -466,6 +498,59 @@
             </footer>
         }
     </div>
+
+    @* ─── Mobile bottom tab bar (phones only; CSS hides it ≥768px) ─────────── *@
+    <nav class="mnav" aria-label="Primary mobile navigation">
+        <a href="/Dashboard" class="mnav-item @(activeNav is "Dashboard" or "Team" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="/Tasks?view=table" class="mnav-item @(activeNav == "Tasks" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>Tasks</span>
+        </a>
+        <button type="button" class="mnav-fab" onclick="mCreateToggle()" aria-label="Create new" aria-haspopup="dialog" aria-controls="mCreateSheet" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <a href="/Sprints" class="mnav-item @(activeNav == "Sprints" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Sprint</span>
+        </a>
+        <a href="/Chat" class="mnav-item @(activeNav == "Chat" ? "active" : "")" style="position:relative">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+            <span>Chat</span>
+            <span id="mnavChatDot" class="mnav-dot" style="display:none"></span>
+        </a>
+    </nav>
+
+    @* ─── Mobile "create" action sheet ────────────────────────────────────── *@
+    <div id="mCreateSheet" class="m-sheet" onclick="mCreateToggle()" inert>
+        <div class="m-sheet-card" role="dialog" aria-modal="true" aria-labelledby="mCreateTitle" tabindex="-1" onclick="event.stopPropagation()">
+            <div class="m-sheet-grip"></div>
+            <p class="m-sheet-title" id="mCreateTitle">What’s next?</p>
+            <a href="/Tasks?view=table&new=1" class="m-sheet-item">
+                <span class="m-sheet-ic" style="background:var(--brand-pale);color:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></span>
+                <span><strong>New Task</strong><small>Add a task to the board</small></span>
+            </a>
+            <a href="/Sprints?new=1" class="m-sheet-item">
+                <span class="m-sheet-ic" style="background:var(--accent-pale,#fff2e6);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
+                <span><strong>New Sprint</strong><small>Start a new iteration</small></span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function mCreateToggle() {
+            var s = document.getElementById('mCreateSheet');
+            if (!s) return;
+            var open = s.classList.toggle('open');
+            s.inert = !open;
+            document.querySelector('.mnav-fab')?.setAttribute('aria-expanded', String(open));
+            document.body.classList.toggle('create-sheet-open', open);
+            if (open) s.querySelector('a')?.focus();
+            else document.querySelector('.mnav-fab')?.focus();
+        }
+    </script>
 
     @{
         var _tMsgs = new System.Collections.Generic.List<(string Msg, string Type)>();
@@ -763,7 +848,7 @@
         _chatBeep();
         if (document.hidden && 'Notification' in window && Notification.permission === 'granted'){
             try { const n = new Notification((m.senderName || 'Someone') + ' mentioned you',
-                    { body: (m.body || '').replace(/\s+/g, ' ').slice(0, 120), icon: '/assets/img/destinity-inspire.ico' });
+                    { body: (m.body || '').replace(/\s+/g, ' ').slice(0, 120), icon: '/assets/img/destinity-glass.ico' });
                   n.onclick = () => { window.focus(); if (!location.pathname.toLowerCase().startsWith('/chat')) location.href = '/Chat'; };
             } catch {}
         }
@@ -848,10 +933,12 @@
     </script>
 
     <script>
-    // Off-canvas panels (#task-canvas, #imp-drawer) are rendered inside #main-content
-    // by Razor. Move them to <body> so position:fixed is always viewport-relative and
-    // they're never trapped in a stacking context from #main-content's animation.
-    ['task-canvas','imp-drawer'].forEach(function(id){
+    // Overlays (#task-canvas, #imp-drawer, the Sprints capacity modal + slide panel)
+    // are rendered inside #main-content by Razor. Move them to <body> so position:fixed
+    // is always viewport-relative and they're never trapped in a stacking context from
+    // #main-content's fade. (The animation no longer persists a context, but this keeps
+    // them robust against any future ancestor transform/filter.)
+    ['task-canvas','canvas-backdrop','imp-drawer','imp-overlay','cap-modal','sp-backdrop','sprint-panel','mc-backdrop','mc-canvas','newUserModal','createModal'].forEach(function(id){
         var el = document.getElementById(id); if (el) document.body.appendChild(el);
     });
     </script>
@@ -910,7 +997,7 @@
             el.id = '_ttInstallToast'; el.className = '_appToast';
             el.style.cssText = 'background:#fff;border:1px solid #e2e8f0';
             el.innerHTML =
-                '<img src="/assets/img/pwa/icon-192.png" alt="" style="width:28px;height:28px;border-radius:7px;flex-shrink:0" />' +
+                '<img src="/assets/img/pwa/glass-icon-192.png" alt="" style="width:28px;height:28px;border-radius:7px;flex-shrink:0" />' +
                 '<span style="flex:1;font-size:13px;font-weight:500;color:#0f172a;line-height:1.4">Install Task Manager for quick access</span>' +
                 '<button type="button" style="background:#094f70;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Install</button>' +
                 '<button type="button" class="_appToast-close" style="color:#64748b" title="Not now">×</button>';

@@ -1,9 +1,11 @@
 /* ── Destinity Inspire · Modern Design System 2026 ─────────────────────────
-   #094f70 brand teal · #f47920 accent orange · Geist Mono typeface
+   #094f70 brand teal · #f47920 accent orange · Inter typeface
    ─────────────────────────────────────────────────────────────────────── */
 
-/* ── Fonts (Google Fonts) ───────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..900;1,9..40,100..900&family=Geist+Mono:wght@100..900&display=swap');
+/* ── Fonts ──────────────────────────────────────────────────────────────────
+   Inter (body / UI + headings) loads via the <link> tags in
+   _Layout and Account/Login <head> — not an @import here, so it fetches in
+   parallel without blocking CSS. */
 
 /* ── Design tokens ────────────────────────────────────────────────────── */
 :root {
@@ -47,7 +49,7 @@
 html { font-size: 15px; }
 .text-xs { font-size: 0.65rem; line-height: 1rem; }
 body {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--text-1);
   /* Calm, near-flat canvas with a single whisper of brand tint (cleaner than dual glows) */
   background-color: #f6f8fb;
@@ -58,7 +60,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Geist Mono', monospace;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Scrollbars */
@@ -596,7 +598,7 @@ tbody td        { border-color: var(--border-light) !important; }  /* lighter ro
 /* ── SweetAlert2 brand overrides ─────────────────────────────────────────── */
 .swal2-popup {
   border-radius: var(--radius-xl) !important;
-  font-family: 'DM Sans', -apple-system, sans-serif !important;
+  font-family: 'Inter', -apple-system, sans-serif !important;
   box-shadow: var(--shadow-lg) !important;
   border: 1px solid var(--border) !important;
   padding: 1.75rem 1.5rem 1.25rem !important;
@@ -1442,7 +1444,7 @@ a.sb-flyout-title:hover { background: #edf4fb; color: var(--brand-dark); }
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Inputs & selects ── */
-input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=image]),
+input:where(:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=image])),
 select {
   height: 40px !important;
   min-height: 40px !important;
@@ -1459,7 +1461,7 @@ textarea {
 }
 
 /* ── All buttons — exclude sidebar nav + topbar icon chrome ── */
-button:not(.sb-link):not(.sb-grp-btn):not(.sb-collapse-btn):not(.sb-ham):not(.topbar-icon-btn):not(.topbar-user):not(.topbar-team-btn):not(#notifBtn):not(#teamSwitchBtn):not(.topbar-user-panel-item):not(.sb-flyout-item) {
+button:where(:not(.sb-link):not(.sb-grp-btn):not(.sb-collapse-btn):not(.sb-ham):not(.topbar-icon-btn):not(.topbar-user):not(.topbar-team-btn):not(#notifBtn):not(#teamSwitchBtn):not(.topbar-user-panel-item):not(.sb-flyout-item):not(.mnav-item):not(.mnav-fab):not(.team-btn):not(.global-btn):not(.swal2-styled):not(.swal2-close)) {
   height: 40px !important;
   min-height: 40px !important;
   padding-top: 0 !important;
@@ -1617,8 +1619,13 @@ html { scroll-behavior: smooth; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* Each page's content fades in once per navigation. */
-#main-content { animation: pageIn .3s ease both; }
+/* Each page's content fades in once per navigation.
+   NO fill-mode: Blink/WebKit keep an element with a forwards/both-filled opacity
+   animation as a PERSISTENT stacking context even after it ends, which traps
+   in-content position:fixed modals (capacity modal, sprint/task panels) below the
+   z-30 topbar. Default fill (none) tears the context down the instant the fade
+   finishes; the final opacity is 1 either way, so the visual is identical. */
+#main-content { animation: pageIn .3s ease; }
 
 /* Honour users who prefer less motion — neutralise non-essential animation everywhere */
 @media (prefers-reduced-motion: reduce) {
@@ -1636,7 +1643,8 @@ html { scroll-behavior: smooth; }
    ═══════════════════════════════════════════════════════════════════════════ */
 [data-task-table], [data-task-table] *,
 .task-card-list, .task-card-list * {
-  font-family: 'Google Sans', 'Product Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
 }
 /* Readable base size + default dark text */
 [data-task-table] { font-size: 12.5px !important; }
@@ -1684,9 +1692,11 @@ html { scroll-behavior: smooth; }
   .fixed.inset-0 > .bg-white { max-width: calc(100vw - 1.5rem) !important; }
 }
 
-/* Installed app: off-canvas headers clear the notch / status bar */
-@media all and (display-mode: standalone) {
-  .app-canvas-hd { padding-top: max(1rem, env(safe-area-inset-top)); }
+/* Off-canvas panels clear device safe areas (notch + home indicator) so the
+   header/footer never hide under them. Universal — env() returns 0px when unused. */
+#task-canvas, #imp-drawer, .app-canvas {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1705,6 +1715,287 @@ html { scroll-behavior: smooth; }
   .app-sidebar.sb-collapsed .sb-grp-body.open { display: block !important; }
   .app-sidebar.sb-collapsed .sb-link,
   .app-sidebar.sb-collapsed .sb-grp-btn { justify-content: flex-start !important; padding: 13px 12px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Modern Refresh 2026 — cohesive elevation · crisper surfaces · refined detail
+   Deliberately the FINAL layer so it wins the cascade. Pure visual polish:
+   no layout, responsive or PWA behaviour changes; brand colours + Inter stay.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Upgraded elevation + softer hairline borders (cascades via var()) ─────── */
+:root {
+  --border:       #e6ebf1;
+  --border-light: #eef2f7;
+  --shadow-xs: 0 1px 2px rgba(16,24,40,.05);
+  --shadow-sm: 0 1px 2px rgba(16,24,40,.05), 0 2px 6px -2px rgba(16,24,40,.06);
+  --shadow:    0 2px 4px -1px rgba(16,24,40,.05), 0 8px 20px -6px rgba(16,24,40,.10);
+  --shadow-md: 0 4px 8px -2px rgba(16,24,40,.06), 0 16px 36px -10px rgba(16,24,40,.14);
+  --shadow-lg: 0 10px 24px -8px rgba(16,24,40,.12), 0 28px 60px -18px rgba(16,24,40,.18);
+}
+
+/* ── Calmer canvas: softer brand wash + quieter dot grid ──────────────────── */
+body {
+  background-color: #f5f7fa;
+  background-image:
+    radial-gradient(ellipse at 18% -8%, rgba(9,79,112,.05) 0%, transparent 54%),
+    radial-gradient(circle at 1px 1px, rgba(9,79,112,.025) 1.4px, transparent 0);
+  background-size: auto, 26px 26px;
+}
+
+/* ── Core surfaces: full hairline + soft layered depth, consistent 16px radius ─ */
+.app-card, .dash-panel, .app-table-wrap, .stat-card {
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 20px -8px rgba(16,24,40,.09) !important;
+  transition: box-shadow .22s ease, border-color .22s ease, transform .2s ease !important;
+}
+.app-card:hover, .dash-panel:hover {
+  border-color: #d8e1ea !important;
+  box-shadow: 0 2px 6px rgba(16,24,40,.05), 0 16px 36px -12px rgba(16,24,40,.15) !important;
+}
+.stat-card:hover {
+  border-color: #d8e1ea !important;
+  box-shadow: 0 2px 6px rgba(16,24,40,.05), 0 16px 36px -12px rgba(16,24,40,.15) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ── Tables: cleaner header + calm, even row hover ────────────────────────── */
+thead th {
+  background: #f7f9fc !important;
+  color: #5b6779 !important;
+  border-bottom: 1px solid var(--border) !important;
+  letter-spacing: .055em !important;
+}
+tbody tr:hover { background: rgba(9,79,112,.045) !important; }
+
+/* ── Buttons: more premium gradient, softer radius, crisp focus ring ──────── */
+.btn, .btn-primary, .btn-accent, .btn-ghost, .btn-danger, .btn-success,
+.btn-outline-primary, .btn-outline-danger, .btn-outline-purple, .btn-outline-success {
+  border-radius: 10px !important;
+}
+.btn-xs { border-radius: 7px !important; }
+.btn-sm { border-radius: 8px !important; }
+.btn-primary, .btn.btn-primary {
+  background: linear-gradient(140deg, var(--brand-mid) 0%, var(--brand) 58%, var(--brand-dark) 100%) !important;
+  box-shadow: 0 1px 2px rgba(9,79,112,.26), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.btn-primary:hover, .btn.btn-primary:hover {
+  box-shadow: 0 5px 16px -3px rgba(9,79,112,.44), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transform: translateY(-1px) !important;
+}
+.btn-accent, .btn.btn-accent {
+  background: linear-gradient(140deg, #f98c3f 0%, var(--accent) 56%, #d1620f 100%) !important;
+  box-shadow: 0 1px 2px rgba(244,121,32,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.btn-accent:hover, .btn.btn-accent:hover {
+  box-shadow: 0 5px 16px -3px rgba(244,121,32,.44), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  transform: translateY(-1px) !important;
+}
+.btn:focus-visible, .btn-primary:focus-visible, .btn-accent:focus-visible,
+.btn-ghost:focus-visible, .btn-danger:focus-visible, .btn-success:focus-visible,
+.btn-outline-primary:focus-visible {
+  outline: 2px solid var(--brand) !important; outline-offset: 2px !important;
+}
+
+/* ── Inputs: softer radius + responsive hover ─────────────────────────────── */
+.form-input,
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([disabled]),
+select:not([disabled]), textarea:not([disabled]) {
+  border-radius: 10px !important;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]):hover,
+select:not([disabled]):hover, textarea:not([disabled]):hover,
+.form-input:hover { border-color: #cdd7e2; }
+
+/* ── Badges, chips & segmented control: crisp, consistent ─────────────────── */
+.badge-brand, .badge-status, .chip { box-shadow: 0 1px 1px rgba(16,24,40,.04); }
+.seg-wrap { border-radius: 10px !important; }
+
+/* ── Dialogs, canvas & topbar: align to the upgraded elevation ────────────── */
+.app-modal   { border: 1px solid var(--border) !important; border-radius: 20px !important; box-shadow: var(--shadow-lg) !important; }
+.swal2-popup { border: 1px solid var(--border) !important; box-shadow: var(--shadow-lg) !important; }
+.app-canvas  { box-shadow: -10px 0 44px -10px rgba(4,45,66,.2), -2px 0 8px rgba(4,45,66,.06) !important; }
+.app-topbar  { border-bottom: 1px solid var(--border) !important; box-shadow: 0 1px 0 rgba(16,24,40,.03), 0 6px 18px -14px rgba(16,24,40,.25) !important; }
+
+/* ── A little more breathing room in panel/section headers ────────────────── */
+.dash-panel-hd { padding: 1.125rem 1.25rem !important; }
+.section-hd    { margin-bottom: 1rem; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Clean SaaS 2026 — light · airy · structural polish + native mobile shell
+   FINAL layer (wins cascade). THEME COLOURS ARE UNCHANGED: brand teal, accent
+   orange and the existing semantic status colours are all preserved. This layer
+   only refines STRUCTURE — a calm neutral canvas, clean white cards with
+   circular icon badges, a solid (non-gradient) page title, and a phone
+   bottom-tab bar + create sheet. No new brand palette, no recolouring.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Calm, clean neutral canvas (no colour wash) ──────────────────────────── */
+body {
+  background-color: #f4f6fa;
+  background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.02) 1.2px, transparent 0);
+  background-size: 26px 26px;
+  background-attachment: fixed;
+}
+
+/* ── Stat cards: clean white surface + circular icon badge + bold number ──── */
+.stat-card { background: #fff !important; border: 1px solid var(--border) !important; }
+.stat-card::after { display: none !important; }            /* drop the top accent bar */
+.stat-card .w-9.h-9 { width: 2.5rem !important; height: 2.5rem !important; border-radius: 13px !important; }
+.stat-card .w-9.h-9 svg { width: 1.2rem !important; height: 1.2rem !important; }
+.stat-card-value { font-size: 2rem !important; font-weight: 800 !important; letter-spacing: -.03em !important; }
+.stat-card:hover {
+  box-shadow: 0 12px 26px -14px rgba(16,24,40,.28) !important;
+  border-color: #d6dde6 !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Premium FILLED icon badges on the stable metrics (brand teal + success green);
+   the "alert" cards (overdue / due-today) stay quiet-tinted until they matter,
+   driven by their own inline conditional colour. Theme colours only. */
+.stat-card-brand   .w-9.h-9 { background: var(--brand) !important; box-shadow: 0 4px 10px -3px rgba(9,79,112,.45) !important; }
+.stat-card-info    .w-9.h-9 { background: var(--brand) !important; box-shadow: 0 4px 10px -3px rgba(9,79,112,.45) !important; }
+.stat-card-success .w-9.h-9 { background: #16a34a   !important; box-shadow: 0 4px 10px -3px rgba(22,163,74,.42) !important; }
+.stat-card-brand   .w-9.h-9 svg,
+.stat-card-info    .w-9.h-9 svg,
+.stat-card-success .w-9.h-9 svg { color: #fff !important; }
+
+/* ── Regular page titles: solid brand (no multi-hue gradient) ─────────────── */
+.page-hd h1 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--brand-dark) !important;
+}
+
+/* ── Greeting hero — BOLD teal gradient banner, white text (reference layout
+      recoloured to brand teal). Used only on the two dashboards. ──────────── */
+.page-hd-show {
+  position: relative !important; overflow: hidden !important; border: none !important;
+  background: linear-gradient(118deg, var(--brand-dark) 0%, var(--brand) 52%, #0b80b2 100%) !important;
+  box-shadow: 0 14px 34px -14px rgba(9,79,112,.55) !important;
+  color: #fff !important;
+}
+.page-hd-show::before { display: none !important; }            /* drop the left accent bar */
+.page-hd-show::after {                                          /* soft decorative glow */
+  content: '' !important; position: absolute !important; right: -50px; top: -70px;
+  width: 280px; height: 280px; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.16) 0%, transparent 68%);
+}
+.page-hd-show h1 { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+.page-hd-show p  { color: rgba(255,255,255,.88) !important; }
+.page-hd-show .page-hd-left { position: relative; z-index: 1; }
+/* CTA inside the hero → frosted-glass button */
+.page-hd-show .btn-primary, .page-hd-show a.btn-primary {
+  position: relative; z-index: 1;
+  background: rgba(255,255,255,.18) !important;
+  border: 1px solid rgba(255,255,255,.4) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 10px -2px rgba(0,0,0,.18) !important;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.page-hd-show .btn-primary:hover, .page-hd-show a.btn-primary:hover {
+  background: rgba(255,255,255,.28) !important; transform: translateY(-1px) !important;
+}
+
+/* Dashboard list rows: calm teal hover */
+.dash-panel .divide-y > *:hover,
+.dash-list-row:hover { background: var(--brand-pale) !important; }
+
+/* ── Reference-style list rows: colour-coded icon badge + title/subtitle + chip ── */
+.dash-row { display:flex; align-items:center; gap:12px; padding:9px 11px; border-radius:16px; text-decoration:none; transition:background .14s, transform .14s; }
+.dash-row:hover { background: var(--brand-pale); transform: translateX(2px); }
+.dash-row-ic { width:42px; height:42px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.dash-row-ic svg { width:21px; height:21px; }
+.dash-row-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.dash-row-title { font-size:.9rem; font-weight:650; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dash-row-sub { font-size:.735rem; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dash-row-side { display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0; margin-left:4px; }
+.dash-chip { font-size:.66rem; font-weight:700; padding:3px 9px; border-radius:9999px; white-space:nowrap; line-height:1.35; }
+.dash-row-date { font-size:.66rem; font-weight:600; white-space:nowrap; }
+
+/* ═══ Mobile: native-app shell (phones only) ══════════════════════════════ */
+.mnav { display: none; }
+.m-sheet {
+  position: fixed; inset: 0; z-index: 60; display: flex;
+  align-items: flex-end; justify-content: center;
+  background: rgba(15,23,42,.45); opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.m-sheet.open { opacity: 1; pointer-events: auto; }
+.m-sheet-card {
+  width: 100%; max-width: 480px; background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 40px rgba(16,24,40,.25);
+  transform: translateY(100%); transition: transform .26s cubic-bezier(.4,0,.2,1);
+}
+.m-sheet.open .m-sheet-card { transform: translateY(0); }
+.m-sheet-grip { width: 38px; height: 4px; border-radius: 9999px; background: #d7dee7; margin: 4px auto 12px; }
+.m-sheet-title { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 0 4px 6px; }
+.m-sheet-item { display: flex; align-items: center; gap: 14px; padding: 12px 10px; border-radius: 14px; text-decoration: none; color: var(--text-1); transition: background .12s; }
+.m-sheet-item:active { background: var(--surface-2, #f1f5f9); }
+.m-sheet-ic { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.m-sheet-ic svg { width: 22px; height: 22px; }
+.m-sheet-item strong { display: block; font-size: .9rem; font-weight: 700; }
+.m-sheet-item small  { display: block; font-size: .72rem; color: var(--text-3); margin-top: 1px; }
+
+@media (max-width: 767px) {
+  /* Soft pastel canvas (teal → white → warm) — reference-app feel, on theme */
+  body {
+    background-attachment: scroll;
+    background-color: #f3f6fb;
+    background-image: linear-gradient(168deg, #e8f3f9 0%, #fafcff 46%, #fdf2e8 100%) !important;
+  }
+
+  /* bottom tab bar */
+  .mnav {
+    display: flex; align-items: stretch; justify-content: space-around;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: #fff; border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 24px -8px rgba(16,24,40,.14);
+  }
+  .mnav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; border: none; background: none; cursor: pointer; text-decoration: none;
+    color: #93a1b2; font-size: .625rem; font-weight: 600; padding: 7px 0 5px;
+    transition: color .15s;
+  }
+  .mnav-item svg { width: 22px; height: 22px; }
+  .mnav-item span { line-height: 1; }
+  .mnav-item.active { color: var(--brand); }
+  .mnav-fab {
+    flex: 0 0 auto; width: 56px; height: 56px; margin: -24px 2px 0;
+    border: none; border-radius: 9999px; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #ffa24d 0%, var(--accent) 55%, #d1620f 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 24px -5px rgba(244,121,32,.55), 0 0 0 5px #fff;
+    transition: transform .14s;
+  }
+  .mnav-fab svg { width: 26px; height: 26px; }
+  .mnav-fab:active { transform: scale(.9); }
+
+  /* room for the bar; hide desktop footer; keep the bulk bar above the tabs */
+  #main-content { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+  footer { display: none !important; }
+  #bulk-bar { bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* compact stat cards for the 2-col mobile grid */
+  .stat-card { padding: 1rem !important; border-radius: 18px !important; }
+  .stat-card-value { font-size: 1.55rem !important; }
+  .stat-card-label { font-size: .64rem !important; }
+
+  /* softer, rounder surfaces on phones (premium app feel) */
+  .dash-panel, .app-card, .app-table-wrap {
+    border-radius: 20px !important;
+    box-shadow: 0 8px 24px -14px rgba(16,24,40,.18) !important;
+  }
+  .page-hd-show { padding: 1.1rem 1.2rem !important; border-radius: 22px !important; }
+  .dash-panel-hd { padding: 0.95rem 1.1rem !important; }
+  .dash-row-ic { width: 40px; height: 40px; }
+  .dash-row-title { font-size: .875rem; }
 }
 
 

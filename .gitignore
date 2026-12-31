@@ -67,6 +67,12 @@ src/TaskTracker.Web/wwwroot/css/app.css
 data/
 test/
 tools/*
+!tools/verify-workspace.py
+!tools/verify-mobile-dialogs.py
+!tools/verify-task-search.py
+!tools/verify-personal-dashboard.py
+!tools/verify-responsive-content.py
+!tools/generate-brand-assets.cjs
 !tools/phase0/
 !tools/phase0/*.sql
 !tools/upgrades/
