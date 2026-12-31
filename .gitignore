@@ -58,9 +58,8 @@ vite.config.js
 eslint.config.js
 
 
-# Web project npm (keep package.json tracked; ignore generated/installed files)
+# Web project npm (keep package.json + lockfile tracked; ignore installed/generated files)
 src/TaskTracker.Web/node_modules/
-src/TaskTracker.Web/package-lock.json
 src/TaskTracker.Web/wwwroot/css/app.css
 
 # Scratch / dead weight directories (data research, playwright test rig)
