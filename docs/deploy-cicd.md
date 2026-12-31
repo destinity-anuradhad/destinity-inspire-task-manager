@@ -22,31 +22,86 @@ deploys locally to IIS.
 
 ### 1. Install the self-hosted runner on the server
 
-GitHub → repo **Settings → Actions → Runners → New self-hosted runner →
-Windows**. Follow the shown commands on the server, then install it as a
-service so it survives reboots:
+Open **repo → Settings → Actions → Runners → New self-hosted runner → Windows**.
+That page shows the exact download commands and a **one-time registration token**
+(it expires in ~1 hour) — copying them verbatim is the most reliable route, since
+the correct runner version and the token are filled in for you.
+
+To script it instead, this resolves the **latest** runner version automatically
+(no hard-coded version to go stale). Run it in an **elevated** PowerShell, in the
+folder you want the runner to live in:
 
 ```powershell
-# in the runner folder, in an elevated PowerShell
-./config.cmd --url https://github.com/destinity-anuradhad/destinity-inspire-task-manager --token <TOKEN>
-./svc.cmd install
-./svc.cmd start
+mkdir C:\actions-runner -Force; cd C:\actions-runner
+
+# (older Windows Server only) enable TLS 1.2 if a download fails with a connection error
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+# download + extract the latest runner
+$ver = (Invoke-RestMethod https://api.github.com/repos/actions/runner/releases/latest).tag_name.TrimStart('v')
+$url = "https://github.com/actions/runner/releases/download/v$ver/actions-runner-win-x64-$ver.zip"
+Invoke-WebRequest -Uri $url -OutFile actions-runner.zip
+Expand-Archive -Path actions-runner.zip -DestinationPath . -Force
 ```
 
-The runner automatically gets the labels `self-hosted` and `Windows`, which is
-what `runs-on: [self-hosted, windows]` matches. Run the runner **service
-account** as a user that has **Modify** permission on both the site folder
-(`IIS_SITE_PATH`) and the backup folder (`BACKUP_DIR`) — and, if you keep the
-app-pool recycle step, rights to manage IIS.
+Then register against this repo and install it as a Windows service so it
+survives reboots (paste a fresh token from the GitHub page):
+
+```powershell
+./config.cmd --url https://github.com/destinity-anuradhad/destinity-inspire-task-manager --token <RUNNER_TOKEN>
+#   prompts: runner group = Enter, name = Enter, labels = Enter,
+#            "run as service?" = Y, then the service account to run as
+./svc.cmd install        # only needed if you did NOT choose "run as service" above
+./svc.cmd start
+./svc.cmd status         # should report: running
+```
+
+The runner auto-gets the labels `self-hosted`, `Windows`, `X64` — which is what
+`runs-on: [self-hosted, windows]` matches. After this, **Settings → Actions →
+Runners** should list it as **Idle**.
+
+> `<RUNNER_TOKEN>` is a short-lived **registration** token from the GitHub page,
+> not a personal access token. If `config.cmd` rejects it as invalid, reopen the
+> page for a fresh one.
+
+**Service-account permissions** — the account the runner service runs as needs:
+
+| Needs | Why |
+|---|---|
+| **Modify** on `IIS_SITE_PATH` (e.g. `C:\inetpub\destinity-tasks`) | copy the new build in |
+| **Modify** on `BACKUP_DIR` (e.g. `C:\Backups\DestinityTasks`) | write + prune backups |
+| IIS management rights (local admin, or app-pool rights) | the `Restart-WebAppPool` step |
+
+If you'd rather not grant IIS-management rights, set the `APP_POOL` Variable to
+empty — the deploy still works via `app_offline.htm`; it just skips the recycle.
 
 ### 2. Server prerequisites
 
-- **ASP.NET Core 10 Hosting Bundle** (so IIS can host the app via
-  `AspNetCoreModuleV2`). This is the runtime side.
-- The workflow installs the **.NET 10 SDK** and **Node.js** per run via
-  `actions/setup-dotnet` / `actions/setup-node`; pre-installing them on the
-  server makes each run faster but isn't required.
+**ASP.NET Core 10 Hosting Bundle** — required so IIS can host the app via
+`AspNetCoreModuleV2`. Install the **Hosting Bundle `.exe`**, *not* the
+`dotnet-install.ps1` script (only the bundle registers the IIS module). winget is
+**not** needed and isn't preinstalled on Windows Server — the direct `.exe` is
+simplest:
+
+1. On the server, open <https://dotnet.microsoft.com/download/dotnet/10.0>.
+2. Under **ASP.NET Core Runtime 10.0.x → Windows**, download **Hosting Bundle**.
+3. Install it silently and restart IIS:
+
+```powershell
+Start-Process "$env:USERPROFILE\Downloads\dotnet-hosting-10.0.x-win.exe" `
+  -ArgumentList '/install','/quiet','/norestart' -Wait
+net stop was /y; net start w3svc
+dotnet --list-runtimes          # expect a line: Microsoft.AspNetCore.App 10.0.x
+```
+
+Other prerequisites:
+
+- **Git for Windows** on the server (the `actions/checkout` step needs `git` on PATH).
+- **.NET 10 SDK** and **Node.js** are installed automatically per run by the
+  workflow (`actions/setup-dotnet` / `actions/setup-node`); pre-installing them
+  only makes runs faster.
 - An IIS **site + application pool** already pointing at `IIS_SITE_PATH`.
+- Outbound **HTTPS (443)** to github.com. No inbound ports are required.
 
 ### 3. Point the workflow at your IIS site
 
