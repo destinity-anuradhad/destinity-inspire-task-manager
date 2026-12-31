@@ -1,0 +1,104 @@
+# Applies EF Core migrations to the PRODUCTION SQL Server — manual + approval-gated.
+#
+# This is SEPARATE from the app deploy (deploy.yml) on purpose: schema changes
+# are never automatic. Run this BEFORE pushing the release tag when a release
+# needs a schema change; for UI-only releases you never run it.
+#
+# Flow:
+#   1. Actions tab -> "Migrate database" -> Run workflow -> type MIGRATE.
+#   2. The "plan" job runs immediately and uploads migration.sql (the exact,
+#      idempotent SQL that would run) as an artifact for you to review. It does
+#      NOT touch the database.
+#   3. The "apply" job is gated on the "production-db" Environment. GitHub pauses
+#      it until a required reviewer approves. Only then does it run
+#      `dotnet ef database update` against production.
+#
+# One-time setup (see docs/deploy-cicd.md):
+#   - repo Settings -> Environments -> "production-db" -> add Required reviewers.
+#   - (recommended) repo Settings -> Secrets -> PROD_DB_CONNECTION = the prod
+#     task-DB connection string. If omitted, the connection from appsettings is used.
+
+name: Migrate database
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type MIGRATE to confirm you intend to apply EF migrations to PRODUCTION'
+        required: true
+        type: string
+
+concurrency:
+  group: db-migrate-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Review step: no DB changes, no approval needed. Produces the SQL to review.
+  plan:
+    if: ${{ inputs.confirm == 'MIGRATE' }}
+    runs-on: [self-hosted, windows]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install EF Core tools
+        run: dotnet tool update --global dotnet-ef --version 10.0.*
+
+      - name: Generate migration plan (no database connection)
+        shell: powershell
+        run: |
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          Write-Host '=== Known migrations (from the assembly, --no-connect) ==='
+          dotnet ef migrations list --no-connect --project src/TaskTracker.Data --startup-project src/TaskTracker.Web
+          Write-Host '=== Generating idempotent SQL script for review (does not touch the DB) ==='
+          dotnet ef migrations script --idempotent --project src/TaskTracker.Data --startup-project src/TaskTracker.Web --output migration.sql
+          if ($LASTEXITCODE -ne 0) { throw "Could not generate migration script ($LASTEXITCODE)" }
+
+      - name: Upload migration.sql for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-sql
+          path: migration.sql
+          if-no-files-found: error
+
+  # ── Apply step: GATED. Waits for approval on the "production-db" Environment.
+  apply:
+    needs: plan
+    runs-on: [self-hosted, windows]
+    environment: production-db        # add Required reviewers to this Environment in repo Settings
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install EF Core tools
+        run: dotnet tool update --global dotnet-ef --version 10.0.*
+
+      - name: Apply migrations to production SQL Server
+        shell: powershell
+        env:
+          PROD_DB_CONNECTION: ${{ secrets.PROD_DB_CONNECTION }}
+        run: |
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $extra = @('--environment', 'Production')
+          if (-not [string]::IsNullOrWhiteSpace($env:PROD_DB_CONNECTION)) {
+            Write-Host 'Target: PROD_DB_CONNECTION secret.'
+            $extra += @('--connection', $env:PROD_DB_CONNECTION)
+          } else {
+            Write-Host 'PROD_DB_CONNECTION not set; using the connection string from appsettings (Production).'
+          }
+          dotnet ef database update --project src/TaskTracker.Data --startup-project src/TaskTracker.Web @extra
+          if ($LASTEXITCODE -ne 0) { throw "Migration failed ($LASTEXITCODE)" }
+          Write-Host 'Migrations applied successfully.'

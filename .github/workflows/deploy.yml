@@ -6,6 +6,11 @@
 # Runs on a SELF-HOSTED runner installed on the Windows Server itself, so no
 # inbound firewall ports are needed. First-time setup: docs/deploy-cicd.md
 #
+# Safety:
+#   * Backs up the current site to BACKUP_DIR (OUTSIDE the web root) before
+#     overwriting, so old files are never web-accessible and a rollback is easy.
+#   * After a healthy deploy, prunes to the most recent BACKUP_KEEP backups.
+#
 # NOTE: a tag only triggers this if deploy.yml exists in the commit the tag
 # points to. See docs/deploy-cicd.md ("Re-tagging") before pushing v3.0.0.
 
@@ -16,7 +21,6 @@ on:
     tags:
       - 'v*.*.*'        # v<major>.<minor>.<patch> — e.g. v3.0.0
 
-# Never let two deploys overlap.
 concurrency:
   group: deploy-windows-server
   cancel-in-progress: false
@@ -28,12 +32,15 @@ jobs:
   deploy:
     runs-on: [self-hosted, windows]
 
-    # ── EDIT THESE for your server ───────────────────────────────────────────
+    # Paths/settings. Override any of these WITHOUT editing the file by adding a
+    # repo Variable of the same name (Settings -> Secrets and variables ->
+    # Actions -> Variables); otherwise the default after '||' is used.
     env:
-      SITE_PATH:  'C:\inetpub\destinity-tasks'        # IIS physical path (the web root folder)
-      APP_POOL:   'DestinityTasks'                    # IIS application pool name ('' to skip the recycle)
-      HEALTH_URL: 'http://localhost/health/ready'     # local health check after deploy ('' to skip)
-    # ─────────────────────────────────────────────────────────────────────────
+      IIS_SITE_PATH: ${{ vars.IIS_SITE_PATH || 'C:\inetpub\destinity-tasks' }}   # IIS physical path (web root)
+      BACKUP_DIR:    ${{ vars.BACKUP_DIR    || 'C:\Backups\DestinityTasks' }}    # backups go here (OUTSIDE web root)
+      BACKUP_KEEP:   ${{ vars.BACKUP_KEEP   || '5' }}                            # how many recent backups to keep
+      APP_POOL:      ${{ vars.APP_POOL      || 'DestinityTasks' }}               # IIS app pool ('' to skip recycle)
+      HEALTH_URL:    ${{ vars.HEALTH_URL    || 'http://localhost/health/ready' }} # post-deploy check ('' to skip)
 
     steps:
       - name: Checkout the tagged commit
@@ -66,13 +73,36 @@ jobs:
           dotnet publish src\TaskTracker.Web -c Release -o $out -p:Version=$version
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 
+      - name: Back up the current site (before overwriting)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $site = $env:IIS_SITE_PATH
+
+          # First-time deploy: nothing to back up (site folder missing or empty).
+          $hasFiles = (Test-Path $site) -and `
+                      (Get-ChildItem -LiteralPath $site -Force -ErrorAction SilentlyContinue | Select-Object -First 1)
+          if (-not $hasFiles) {
+            Write-Host "Site folder missing or empty ($site) -- first-time deploy, nothing to back up."
+          }
+          else {
+            $stamp  = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $target = Join-Path $env:BACKUP_DIR "backup-$stamp"
+            New-Item -ItemType Directory -Path $target -Force | Out-Null
+            Write-Host "Backing up $site  ->  $target"
+            robocopy $site $target /E /R:2 /W:5 /NP /NFL /NDL
+            if ($LASTEXITCODE -ge 8) { throw "Backup robocopy failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0   # robocopy exit codes 0-7 all mean success
+            Write-Host "Backup complete: $target"
+          }
+
       - name: Deploy to IIS (app_offline + mirror)
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $src  = Join-Path $env:GITHUB_WORKSPACE 'publish-out'
-          $dest = $env:SITE_PATH
-          if (-not (Test-Path $dest)) { throw "SITE_PATH not found: $dest  (edit env.SITE_PATH in deploy.yml)" }
+          $dest = $env:IIS_SITE_PATH
+          if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }  # first-time deploy
 
           # 1) Take the app offline so AspNetCoreModule shuts it down and releases file locks.
           $offline = Join-Path $dest 'app_offline.htm'
@@ -110,3 +140,24 @@ jobs:
           }
           if (-not $ok) { throw "Health check failed after retries: $env:HEALTH_URL" }
           Write-Host "Health check OK: $env:HEALTH_URL"
+
+      - name: Prune old backups (keep the most recent BACKUP_KEEP)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $keep = [int]$env:BACKUP_KEEP
+          if ($keep -lt 1) { $keep = 5 }
+          if (-not (Test-Path $env:BACKUP_DIR)) { Write-Host 'No backup directory yet; nothing to prune.'; exit 0 }
+
+          $backups = Get-ChildItem -LiteralPath $env:BACKUP_DIR -Directory -Filter 'backup-*' |
+                     Sort-Object Name -Descending     # timestamp name sorts chronologically
+          if ($backups.Count -le $keep) {
+            Write-Host "$($backups.Count) backup(s) present; within retention ($keep). Nothing to prune."
+            exit 0
+          }
+          $old = $backups | Select-Object -Skip $keep
+          foreach ($b in $old) {
+            Write-Host "Removing old backup: $($b.FullName)"
+            Remove-Item -LiteralPath $b.FullName -Recurse -Force
+          }
+          Write-Host "Pruned $($old.Count) old backup(s); kept the $keep most recent."
