@@ -113,7 +113,15 @@ Other prerequisites:
 > **Keep the runner OUT of `C:\inetpub\wwwroot`.** If the runner's work folder is
 > under the web root, every build checks out the repo (including
 > `appsettings.json` secrets) into a web-served folder. Install the runner under
-> e.g. `C:\actions-runner`.
+> e.g. `C:\actions-runner` or `C:\SCIENTER\CICD\action-runner`.
+>
+> **The runner's work folder must NOT overlap `IIS_SITE_PATH`.** This is separate
+> from where the runner binary lives: the *work folder* (`_work`) is where builds
+> check out and publish. If it sits inside `IIS_SITE_PATH`, the deploy's
+> `robocopy /MIR` would mirror the build into its own parent and purge the runner.
+> Keep `_work` local to the runner (set `"workFolder": "_work"` in `.runner`, or
+> configure with `--work _work`). The deploy step has a safety guard that aborts
+> if the publish source is found inside the deploy target.
 - An IIS **site + application pool** already pointing at `IIS_SITE_PATH`.
 - Outbound **HTTPS (443)** to github.com. No inbound ports are required.
 
