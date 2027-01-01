@@ -129,19 +129,25 @@ jobs:
           Set-Content -Path $offline -Encoding UTF8 -Value '<!doctype html><title>Updating</title><h1>Deploying a new version, back shortly.</h1>'
           Start-Sleep -Seconds 3
 
-          # 2) Mirror the new build over the site, PRESERVING server-only files/dirs
-          #    (so /MIR does not delete them). Edit these lists for your server.
-          $exclFiles = @('app_offline.htm', 'appsettings.Production.json')
-          $exclDirs  = @((Join-Path $dest 'logs'), (Join-Path $dest 'App_Data'), (Join-Path $dest 'uploads'))
-          robocopy $src $dest /MIR /XF $exclFiles /XD $exclDirs /R:3 /W:5 /NFL /NDL /NP
+          # 2) Copy the new build over the site WITHOUT purging (/E, not /MIR).
+          #    A non-destructive copy never deletes server-side data — user
+          #    uploads (e.g. wwwroot\uploads\avatars), logs, App_Data,
+          #    appsettings.Production.json all stay put. Stale app files are
+          #    harmless; we trade a perfect mirror for never losing user data.
+          robocopy $src $dest /E /XF app_offline.htm /R:3 /W:5 /NFL /NDL /NP
           if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
           $global:LASTEXITCODE = 0   # robocopy exit codes 0-7 all mean success
 
-          # 3) Optional: recycle the app pool for a clean start (needs IIS rights + WebAdministration).
-          if ($env:APP_POOL -and (Get-Module -ListAvailable WebAdministration)) {
-            Import-Module WebAdministration
-            if (Test-Path "IIS:\AppPools\$($env:APP_POOL)") { Restart-WebAppPool -Name $env:APP_POOL }
-          }
+          # 3) Best-effort app-pool recycle. The runner account usually lacks IIS
+          #    admin rights (can't read applicationHost.config), and removing
+          #    app_offline.htm below already starts a fresh worker -- so a failure
+          #    here must NOT fail the deploy.
+          try {
+            if ($env:APP_POOL -and (Get-Module -ListAvailable WebAdministration)) {
+              Import-Module WebAdministration
+              if (Test-Path "IIS:\AppPools\$($env:APP_POOL)") { Restart-WebAppPool -Name $env:APP_POOL }
+            }
+          } catch { Write-Host "App-pool recycle skipped (no IIS rights): $($_.Exception.Message)" }
 
           # 4) Bring the app back online.
           Remove-Item $offline -Force -ErrorAction SilentlyContinue

@@ -163,19 +163,23 @@ Variables). If a Variable isn't set, the default baked into the `env:` block of
    `BACKUP_DIR\backup-<yyyyMMdd-HHmmss>` (skipped cleanly on a first-time deploy
    when the site is empty).
 5. Drop `app_offline.htm` into the site → the ASP.NET Core Module shuts the app
-   down and releases file locks → `robocopy /MIR` the new files → remove
-   `app_offline.htm`. The mirror **preserves** `appsettings.Production.json` and
-   the `logs` / `App_Data` / `uploads` folders (edit those lists in the workflow
-   for your server).
+   down and releases file locks → `robocopy /E` copies the new build over the
+   site → remove `app_offline.htm`. This is a **non-destructive copy (`/E`, not
+   `/MIR`)**: it never deletes server-side data, so user uploads under
+   `wwwroot\uploads`, `logs`, `App_Data`, and `appsettings.Production.json` are
+   all left intact. (Trade-off: stale app files are not auto-removed. Earlier a
+   `/MIR` mirror purged `wwwroot\uploads\avatars` because the exclude list didn't
+   match the real path — `/E` avoids that whole class of data loss.) The app-pool
+   recycle is best-effort and won't fail the deploy if the runner lacks IIS rights.
 6. Health check the local URL.
 7. **Prune backups** — keep the newest `BACKUP_KEEP` folders in `BACKUP_DIR` and
    delete the rest. Runs only after a successful health check.
 
 ### Configuration / secrets on the server
 
-`robocopy /MIR` overwrites `appsettings.json` with the one from the repo. Keep
-**server-specific** settings (prod connection string, etc.) in
-`appsettings.Production.json` on the server — it's excluded from the mirror — and
+The deploy copies `appsettings.json` from the repo over the one on the server.
+Keep **server-specific** settings (prod connection string, etc.) in
+`appsettings.Production.json` on the server — the copy never touches it — and
 set `ASPNETCORE_ENVIRONMENT=Production` so it layers on top. The database schema
 is **never** touched by this deploy pipeline — schema changes are a separate,
 approval-gated workflow (see **Database migrations** below).
@@ -250,7 +254,7 @@ From the next release onward it's just: commit, tag, push the tag.
 
 Every deploy first copies the live site to `BACKUP_DIR\backup-<timestamp>`, so
 the fastest rollback is to restore the most recent backup folder over
-`IIS_SITE_PATH`: drop an `app_offline.htm` into the site, `robocopy /MIR` the
+`IIS_SITE_PATH`: drop an `app_offline.htm` into the site, `robocopy /E` the
 backup back, then remove `app_offline.htm`. Alternatively, re-run the previous
 version tag's workflow, or restore a prior `publish-vX.Y.Z` folder onto
 `IIS_SITE_PATH` manually.
